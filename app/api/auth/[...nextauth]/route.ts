@@ -31,7 +31,7 @@ const authOptions: NextAuthOptions = {
 
         // Simplified login logic (Replace with your backend authentication logic)
         if (email === 'test@gmail.com' && password === 'pass') {
-          return { id: '1', name: 'User', email: 'test@gmail.com' }; // Include id
+          return { id: '1', name: 'User1', email: 'test@gmail.com' }; // Include id
         }
         return null; // Invalid credentials
       },
