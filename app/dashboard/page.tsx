@@ -1,15 +1,11 @@
-// app/dashboard/DashboardPage.tsx
 "use client"; // Mark this component as a Client Component
 
 import Image from "next/image";
 import { useSession } from "next-auth/react";
+import Chatbot from "../chatbot/Chatbot";
 
 export default function DashboardPage() {
   const { data: session, status } = useSession(); // Get session and loading status
-
- /* if (status === "loading") {
-    return <div>Loading...</div>; // Display loading state
-  }*/
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -68,6 +64,11 @@ export default function DashboardPage() {
             {/* Additional dashboard content can go here */}
           </div>
         </div>
+      </div>
+
+      {/* Chatbot positioned at the bottom right */}
+      <div className="fixed bottom-4 right-4">
+        <Chatbot />
       </div>
     </div>
   );
