@@ -1,6 +1,16 @@
+// app/dashboard/DashboardPage.tsx
+"use client"; // Mark this component as a Client Component
+
 import Image from "next/image";
+import { useSession } from "next-auth/react";
 
 export default function DashboardPage() {
+  const { data: session, status } = useSession(); // Get session and loading status
+
+ /* if (status === "loading") {
+    return <div>Loading...</div>; // Display loading state
+  }*/
+
   return (
     <div className="flex min-h-screen bg-gray-100">
       {/* Sidebar Menu */}
@@ -34,7 +44,9 @@ export default function DashboardPage() {
         <header className="flex items-center justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10">
           <h1 className="text-2xl font-bold text-black">Dashboard</h1>
           <div className="flex items-center">
-          <span className="text-black font-semibold">Arafet Ksiksi</span>
+            <span className="text-black font-semibold">
+              {session?.user?.name || 'Guest'}
+            </span>
 
             <Image
               src="/images/default_user.png"
