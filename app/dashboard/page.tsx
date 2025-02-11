@@ -23,12 +23,12 @@ export default function DashboardPage() {
         <ul className="p-4">
           {['Dashboard', 'Profile', 'Settings', 'Statistics'].map((item) => (
             <li key={item} className="mb-2">
-              <a
-                href="#"
-                className="block p-3 text-md font-medium text-gray-700 rounded-lg transition duration-300 ease-in-out hover:bg-blue-500 hover:text-white hover:shadow-lg"
-              >
-                {item}
-              </a>
+    <a
+  href="#"
+  className="block p-3 text-md font-medium text-gray-700 rounded-lg transition duration-300 ease-in-out hover:bg-[#004571] hover:text-white hover:shadow-lg"
+>
+  {item}
+</a>
             </li>
           ))}
         </ul>
