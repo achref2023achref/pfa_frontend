@@ -25,6 +25,10 @@ export default function LoginPage() {
     }
   };
 
+  const handleSignUp = () => {
+    window.location.href = '/signup'; // Redirect to the sign-up page
+  };
+
   return (
     <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)] bg-gradient-to-b from-blue-300 to-blue-600">
       <main className="flex flex-col gap-8 row-start-2 items-center bg-white rounded-lg shadow-lg p-8">
@@ -75,6 +79,10 @@ export default function LoginPage() {
             Login
           </button>
         </form>
+
+        <p className="mt-4 text-blue-500 cursor-pointer" onClick={handleSignUp}>
+          Sign Up
+        </p>
       </main>
     </div>
   );

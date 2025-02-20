@@ -3,10 +3,10 @@ import CredentialsProvider from 'next-auth/providers/credentials';
 import type { JWT } from 'next-auth/jwt';
 import type { Session, User } from 'next-auth';
 
-// Extend the User type to include `id`
 declare module 'next-auth' {
   interface User {
     id: string;
+    accessToken?: string; // Optional accessToken property
   }
 
   interface Session {
@@ -14,6 +14,7 @@ declare module 'next-auth' {
       id: string;
       name: string;
       email: string;
+      accessToken?: string; // Optional accessToken property
     };
   }
 }
@@ -29,11 +30,48 @@ const authOptions: NextAuthOptions = {
       async authorize(credentials) {
         const { email, password } = credentials as { email: string; password: string };
 
-        // Simplified login logic (Replace with your backend authentication logic)
-        if (email === 'test@gmail.com' && password === 'pass') {
-          return { id: '1', name: 'User1', email: 'test@gmail.com' }; // Include id
+        // Perform the GraphQL login mutation
+        const res = await fetch('http://172.20.200.10/graphql', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            query: `
+              mutation {
+                login(email: "${email}", password: "${password}") {
+                  access_token
+                  token_type
+                  expires_in
+                  user {
+                    id
+                    name
+                    email
+                    matricule
+                  }
+                }
+              }
+            `,
+          }),
+        });
+
+        const data = await res.json();
+
+        // Check for errors in the response
+        if (data.errors) {
+          console.error('Login failed:', data.errors);
+          return null; // Invalid credentials
         }
-        return null; // Invalid credentials
+
+        const user = data.data.login.user;
+        const token = data.data.login.access_token;
+
+        return {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          accessToken: token as string | undefined, // Explicitly assert type
+        };
       },
     }),
   ],
@@ -45,24 +83,22 @@ const authOptions: NextAuthOptions = {
   },
   callbacks: {
     async jwt({ token, user }) {
-      console.log('JWT Callback - Token before:', token);
       if (user) {
         token.id = user.id;
         token.name = user.name;
         token.email = user.email;
-        console.log('JWT Callback - Token updated with user info:', token);
+        token.accessToken = user.accessToken as string | undefined; // Ensure type is correct
       }
       return token;
     },
     async session({ session, token }) {
-      console.log('Session Callback - Token:', token);
       if (token) {
         session.user = {
           id: token.id as string,
           name: token.name as string,
           email: token.email as string,
+          accessToken: token.accessToken as string | undefined, // Ensure type is correct
         };
-        console.log('Session Callback - Session updated:', session);
       }
       return session;
     },
