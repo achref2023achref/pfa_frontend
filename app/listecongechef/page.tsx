@@ -8,11 +8,10 @@ export default function ListecongechefPage() {
   const { data: session } = useSession();
   const [userName, setUserName] = useState('');
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
   const [modifiedStartDate, setModifiedStartDate] = useState('');
   const [modifiedEndDate, setModifiedEndDate] = useState('');
   const [selectedRow, setSelectedRow] = useState(null);
+  const [errorMessage, setErrorMessage] = useState(''); // State for validation error message
 
   const mockData = [
     { id: 1, firstName: "John", lastName: "Doe", startDate: "2025-04-01", endDate: "2025-04-10", duration: "10 days" },
@@ -31,18 +30,37 @@ export default function ListecongechefPage() {
     setSelectedRow(row);
     setModifiedStartDate(row.startDate);
     setModifiedEndDate(row.endDate);
+    setErrorMessage(''); // Clear any previous error message
     setIsPopupOpen(true);
   };
 
   const handleDone = () => {
-    setTableData((prevData) =>
-      prevData.map((row) =>
-        row.id === selectedRow.id
-          ? { ...row, startDate: modifiedStartDate, endDate: modifiedEndDate }
-          : row
-      )
-    );
-    setIsPopupOpen(false);
+    if (modifiedStartDate && modifiedEndDate) {
+      const start = new Date(modifiedStartDate);
+      const end = new Date(modifiedEndDate);
+
+      // Validation: Ensure start date is earlier than end date
+      if (start >= end) {
+        setErrorMessage("Start date must be earlier than the end date.");
+        return;
+      }
+
+      const durationInDays = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1; // Add 1 to include the start date
+
+      setTableData((prevData) =>
+        prevData.map((row) =>
+          row.id === selectedRow.id
+            ? {
+                ...row,
+                startDate: modifiedStartDate,
+                endDate: modifiedEndDate,
+                duration: `${durationInDays} days`,
+              }
+            : row
+        )
+      );
+      setIsPopupOpen(false);
+    }
   };
 
   return (
@@ -75,10 +93,10 @@ export default function ListecongechefPage() {
       {/* Main Content */}
       <div className="flex-1">
         {/* Header Bar */}
-        <header className="flex items-center justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10">
-          <h1 className="text-2xl font-bold text-black">liste des demandes Congés</h1>
+        <header className="flex items-center justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10 shadow-md">
+          <h1 className="text-2xl font-bold text-black">Liste des Demandes Congés</h1>
           <div className="flex items-center">
-            <span className="text-black font-semibold">
+            <span className="text-black font-semibold mr-4">
               {userName || 'Loading...'}
             </span>
             <Image
@@ -86,39 +104,48 @@ export default function ListecongechefPage() {
               alt="Profile Picture"
               width={40}
               height={40}
-              className="rounded-full mr-2"
+              className="rounded-full"
             />
           </div>
         </header>
 
         {/* Page Content */}
-        <div className="p-6 pt-16">
+        <div className="p-6 pt-20">
           <div className="bg-white rounded-lg shadow-lg p-6">
-            <h2 className="text-xl font-semibold mb-4 text-black">Liste des Demandes de Congé</h2>
-            <table className="w-full border-collapse border border-gray-300">
+            <h2 className="text-2xl font-bold mb-6 text-gray-800">Liste des Demandes de Congé</h2>
+            <table className="w-full border-collapse border border-gray-300 rounded-lg overflow-hidden">
               <thead>
-                <tr className="bg-gray-200">
-                  <th className="border border-gray-300 text-black p-2">First Name</th>
-                  <th className="border border-gray-300 text-black p-2">Last Name</th>
-                  <th className="border border-gray-300 text-black p-2">Start Date</th>
-                  <th className="border border-gray-300 text-black p-2">End Date</th>
-                  <th className="border border-gray-300 text-black p-2">Duration</th>
-                  <th className="border border-gray-300 text-black p-2">Actions</th>
+                <tr className="bg-gradient-to-r from-blue-500 to-blue-600 text-white">
+                  <th className="border border-gray-300 p-3 text-left">First Name</th>
+                  <th className="border border-gray-300 p-3 text-left">Last Name</th>
+                  <th className="border border-gray-300 p-3 text-left">Start Date</th>
+                  <th className="border border-gray-300 p-3 text-left">End Date</th>
+                  <th className="border border-gray-300 p-3 text-left">Duration</th>
+                  <th className="border border-gray-300 p-3 text-center">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {tableData.map((row) => (
-                  <tr key={row.id}>
-                    <td className="border border-gray-300 text-black p-2">{row.firstName}</td>
-                    <td className="border border-gray-300 text-black p-2">{row.lastName}</td>
-                    <td className="border border-gray-300 text-black p-2">{row.startDate}</td>
-                    <td className="border border-gray-300 text-black p-2">{row.endDate}</td>
-                    <td className="border border-gray-300 text-black p-2">{row.duration}</td>
-                    <td className="border border-gray-300 p-2 space-x-2">
-                      <button className="bg-green-500 text-white px-2 py-1 rounded">Accept</button>
-                      <button className="bg-red-500 text-white px-2 py-1 rounded">Reject</button>
+                {tableData.map((row, index) => (
+                  <tr
+                    key={row.id}
+                    className={`${
+                      index % 2 === 0 ? "bg-gray-50" : "bg-white"
+                    } hover:bg-gray-100 transition duration-200`}
+                  >
+                    <td className="border border-gray-300 p-3 text-gray-800">{row.firstName}</td>
+                    <td className="border border-gray-300 p-3 text-gray-800">{row.lastName}</td>
+                    <td className="border border-gray-300 p-3 text-gray-800">{row.startDate}</td>
+                    <td className="border border-gray-300 p-3 text-gray-800">{row.endDate}</td>
+                    <td className="border border-gray-300 p-3 text-gray-800">{row.duration}</td>
+                    <td className="border border-gray-300 p-3 text-center space-x-2">
+                      <button className="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition">
+                        Accept
+                      </button>
+                      <button className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">
+                        Reject
+                      </button>
                       <button
-                        className="bg-yellow-500 text-white px-2 py-1 rounded"
+                        className="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition"
                         onClick={() => handleModifyDuration(row)}
                       >
                         Modify
@@ -135,36 +162,48 @@ export default function ListecongechefPage() {
       {/* Popup for Modify Duration */}
       {isPopupOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-96">
-            <h3 className="text-lg font-semibold text-black mb-4">Modify Duration</h3>
-            <div className="space-y-4">
+          <div className="bg-white p-8 rounded-lg shadow-2xl w-96">
+            <h3 className="text-xl font-bold text-gray-800 mb-6 text-center">Modify Duration</h3>
+            <div className="space-y-6">
+              {/* Error Message */}
+              {errorMessage && (
+                <div className="text-red-500 text-sm font-medium mb-4">{errorMessage}</div>
+              )}
+
+              {/* Start Date Input */}
               <div>
-                <label className="block text-black font-medium">Start Date</label>
+                <label className="block text-gray-700 font-medium mb-2">Start Date</label>
                 <input
                   type="date"
-                  className="w-full p-2 border text-black rounded"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400 text-gray-400"
+                  placeholder="Select start date"
                   value={modifiedStartDate}
                   onChange={(e) => setModifiedStartDate(e.target.value)}
                 />
               </div>
+
+              {/* End Date Input */}
               <div>
-                <label className="block text-black font-medium">End Date</label>
+                <label className="block text-gray-700 font-medium mb-2">End Date</label>
                 <input
                   type="date"
-                  className="w-full p-2 border text-black rounded"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400 text-gray-400"
+                  placeholder="Select end date"
                   value={modifiedEndDate}
                   onChange={(e) => setModifiedEndDate(e.target.value)}
                 />
               </div>
+
+              {/* Action Buttons */}
               <div className="flex justify-end space-x-4">
                 <button
-                  className="bg-gray-500 text-white px-4 py-2 rounded"
+                  className="bg-gray-500 text-white px-5 py-2 rounded-lg hover:bg-gray-600 transition duration-200"
                   onClick={() => setIsPopupOpen(false)}
                 >
                   Cancel
                 </button>
                 <button
-                  className="bg-blue-500 text-white px-4 py-2 rounded"
+                  className="bg-blue-500 text-white px-5 py-2 rounded-lg hover:bg-blue-600 transition duration-200"
                   onClick={handleDone}
                 >
                   Done
