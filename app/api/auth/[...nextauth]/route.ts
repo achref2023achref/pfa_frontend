@@ -14,6 +14,7 @@ declare module 'next-auth' {
       id: string;
       name: string;
       email: string;
+      matricule: string;
       accessToken?: string; // Optional accessToken property
     };
   }
@@ -70,6 +71,7 @@ const authOptions: NextAuthOptions = {
           id: user.id,
           name: user.name,
           email: user.email,
+          matricule: user.matricule,
           accessToken: token as string | undefined, // Explicitly assert type
         };
       },
