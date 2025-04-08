@@ -22,7 +22,7 @@ export default function ListecongechefPage() {
 
   useEffect(() => {
     if (session) {
-      setUserName(session.user?.name || 'No Name Available');
+      setUserName(session.user?.nom || 'No Name Available');
     }
   }, [session]);
 

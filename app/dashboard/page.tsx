@@ -41,7 +41,7 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-bold text-black">Dashboard</h1>
           <div className="flex items-center">
             <span className="text-black font-semibold">
-              {session?.user?.name || 'Loading ...'}
+              {session?.user?.nom || 'Loading ...'}
             </span>
 
             <Image

@@ -6,13 +6,18 @@ import type { Session, User } from 'next-auth';
 declare module 'next-auth' {
   interface User {
     id: string;
+    nom: string;
+    prenom: string;
+    email: string;
+    matricule: string;
     accessToken?: string; // Optional accessToken property
   }
 
   interface Session {
     user: {
       id: string;
-      name: string;
+      nom: string;
+      prenom: string;
       email: string;
       matricule: string;
       accessToken?: string; // Optional accessToken property
@@ -46,7 +51,8 @@ const authOptions: NextAuthOptions = {
                   expires_in
                   user {
                     id
-                    name
+                    nom
+                    prenom
                     email
                     matricule
                   }
@@ -69,7 +75,8 @@ const authOptions: NextAuthOptions = {
 
         return {
           id: user.id,
-          name: user.name,
+          nom: user.nom,
+          prenom: user.prenom,
           email: user.email,
           matricule: user.matricule,
           accessToken: token as string | undefined, // Explicitly assert type
@@ -87,7 +94,9 @@ const authOptions: NextAuthOptions = {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.name = user.name;
+        token.nom = user.nom;
+        token.prenom = user.prenom;
+
         token.email = user.email;
         token.accessToken = user.accessToken as string | undefined; // Ensure type is correct
       }
@@ -97,8 +106,10 @@ const authOptions: NextAuthOptions = {
       if (token) {
         session.user = {
           id: token.id as string,
-          name: token.name as string,
+          nom: token.nom as string,
+          prenom: token.prenom as string,
           email: token.email as string,
+          matricule: token.matricule as string,
           accessToken: token.accessToken as string | undefined, // Ensure type is correct
         };
       }

@@ -11,7 +11,7 @@ export default function DemandecongePage() {
   // Use effect to set user name after client hydration
   useEffect(() => {
     if (session) {
-      setUserName(session.user?.name || 'No Name Available');
+      setUserName(session.user?.nom || 'No Name Available');
     }
   }, [session]);
 
