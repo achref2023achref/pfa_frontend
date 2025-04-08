@@ -7,6 +7,9 @@ import { useEffect, useState } from "react";
 export default function DemandecongePage() {
   const { data: session } = useSession();
   const [userName, setUserName] = useState(''); // Initialize as empty string
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [duration, setDuration] = useState(0);
 
   // Use effect to set user name after client hydration
   useEffect(() => {
@@ -14,6 +17,18 @@ export default function DemandecongePage() {
       setUserName(session.user?.name || 'No Name Available');
     }
   }, [session]);
+
+  // Function to handle date change and calculate duration
+  const handleDateChange = () => {
+    if (startDate && endDate) {
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      const difference = Math.ceil((end - start) / (1000 * 60 * 60 * 24)); // Convert milliseconds to days
+      setDuration(difference >= 0 ? difference : 0);
+    } else {
+      setDuration(0);
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -65,10 +80,37 @@ export default function DemandecongePage() {
         <div className="p-6 pt-16">
           <div className="mb-6"></div>
           <div className="bg-white rounded-lg shadow-lg p-6">
-            <h2 className="text-xl font-semibold mb-4 text-black">Page Demande Congé</h2>
+            <h2 className="text-center text-xl font-semibold mb-4 text-black">Page Demande Congé</h2> {/* Centered title */}
+            <form>
+              <div className="mb-4 flex flex-col"> {/* Added flex-col for alignment */}
+                <label className="block mb-2">Start Date:</label>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={e => {
+                    setStartDate(e.target.value);
+                    handleDateChange();
+                  }}
+                  className="p-2 border rounded transition bg-white hover:bg-blue-100" // Change color on hover
+                />
+              </div>
+              <div className="mb-4 flex flex-col"> {/* Added flex-col for alignment */}
+                <label className="block mb-2">End Date:</label>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={e => {
+                    setEndDate(e.target.value);
+                    handleDateChange();
+                  }}
+                  className="p-2 border rounded transition bg-white hover:bg-blue-100" // Change color on hover
+                />
+              </div>
+              <div className="mb-4 flex flex-col"> 
+              </div>
+            </form>
           </div>
         </div>
       </div>
     </div>
-  );
-}
+   )};
