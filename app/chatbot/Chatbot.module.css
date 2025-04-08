@@ -43,7 +43,7 @@
 
 .userMessage {
     text-align: right;
-    background-color: #e1ffc7;
+    background-color: #014471;
     border-radius: 5px;
     padding: 8px;
     margin: 5px 0;
@@ -54,7 +54,7 @@
 
 .botMessage {
     text-align: left;
-    background-color: #d1d1d1;
+    background-color: #014471;
     border-radius: 5px;
     padding: 8px;
     margin: 5px 0;

@@ -23,7 +23,6 @@ export default function FichedepaiePage() {
           query: `
             mutation {
               signup(
-                name: "${name}",
                 email: "${email}",
                 password: "${password}",
                 matricule: "${matricule}"
@@ -33,7 +32,8 @@ export default function FichedepaiePage() {
                 expires_in
                 user {
                   id
-                  name
+                  nom
+                  prenom
                   email
                   matricule
                 }
@@ -81,20 +81,7 @@ export default function FichedepaiePage() {
         {error && <p className="text-red-500">{error}</p>} {/* Display error message */}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full max-w-sm">
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium text-black">
-              Name
-            </label>
-            <input
-              type="text"
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              className="mt-1 p-2 border border-gray-300 rounded-md text-gray-800"
-              placeholder="John Doe"
-            />
-          </div>
+
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-black">
               Email
