@@ -10,6 +10,10 @@ export default function DemandecongePage() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [duration, setDuration] = useState(0);
+  const [leaveType, setLeaveType] = useState('full day');
+  const [errorMessage, setErrorMessage] = useState('');
+  const solde = 8; // your fixed solde
+
 
   // Use effect to set user name after client hydration
   useEffect(() => {
@@ -17,18 +21,55 @@ export default function DemandecongePage() {
       setUserName(session.user?.nom || 'No Name Available');
     }
   }, [session]);
-
-  // Function to handle date change and calculate duration
-  const handleDateChange = () => {
+  useEffect(() => {
     if (startDate && endDate) {
       const start = new Date(startDate);
       const end = new Date(endDate);
-      const difference = Math.ceil((end - start) / (1000 * 60 * 60 * 24)); // Convert milliseconds to days
-      setDuration(difference >= 0 ? difference : 0);
+      if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+        const difference = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) - 1;
+        setDuration(difference >= 0 ? difference : 0);
+      } else {
+        setDuration(0);
+      }
     } else {
       setDuration(0);
     }
-  };
+  }, [startDate, endDate]);
+  
+  useEffect(() => {
+    if (startDate && endDate) {
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      if (start > end) {
+        setErrorMessage('Start date cannot be after end date.');
+      } else if (duration > solde) {
+        setErrorMessage('Duration exceeds your available solde.');
+      } else {
+        setErrorMessage('');
+      }
+    } else {
+      setErrorMessage('');
+    }
+  }, [startDate, endDate, duration]);
+  
+
+// Function to handle date change and calculate duration
+const handleDateChange = () => {
+  if (startDate && endDate) {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
+      const difference = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) - 1; // Subtract 1 to exclude start and end date
+      setDuration(difference >= 0 ? difference : 0);
+    } else {
+      setDuration(0); // Handle invalid date case
+    }
+  } else {
+    setDuration(0);
+  }
+};
+  
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -77,40 +118,92 @@ export default function DemandecongePage() {
         </header>
 
         {/* Page Content */}
-        <div className="p-6 pt-16">
-          <div className="mb-6"></div>
-          <div className="bg-white rounded-lg shadow-lg p-6">
-            <h2 className="text-center text-xl font-semibold mb-4 text-black">Page Demande Congé</h2> {/* Centered title */}
-            <form>
-              <div className="mb-4 flex flex-col"> {/* Added flex-col for alignment */}
-                <label className="block mb-2">Start Date:</label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={e => {
-                    setStartDate(e.target.value);
-                    handleDateChange();
-                  }}
-                  className="p-2 border rounded transition bg-white hover:bg-blue-100" // Change color on hover
-                />
-              </div>
-              <div className="mb-4 flex flex-col"> {/* Added flex-col for alignment */}
-                <label className="block mb-2">End Date:</label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={e => {
-                    setEndDate(e.target.value);
-                    handleDateChange();
-                  }}
-                  className="p-2 border rounded transition bg-white hover:bg-blue-100" // Change color on hover
-                />
-              </div>
-              <div className="mb-4 flex flex-col"> 
-              </div>
-            </form>
-          </div>
-        </div>
+        <div className="p-6 pt-16 text-black"> {/* Set text color to black */}
+  <div className="mb-6"></div>
+  <div className="bg-white rounded-lg shadow-lg p-6">
+    <form>
+      <div className="mb-4 flex flex-col"> {/* Start Date */}
+        <label className="block mb-2">Start Date:</label>
+        <input
+  type="date"
+  value={startDate}
+  onChange={e => {
+-    setStartDate(e.target.value);
+-    handleDateChange();
++    setStartDate(e.target.value);
+  }}
+  className="p-2 border rounded transition bg-white hover:bg-blue-100"
+/>
+
+<input
+  type="date"
+  value={endDate}
+  onChange={e => {
+-    setEndDate(e.target.value);
+-    handleDateChange();
++    setEndDate(e.target.value);
+  }}
+  className="p-2 border rounded transition bg-white hover:bg-blue-100"
+/>
+
+      </div>
+      {/* Read-only Duration Field */}
+      <div className="mb-4 flex flex-col">
+        <label className="block mb-2">Duration (Days):</label>
+        <input
+          type="text"
+          value={duration}
+          readOnly
+          className="p-2 border rounded bg-gray-200" // Make it visually distinct
+        />
+      </div>
+      {/* Read-only Solde Field */}
+      <div className="mb-4 flex flex-col">
+        <label className="block mb-2">Solde:</label>
+        <input
+          type="text"
+          value="8" // Fixed value
+          readOnly
+          className="p-2 border rounded bg-gray-200" // Make it visually distinct
+        />
+      </div>
+      {/* Leave Type Dropdown */}
+<div className="mb-4 flex flex-col">
+  <label className="block mb-2">Leave Type:</label>
+  <select
+    value={leaveType}
+    onChange={(e) => setLeaveType(e.target.value)}
+    className="p-2 border rounded bg-white hover:bg-blue-100"
+  >
+    <option value="full day">Full Day</option>
+    <option value="half day">Half Day</option>
+  </select>
+</div>
+
+{/* Error Message */}
+{errorMessage && (
+  <div className="mb-4 text-red-500 font-semibold">
+    {errorMessage}
+  </div>
+)}
+
+{/* Submit Button */}
+<div className="flex justify-center">
+  <button
+    type="submit"
+    disabled={!!errorMessage}
+    className={`p-2 rounded ${
+      errorMessage ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600'
+    } text-white font-semibold`}
+  >
+    Submit
+  </button>
+</div>
+
+
+    </form>
+  </div>
+</div>
       </div>
     </div>
    )};
