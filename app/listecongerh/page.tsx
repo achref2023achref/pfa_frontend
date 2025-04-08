@@ -11,7 +11,7 @@ export default function ListecongerhPage() {
   const [buttonText, setButtonText] = useState("Voir"); // État pour le texte du bouton
   const [congeData, setCongeData] = useState([
     { id: 1, nom: "Emna", prenom: "Ben Ali", debut: "2025-04-01", fin: "2025-04-10", isAccepted: false },
-    { id: 2, nom: "Ahmed", prenom: "Khaled", debut: "2025-05-01", fin: "2025-05-10", isAccepted: false },
+    { id: 2, nom: "Ali", prenom: "Khaled", debut: "2025-05-01", fin: "2025-05-10", isAccepted: false },
     {id: 3, nom: "Ines", prenom: "Ben Ali", debut: "2025-08-01", fin: "2025-10-10", isAccepted: false },
   ]);
   const [showModal, setShowModal] = useState(false);
@@ -44,50 +44,60 @@ export default function ListecongerhPage() {
     const doc = new jsPDF();
     // Créer un nouvel objet jsPDF
 
-    doc.setFontSize(18);
-    doc.setTextColor("#004571");
-    doc.text("Détails de la Demande de Congé", 20, 20);
-    
-    // Informations sur le congé
-    doc.setFontSize(12);
-    doc.setTextColor("#000");
+    // En-tête
+  doc.setFontSize(18);
+  doc.setTextColor(0, 69, 113); // bleu
+  doc.setFont("helvetica", "bold");
+  doc.text("Demande de Congé", 105, 20, null, null, "center");
+  doc.setDrawColor(0, 69, 113);
+  doc.line(20, 25, 190, 25); // ligne sous le titre
+
+  // Zone d'information encadrée
+  doc.setFontSize(12);
+  doc.setTextColor(0, 0, 0);
+  doc.setFont("helvetica", "normal");
+
+  let y = 40;
+  const info = [
+    ["Nom", conge.nom || "Non défini"],
+    ["Prénom", conge.prenom || "Non défini"],
+    ["Date début", conge.debut || "Non définie"],
+    ["Date fin", conge.fin || "Non définie"],
+    ["Durée", conge.debut && conge.fin ? `${calculateDuration(conge.debut, conge.fin)} jour(s)` : "Non disponible"],
+  ];
+
+  doc.setDrawColor(200);
+  doc.rect(15, 35, 180, 60); // encadré gris clair
+
+  info.forEach(([label, value]) => {
     doc.setFont("helvetica", "bold");
-    doc.text("Nom:", 20, 40);
+    doc.text(`${label}:`, 25, y);
     doc.setFont("helvetica", "normal");
-    doc.text(conge.nom || "Non défini", 50, 40);
+    doc.text(value, 70, y);
+    y += 12;
+  });
 
+  // Résultat d'acceptation
+  if (conge.isAccepted) {
+    doc.setFillColor(220, 255, 220); // Vert très clair en fond
+    doc.roundedRect(45, y + 9.5, 120, 12, 3, 3, 'F'); // rectangle arrondi autour du texte
+  
     doc.setFont("helvetica", "bold");
-    doc.text("Prénom:", 20, 50);
-    doc.setFont("helvetica", "normal");
-    doc.text(conge.prenom || "Non défini", 50, 50);
+    doc.setFontSize(14);
+    doc.setTextColor(34, 139, 34); // ForestGreen
+    doc.text(" Demande Acceptée", 75, y + 17);
+  }
+  
+  // Pied de page
+  doc.setDrawColor(0, 69, 113);
+  doc.line(20, 280, 190, 280);
+  doc.setFontSize(10);
+  doc.setTextColor(100);
+  doc.text("Document généré par l'application RH OCT", 105, 285, null, null, "center");
 
-    doc.setFont("helvetica", "bold");
-    doc.text("Date début:", 20, 60);
-    doc.setFont("helvetica", "normal");
-    doc.text(conge.debut || "Non définie", 50, 60);
-
-    doc.setFont("helvetica", "bold");
-    doc.text("Date fin:", 20, 70);
-    doc.setFont("helvetica", "normal");
-    doc.text(conge.fin || "Non définie", 50, 70);
-
-    doc.setFont("helvetica", "bold");
-    doc.text("Durée:", 20, 80);
-    doc.setFont("helvetica", "normal");
-    doc.text(conge.debut && conge.fin ? calculateDuration(conge.debut, conge.fin) + " jour(s)" : "Non disponible", 50, 80);
-
-    if (conge.isAccepted) {
-      doc.setTextColor("green");
-      doc.setFont("helvetica", "bold");
-      doc.text("✓ Demande Acceptée", 20, 100);
-    } else {
-      doc.setTextColor("red");
-      doc.setFont("helvetica", "bold");
-      doc.text("En attente d'approbation", 20, 100);
-    }
-
-    doc.save(`Demande_Conge_${conge.nom}_${conge.prenom}.pdf`);
-  };
+  // Sauvegarde
+  doc.save(`Demande_Conge_${conge.nom}_${conge.prenom}.pdf`);
+};
   const handleConfirm = (id: number) => {
     setCongeData(prevData =>
       prevData.map(conge =>
@@ -138,7 +148,7 @@ export default function ListecongerhPage() {
       {/* Main Content */}
       <div className="flex-1">
         <header className="flex items-center justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10">
-          <h1 className="text-2xl font-bold text-black">Liste des demandes de Congés</h1>
+          <h1 className="text-2xl font-bold text-black"> Liste des demandes de Congés</h1>
           <div className="flex items-center">
             <span className="text-black font-semibold">{userName || 'Loading...'}</span>
             <Image
@@ -153,9 +163,9 @@ export default function ListecongerhPage() {
 
         <div className="p-6 pt-16">
           <div className="bg-white rounded-lg shadow-lg p-6">
-            <table className="min-w-full table-auto">
+<table className="min-w-full table-auto text-sm bg-white shadow-md rounded-lg overflow-hidden">
               <thead>
-                <tr>
+                <tr className="bg-gray-800 text-white">
                   <th className="px-4 py-2 border">Nom</th>
                   <th className="px-4 py-2 border">Prénom</th>
                   <th className="px-4 py-2 border">Date de début</th>
@@ -186,7 +196,7 @@ export default function ListecongerhPage() {
                     <td className="px-4 py-2 border">
                       <button
                         onClick={() => generatePDF(conge)}
-                        className="bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-700"
+                        className="bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-500"
                       >
                         Générer PDF
                       </button>
