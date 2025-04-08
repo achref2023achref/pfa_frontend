@@ -93,12 +93,15 @@ const authOptions: NextAuthOptions = {
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.id = user.id;
-        token.nom = user.nom;
-        token.prenom = user.prenom;
-
-        token.email = user.email;
-        token.accessToken = user.accessToken as string | undefined; // Ensure type is correct
+        return {
+          ...token,
+          id: user.id,
+          nom: user.nom,
+          prenom: user.prenom,
+          email: user.email,
+          matricule: user.matricule, // <-- Fix matricule
+          accessToken: user.accessToken,
+        };
       }
       return token;
     },
@@ -109,13 +112,14 @@ const authOptions: NextAuthOptions = {
           nom: token.nom as string,
           prenom: token.prenom as string,
           email: token.email as string,
-          matricule: token.matricule as string,
-          accessToken: token.accessToken as string | undefined, // Ensure type is correct
+          matricule: token.matricule as string, // <-- matricule will now exist
+          accessToken: token.accessToken as string | undefined,
         };
       }
       return session;
     },
   },
+  
   
   secret: process.env.NEXTAUTH_SECRET, // Secret for signing tokens
 };
