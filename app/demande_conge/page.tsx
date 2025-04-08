@@ -83,7 +83,7 @@ const formatDate = (dateString: string) => {
       const start = new Date(startDate);
       const end = new Date(endDate);
       if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
-        let difference = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) - 1;
+        let difference = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) ;
         difference = difference >= 0 ? difference : 0;
 
         if (leaveType === 'half day') {

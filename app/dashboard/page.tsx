@@ -15,6 +15,10 @@ export default function DashboardPage() {
     } else if (item === 'Dashboard') {
       router.push('/dashboard'); // (optional) navigate back to dashboard if needed
     }
+    else if (item === 'Historique des congés') {
+      router.push('/historiqueconges'); // (optional) navigate back to dashboard if needed
+    }
+    
     // Add more conditions if you want other links to navigate too
   };
 
@@ -32,7 +36,7 @@ export default function DashboardPage() {
           />
         </div>
         <ul className="p-4">
-          {['Dashboard', 'Liste des Congés', 'Settings', 'Statistics'].map((item) => (
+          {['Dashboard', 'Liste des Congés', 'Historique des congés', 'Statistics'].map((item) => (
             <li key={item} className="mb-2">
               <button
                 onClick={() => handleNavigation(item)} // 👈 Handle click

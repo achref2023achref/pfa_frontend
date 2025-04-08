@@ -64,6 +64,9 @@ export default function MesCongesPage() {
     } else if (item === "Dashboard") {
       router.push("/dashboard");
     }
+    else if (item === "Historique des congés") {
+      router.push("/historiqueconges");
+    }
   };
 
   const handleDemandeConge = () => {
@@ -84,7 +87,7 @@ export default function MesCongesPage() {
           />
         </div>
         <ul className="p-4">
-          {["Dashboard", "Liste des Congés", "Settings", "Statistics"].map((item) => (
+          {["Dashboard", "Liste des Congés", "Historique des congés", "Statistics"].map((item) => (
             <li key={item} className="mb-2">
               <button
                 onClick={() => handleNavigation(item)}

@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Demande Congé",
-  description: "Demande Congé",
+  title: "mes Congés",
+  description: "mes Congés",
 };
 
 export default function RootLayout({
