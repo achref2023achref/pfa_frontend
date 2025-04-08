@@ -1,11 +1,22 @@
-"use client"; // Mark this component as a Client Component
+"use client";
 
 import Image from "next/image";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation"; // 👈 Import useRouter
 import Chatbot from "../chatbot/Chatbot";
 
 export default function DashboardPage() {
-  const { data: session, status } = useSession(); // Get session and loading status
+  const { data: session, status } = useSession(); 
+  const router = useRouter(); // 👈 Initialize router
+
+  const handleNavigation = (item: string) => {
+    if (item === 'Liste des Congés') {
+      router.push('/mesconges'); // 👈 Navigate to /mesconges
+    } else if (item === 'Dashboard') {
+      router.push('/dashboard'); // (optional) navigate back to dashboard if needed
+    }
+    // Add more conditions if you want other links to navigate too
+  };
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -21,14 +32,14 @@ export default function DashboardPage() {
           />
         </div>
         <ul className="p-4">
-          {['Dashboard', 'Profile', 'Settings', 'Statistics'].map((item) => (
+          {['Dashboard', 'Liste des Congés', 'Settings', 'Statistics'].map((item) => (
             <li key={item} className="mb-2">
-    <a
-  href="#"
-  className="block p-3 text-md font-medium text-gray-700 rounded-lg transition duration-300 ease-in-out hover:bg-[#004571] hover:text-white hover:shadow-lg"
->
-  {item}
-</a>
+              <button
+                onClick={() => handleNavigation(item)} // 👈 Handle click
+                className="w-full text-left p-3 text-md font-medium text-gray-700 rounded-lg transition duration-300 ease-in-out hover:bg-[#004571] hover:text-white hover:shadow-lg"
+              >
+                {item}
+              </button>
             </li>
           ))}
         </ul>
@@ -56,12 +67,10 @@ export default function DashboardPage() {
 
         {/* Page Content */}
         <div className="p-6 pt-16">
-          {/* Added margin for spacing */}
           <div className="mb-6"></div>
           <div className="bg-white rounded-lg shadow-lg p-6">
             <h2 className="text-xl font-semibold mb-4 text-black">Welcome to your Dashboard</h2>
             <p className="text-black">This is your dashboard where you can manage your account and settings.</p>
-            {/* Additional dashboard content can go here */}
           </div>
         </div>
       </div>

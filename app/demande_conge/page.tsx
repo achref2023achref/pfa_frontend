@@ -18,6 +18,14 @@ export default function DemandecongePage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [userSolde, setUserSolde] = useState<number | null>(null);
   const router = useRouter();
+  const handleNavigation = (item: string) => {
+    if (item === 'Liste des Congés') {
+      router.push('/mesconges'); // 👈 Navigate to /mesconges
+    } else if (item === 'Dashboard') {
+      router.push('/dashboard'); // (optional) navigate back to dashboard if needed
+    }
+    // Add more conditions if you want other links to navigate too
+  };
 
 
   const solde = userSolde ?? 0;
@@ -124,6 +132,7 @@ const formatDate = (dateString: string) => {
               createConge(
                 nom: "${session.user.nom}",
                 prenom: "${session.user.prenom}",
+                matricule: "${session.user.matricule}",
                 datedebut: "${formatDate(startDate)}",
                 datefin: "${formatDate(endDate)}",
                 duree: ${duration},
@@ -145,7 +154,7 @@ const formatDate = (dateString: string) => {
         alert('Failed to create congé!');
       } else {
         alert('Demande de congé created successfully!');
-        router.push('/dashboard'); // 👈 redirect user to dashboard
+        router.push('/mesconges'); // 👈 redirect user to dashboard
 
 
       }
@@ -161,11 +170,14 @@ const formatDate = (dateString: string) => {
           <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
         </div>
         <ul className="p-4">
-          {['Dashboard', 'Demande congé', 'Settings', 'Statistics'].map((item) => (
+          {['Dashboard', 'Liste des Congés', 'Settings', 'Statistics'].map((item) => (
             <li key={item} className="mb-2">
-              <a href="#" className="block p-3 text-md font-medium text-gray-700 rounded-lg transition duration-300 ease-in-out hover:bg-[#004571] hover:text-white hover:shadow-lg">
+              <button
+                onClick={() => handleNavigation(item)} // 👈 Handle click
+                className="w-full text-left p-3 text-md font-medium text-gray-700 rounded-lg transition duration-300 ease-in-out hover:bg-[#004571] hover:text-white hover:shadow-lg"
+              >
                 {item}
-              </a>
+              </button>
             </li>
           ))}
         </ul>
