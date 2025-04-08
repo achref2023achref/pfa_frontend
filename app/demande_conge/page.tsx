@@ -170,7 +170,7 @@ const formatDate = (dateString: string) => {
           <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
         </div>
         <ul className="p-4">
-          {['Dashboard', 'Liste des Congés', 'Settings', 'Statistics'].map((item) => (
+          {['Dashboard', 'Liste des Congés', 'Historique des congés', 'Statistics'].map((item) => (
             <li key={item} className="mb-2">
               <button
                 onClick={() => handleNavigation(item)} // 👈 Handle click
