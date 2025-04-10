@@ -129,7 +129,6 @@ export default function MesCongesPage() {
         <div className="p-6 pt-16">
           <div className="mb-6"></div>
           <div className="bg-white rounded-lg shadow-lg p-6">
-            <h2 className="text-xl font-semibold mb-4 text-black">Liste de vos Congés</h2>
 
             {conges.length > 0 ? (
               <table className="min-w-full table-auto">
