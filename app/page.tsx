@@ -81,7 +81,7 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-4 text-blue-500 cursor-pointer" onClick={handleSignUp}>
-          Sign Up
+          Sign Up 2
         </p>
       </main>
     </div>
