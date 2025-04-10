@@ -21,6 +21,13 @@ export default function MesCongesPage() {
   const { data: session } = useSession();
   const router = useRouter();
   const [conges, setConges] = useState<Conge[]>([]);
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // Adding leading zero for single digit months
+    const day = String(date.getDate()).padStart(2, '0'); // Adding leading zero for single digit days
+    return `${year}/${month}/${day}`; // Format as year/month/day
+  };
 
   useEffect(() => {
     const fetchConges = async () => {
@@ -142,8 +149,8 @@ export default function MesCongesPage() {
                     <tr key={conge.id} className="text-center border-t text-black">
                       <td className="px-4 py-2">{conge.nom}</td>
                       <td className="px-4 py-2">{conge.prenom}</td>
-                      <td className="px-4 py-2">{conge.datedebut}</td>
-                      <td className="px-4 py-2">{conge.datefin}</td>
+                      <td className="px-4 py-2">{formatDate(conge.datedebut)}</td>
+                      <td className="px-4 py-2">{formatDate(conge.datefin)}</td>
                       <td className="px-4 py-2">{conge.duree}</td>
                       <td className="px-4 py-2">{conge.etatchef}</td>
                       <td className="px-4 py-2">{conge.etatrh}</td>

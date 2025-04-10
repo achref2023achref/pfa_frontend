@@ -18,11 +18,16 @@ export default function DemandecongePage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [userSolde, setUserSolde] = useState<number | null>(null);
   const router = useRouter();
+
+  
   const handleNavigation = (item: string) => {
     if (item === 'Liste des Congés') {
       router.push('/mesconges'); // 👈 Navigate to /mesconges
     } else if (item === 'Dashboard') {
       router.push('/dashboard'); // (optional) navigate back to dashboard if needed
+    }
+    else if (item === 'Historique des congés') {
+      router.push('/historiqueconges'); // (optional) navigate back to dashboard if needed
     }
     // Add more conditions if you want other links to navigate too
   };
@@ -83,13 +88,17 @@ const formatDate = (dateString: string) => {
       const start = new Date(startDate);
       const end = new Date(endDate);
       if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
-        let difference = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) ;
+        // Calculate the difference in days
+        let difference = (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24) + 1;
         difference = difference >= 0 ? difference : 0;
-
+  
+        // If leaveType is half day, divide by 2 to get half-day duration
         if (leaveType === 'half day') {
           difference = difference / 2;
         }
-        setDuration(difference);
+  
+        // Update the duration state
+        setDuration(difference); // This can now be a decimal
       } else {
         setDuration(0);
       }
@@ -118,50 +127,51 @@ const formatDate = (dateString: string) => {
     e.preventDefault();
 
     if (!session) {
-      console.error('No session found');
-      return;
+        console.error('No session found');
+        return;
     }
 
-    try {
-      const response = await fetch('http://172.20.200.10/graphql', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query: `
-            mutation {
-              createConge(
+    // Build the mutation string without comments
+    const query = `
+        mutation {
+            createConge(
                 nom: "${session.user.nom}",
                 prenom: "${session.user.prenom}",
                 matricule: "${session.user.matricule}",
                 datedebut: "${formatDate(startDate)}",
                 datefin: "${formatDate(endDate)}",
-                duree: ${duration},
+                duree: ${duration.toFixed(1)},
                 etatchef: "pending",
                 etatrh: "pending"
-              ) {
+            ) {
                 id
-              }
             }
-          `
-        }),
-      });
+        }
+    `;
 
-      const result = await response.json();
-      console.log('Conge created:', result);
+    console.log('GraphQL Query:', query); // Debugging line
 
-      if (result.errors) {
-        console.error('Error creating conge:', result.errors);
-        alert('Failed to create congé!');
-      } else {
-        alert('Demande de congé created successfully!');
-        router.push('/mesconges'); // 👈 redirect user to dashboard
+    try {
+        const response = await fetch('http://172.20.200.10/graphql', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query }),
+        });
 
+        const result = await response.json();
+        console.log('Conge created:', result);
 
-      }
+        if (result.errors) {
+            console.error('Error creating conge:', result.errors);
+            alert('Failed to create congé!');
+        } else {
+            alert('Demande de congé created successfully!');
+            router.push('/mesconges'); // Redirect user to mesconges
+        }
     } catch (error) {
-      console.error('Failed to submit conge:', error);
+        console.error('Failed to submit conge:', error);
     }
-  };
+};
 
   return (
     <div className="flex min-h-screen bg-gray-100">

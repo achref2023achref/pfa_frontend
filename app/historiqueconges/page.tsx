@@ -91,7 +91,7 @@ export default function MesMvtCongesPage() {
     const startDate = new Date(start);
     const endDate = new Date(end);
     const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
-    return Math.ceil(diffTime / (1000 * 60 * 60 * 24)); // duration in days
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24) +1 ); // duration in days
   };
 
   return (
@@ -125,7 +125,7 @@ export default function MesMvtCongesPage() {
       <div className="flex-1">
         {/* Header Bar */}
         <header className="flex items-center justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10">
-          <h1 className="text-2xl font-bold text-black">Mes Congés</h1>
+          <h1 className="text-2xl font-bold text-black">Historique des congés</h1>
           <div className="flex items-center">
             <span className="text-black font-semibold">
               {session?.user?.nom || "Loading ..."}
