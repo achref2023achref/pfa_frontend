@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useState } from "react";
 
 export default function FichedepaiePage() {
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [matricule, setMatricule] = useState('');
@@ -56,8 +55,7 @@ export default function FichedepaiePage() {
         return;
       }
   
-      const user = data.data.signup.user;
-      const token = data.data.signup.access_token;
+
   
       window.location.href = '/dashboard'; // Redirect to the dashboard or another page
     } catch (error) {

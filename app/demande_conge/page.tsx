@@ -2,9 +2,8 @@
 
 import Image from "next/image";
 import { useSession } from "next-auth/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation"; 
-
 
 export default function DemandecongePage() {
   const { data: session } = useSession();
@@ -19,32 +18,27 @@ export default function DemandecongePage() {
   const [userSolde, setUserSolde] = useState<number | null>(null);
   const router = useRouter();
 
-  
   const handleNavigation = (item: string) => {
     if (item === 'Liste des Congés') {
       router.push('/mesconges'); // 👈 Navigate to /mesconges
     } else if (item === 'Dashboard') {
       router.push('/dashboard'); // (optional) navigate back to dashboard if needed
-    }
-    else if (item === 'Historique des congés') {
+    } else if (item === 'Historique des congés') {
       router.push('/historiqueconges'); // (optional) navigate back to dashboard if needed
     }
     // Add more conditions if you want other links to navigate too
   };
 
-
   const solde = userSolde ?? 0;
 
   // Format date for GraphQL
-// Correct date formatting for your GraphQL server
-const formatDate = (dateString: string) => {
-  const date = new Date(dateString);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day} 00:00:00`;
-};
-
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day} 00:00:00`;
+  };
 
   useEffect(() => {
     if (session) {
@@ -79,11 +73,7 @@ const formatDate = (dateString: string) => {
     }
   }, [session]);
 
-  useEffect(() => {
-    calculateDuration();
-  }, [startDate, endDate, leaveType]);
-
-  const calculateDuration = () => {
+  const calculateDuration = useCallback(() => {
     if (startDate && endDate) {
       const start = new Date(startDate);
       const end = new Date(endDate);
@@ -91,12 +81,12 @@ const formatDate = (dateString: string) => {
         // Calculate the difference in days
         let difference = (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24) + 1;
         difference = difference >= 0 ? difference : 0;
-  
+
         // If leaveType is half day, divide by 2 to get half-day duration
         if (leaveType === 'half day') {
           difference = difference / 2;
         }
-  
+
         // Update the duration state
         setDuration(difference); // This can now be a decimal
       } else {
@@ -105,7 +95,11 @@ const formatDate = (dateString: string) => {
     } else {
       setDuration(0);
     }
-  };
+  }, [startDate, endDate, leaveType]);
+
+  useEffect(() => {
+    calculateDuration();
+  }, [startDate, endDate, leaveType, calculateDuration]);
 
   useEffect(() => {
     if (startDate && endDate) {
@@ -121,7 +115,7 @@ const formatDate = (dateString: string) => {
     } else {
       setErrorMessage('');
     }
-  }, [startDate, endDate, duration]);
+  }, [startDate, endDate, duration, solde]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
