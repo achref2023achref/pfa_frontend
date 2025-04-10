@@ -8,7 +8,7 @@ import jsPDF from "jspdf";
 export default function ListecongerhPage() {
   const { data: session } = useSession();
   const [userName, setUserName] = useState(''); // Initialize as empty string
-  const [buttonText, setButtonText] = useState("Voir"); // État pour le texte du bouton
+  const [] = useState("Voir"); // État pour le texte du bouton
   const [congeData, setCongeData] = useState([
     { id: 1, nom: "Emna", prenom: "Ben Ali", debut: "2025-04-01", fin: "2025-04-10", isAccepted: false },
     { id: 2, nom: "Ali", prenom: "Khaled", debut: "2025-05-01", fin: "2025-05-10", isAccepted: false },

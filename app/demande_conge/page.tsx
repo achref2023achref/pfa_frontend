@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 export default function DemandecongePage() {
   const { data: session } = useSession();
   const [userName, setUserName] = useState('');
-  const [userPrenom, setUserPrenom] = useState('');
+  const [, setUserPrenom] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [duration, setDuration] = useState(0);
@@ -198,7 +198,7 @@ const formatDate = (dateString: string) => {
           <h1 className="text-2xl font-bold text-black">Demande Congé</h1>
           <div className="flex items-center">
             <span className="text-black font-semibold">
-              {userName || 'Loading...'}
+              {userName  || 'Loading...'}
             </span>
             <Image src="/images/default_user.png" alt="Profile Picture" width={40} height={40} className="rounded-full mr-2" />
           </div>

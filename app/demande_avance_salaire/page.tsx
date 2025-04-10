@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation"; // 👈 Import useRouter
 
 export default function DashboardPage() {
-  const { data: session, status } = useSession(); 
+  const { data: session } = useSession(); 
   const router = useRouter(); // 👈 Initialize router
 
   const handleNavigation = (item: string) => {

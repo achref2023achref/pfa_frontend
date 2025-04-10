@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Chatbot from "../chatbot/Chatbot";
 
 interface MvtConge {
   idt_matag: string;
