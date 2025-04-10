@@ -18,13 +18,11 @@ export const metadata: Metadata = {
   description: "Historique Congés",
 };
 
-export default function RootLayout({
-}: Readonly<{
-}>) {
+ export default function RootLayout({}: Readonly<{ [key: string]: unknown }>) {
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <SessionProviderWrapper />  
+        <SessionProviderWrapper />
       </body>
     </html>
   );
