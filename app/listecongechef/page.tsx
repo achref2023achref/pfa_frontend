@@ -10,7 +10,7 @@ export default function ListecongechefPage() {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [modifiedStartDate, setModifiedStartDate] = useState('');
   const [modifiedEndDate, setModifiedEndDate] = useState('');
-  const [selectedRow, setSelectedRow] = useState<any>(null);
+  const [selectedRow, setSelectedRow] = useState<RowData | null>(null); // Corrected type
   const [errorMessage, setErrorMessage] = useState('');
 
   // Define the type for a row in the table
@@ -42,7 +42,7 @@ export default function ListecongechefPage() {
     setSelectedRow(row);
     setModifiedStartDate(row.startDate);
     setModifiedEndDate(row.endDate);
-    setErrorMessage(''); // Clear any previous error message
+    setErrorMessage(''); 
     setIsPopupOpen(true);
   };
 
@@ -62,7 +62,7 @@ export default function ListecongechefPage() {
   
       setTableData((prevData) =>
         prevData.map((row) =>
-          row.id === selectedRow.id
+          row.id === selectedRow?.id
             ? {
                 ...row,
                 startDate: modifiedStartDate,
@@ -75,7 +75,6 @@ export default function ListecongechefPage() {
       setIsPopupOpen(false);
     }
   };
-  
 
   return (
     <div className="flex min-h-screen bg-gray-100">
