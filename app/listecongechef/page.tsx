@@ -10,15 +10,26 @@ export default function ListecongechefPage() {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [modifiedStartDate, setModifiedStartDate] = useState('');
   const [modifiedEndDate, setModifiedEndDate] = useState('');
-  const [selectedRow, setSelectedRow] = useState(null);
-  const [errorMessage, setErrorMessage] = useState(''); // State for validation error message
+  const [selectedRow, setSelectedRow] = useState<any>(null);
+  const [errorMessage, setErrorMessage] = useState('');
 
-  const mockData = [
+  // Define the type for a row in the table
+  type RowData = {
+    id: number;
+    firstName: string;
+    lastName: string;
+    startDate: string;
+    endDate: string;
+    duration: string;
+  };
+
+  const mockData: RowData[] = [
     { id: 1, firstName: "John", lastName: "Doe", startDate: "2025-04-01", endDate: "2025-04-10", duration: "10 days" },
     { id: 2, firstName: "Jane", lastName: "Smith", startDate: "2025-04-05", endDate: "2025-04-15", duration: "11 days" },
+    { id: 3, firstName: "Ines", lastName: "Ben Ali", startDate: "2025-08-01", endDate: "2025-10-10", duration: "70 days" },
   ];
 
-  const [tableData, setTableData] = useState(mockData);
+  const [tableData, setTableData] = useState<RowData[]>(mockData);
 
   useEffect(() => {
     if (session) {
@@ -26,7 +37,8 @@ export default function ListecongechefPage() {
     }
   }, [session]);
 
-  const handleModifyDuration = (row) => {
+  // Update the type of the 'row' parameter
+  const handleModifyDuration = (row: RowData) => {
     setSelectedRow(row);
     setModifiedStartDate(row.startDate);
     setModifiedEndDate(row.endDate);
@@ -36,17 +48,18 @@ export default function ListecongechefPage() {
 
   const handleDone = () => {
     if (modifiedStartDate && modifiedEndDate) {
-      const start = new Date(modifiedStartDate);
-      const end = new Date(modifiedEndDate);
-
+      const start = new Date(modifiedStartDate); // Ensure it's a Date object
+      const end = new Date(modifiedEndDate); // Ensure it's a Date object
+  
       // Validation: Ensure start date is earlier than end date
       if (start >= end) {
         setErrorMessage("Start date must be earlier than the end date.");
         return;
       }
-
-      const durationInDays = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1; // Add 1 to include the start date
-
+  
+      // Use getTime() to get the time in milliseconds for arithmetic operation
+      const durationInDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1; // Add 1 to include the start date
+  
       setTableData((prevData) =>
         prevData.map((row) =>
           row.id === selectedRow.id
@@ -62,6 +75,7 @@ export default function ListecongechefPage() {
       setIsPopupOpen(false);
     }
   };
+  
 
   return (
     <div className="flex min-h-screen bg-gray-100">
