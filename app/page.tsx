@@ -46,7 +46,7 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full max-w-sm">
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-black">
-              Email
+              Email 2
             </label>
             <input
               type="email"
@@ -81,7 +81,7 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-4 text-blue-500 cursor-pointer" onClick={handleSignUp}>
-          Sign Up 2
+          Sign Up
         </p>
       </main>
     </div>
