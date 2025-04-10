@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description: "Dashboard page",
 };
 
- export default function RootLayout({}: Readonly<{ [key: string]: unknown }>) {
+export default function RootLayout() {
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>

@@ -1,3 +1,4 @@
+// app/dashboard/layout.tsx
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
@@ -14,11 +15,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Historique Congés",
-  description: "Historique Congés",
+  title: "Dashboard",
+  description: "Dashboard page",
 };
 
- export default function RootLayout({}: Readonly<{ [key: string]: unknown }>) {
+export default function RootLayout() {
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
