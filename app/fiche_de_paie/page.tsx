@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import React, { useState } from 'react';
 import jsPDF from "jspdf";
 
-export default function fichePaiePage() {
+const FichePaiePage = () => {
   const { data: session } = useSession();
   const router = useRouter();
 
@@ -22,7 +22,6 @@ export default function fichePaiePage() {
   const [annee, setAnnee] = useState(new Date().getFullYear().toString());
   const [afficher, setAfficher] = useState(false);
 
-  // Plusieurs lignes de gains/retenues
   const donnees = {
     lignes: [
       {
@@ -164,7 +163,7 @@ export default function fichePaiePage() {
         <header className="flex justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10">
           <h1 className="text-2xl font-bold text-black">Fiche de paie</h1>
           <div className="flex items-center">
-            <span className="text-black font-semibold">{session?.user?.nom || 'Chargement...'}</span>
+            <span className="text-black font-semibold">{session?.user?.name || 'Chargement...'}</span>
             <Image src="/images/default_user.png" alt="Profile" width={40} height={40} className="rounded-full ml-2" />
           </div>
         </header>
@@ -226,13 +225,11 @@ export default function fichePaiePage() {
                 </tbody>
               </table>
 
-              <div className="mt-4">
-                <p>Salaire Brut: {salaireBrut} TND</p>
-                <p>Salaire Net: {salaireNet} TND</p>
-              </div>
-
-              <button onClick={handleGeneratePDF} className="mt-4 px-6 py-2 bg-green-500 text-white rounded">
-                Télécharger en PDF
+              <button
+                onClick={handleGeneratePDF}
+                className="mt-6 px-4 py-2 bg-blue-500 text-white rounded"
+              >
+                Télécharger la fiche de paie
               </button>
             </div>
           )}
@@ -240,4 +237,6 @@ export default function fichePaiePage() {
       </div>
     </div>
   );
-}
+};
+
+export default FichePaiePage;
