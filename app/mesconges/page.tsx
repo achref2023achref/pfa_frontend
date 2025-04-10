@@ -31,10 +31,6 @@ export default function ListecongerhPage() {
     setShowModal(true);
   };
 
-  const closeModal = () => {
-    setShowModal(false);
-    setSelectedConge(null);
-  };
 
   const calculateDuration = (startDate: string, endDate: string) => {
     const start = new Date(startDate);
