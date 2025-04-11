@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import React, { useState } from 'react';
 import jsPDF from "jspdf";
@@ -136,7 +136,10 @@ const FichePaiePage = () => {
   const moisOptions = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
   const currentYear = new Date().getFullYear();
   const anneeOptions = Array.from({ length: 11 }, (_, i) => (currentYear - i).toString());
-
+ const handleDisconnect = () => {
+    localStorage.clear(); // 👈 Clear everything in localStorage
+    signOut({ callbackUrl: "/" }); // 👈 Sign out and redirect to home or login
+  };
   return (
     <div className="flex min-h-screen bg-gray-100">
       {/* Sidebar */}
@@ -163,7 +166,17 @@ const FichePaiePage = () => {
         <header className="flex justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10">
           <h1 className="text-2xl font-bold text-black">Fiche de paie</h1>
           <div className="flex items-center">
-            <span className="text-black font-semibold">{session?.user?.nom || 'Chargement...'}</span>
+          <span className="text-black font-semibold">
+              {session?.user?.nom} {session?.user?.prenom}
+            </span>
+            <Image
+              src="/images/logout.png"  // 👈 your logout icon
+              alt="Disconnect"
+              width={30}
+              height={30}
+              className="cursor-pointer ho  ver:scale-110 transition"
+              onClick={handleDisconnect}
+            />
             <Image src="/images/default_user.png" alt="Profile" width={40} height={40} className="rounded-full ml-2" />
           </div>
         </header>
