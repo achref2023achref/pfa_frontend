@@ -4,10 +4,15 @@ import Image from "next/image";
 import { useSession, signOut } from "next-auth/react"; // 👈 Import signOut
 import { useRouter } from "next/navigation"; 
 import Chatbot from "../chatbot/Chatbot";
+import { useEffect } from "react"; // 👈 Import useEffect if you didn't already
+
 
 export default function DashboardPage() {
   const { data: session } = useSession(); 
   const router = useRouter();
+  useEffect(() => {
+    console.log("SESSION =>", session);  // 👈 Put it inside useEffect
+  }, [session]); 
 
   const handleNavigation = (item: string) => {
     if (item === 'Liste des Congés') {
@@ -24,7 +29,6 @@ export default function DashboardPage() {
     localStorage.clear(); // 👈 Clear everything in localStorage
     signOut({ callbackUrl: "/" }); // 👈 Sign out and redirect to home or login
   };
-  console.log("SESSION =>", session);
 
 
   return (
