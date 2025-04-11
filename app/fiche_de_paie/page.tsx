@@ -183,15 +183,15 @@ const FichePaiePage = () => {
 
         <div className="p-6 pt-20">
           <div className="mb-6">
-            <label htmlFor="mois" className="mr-2">Mois:</label>
-            <select id="mois" value={mois} onChange={(e) => setMois(e.target.value)} className="border px-2 py-1">
-              {moisOptions.map((moisOption) => (
+          <label htmlFor="mois" className="mr-2 text-black">Mois:</label>
+          <select id="mois" value={mois} onChange={(e) => setMois(e.target.value)} className="border px-2 py-1 text-black">
+          {moisOptions.map((moisOption) => (
                 <option key={moisOption} value={moisOption}>{moisOption}</option>
               ))}
             </select>
 
-            <label htmlFor="annee" className="ml-4 mr-2">Année:</label>
-            <select id="annee" value={annee} onChange={(e) => setAnnee(e.target.value)} className="border px-2 py-1">
+            <label htmlFor="annee" className="ml-4 mr-2 text-black">Année:</label>
+            <select id="annee" value={annee} onChange={(e) => setAnnee(e.target.value)} className="border px-2 py-1 text-black">
               {anneeOptions.map((anneeOption) => (
                 <option key={anneeOption} value={anneeOption}>{anneeOption}</option>
               ))}
@@ -207,33 +207,33 @@ const FichePaiePage = () => {
               <table className="w-full border border-black border-collapse">
                 <thead>
                   <tr>
-                    <th colSpan={3} className="border p-2 bg-blue-100">Gain</th>
-                    <th colSpan={3} className="border p-2 bg-blue-100">Retenue</th>
+                    <th colSpan={3} className="border p-2 text-black bg-blue-100">Gain</th>
+                    <th colSpan={3} className="border p-2 text-black bg-blue-100">Retenue</th>
                   </tr>
                   <tr>
                     {['Type', 'Fixe', 'Variable', 'Type', 'Fixe', 'Variable'].map((header, i) => (
-                      <th key={i} className="border p-2">{header}</th>
+                      <th key={i} className="border p-2 text-black ">{header}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {donnees.lignes.map((ligne, index) => (
                     <tr key={index}>
-                      <td className="border p-2">{ligne.gainType}</td>
-                      <td className="border p-2">{ligne.gainFixe}</td>
-                      <td className="border p-2">{ligne.gainVariable}</td>
-                      <td className="border p-2">{ligne.retenueType}</td>
-                      <td className="border p-2">{ligne.retenueFixe}</td>
-                      <td className="border p-2">{ligne.retenueVariable}</td>
+                      <td className="border p-2 text-black ">{ligne.gainType}</td>
+                      <td className="border p-2 text-black ">{ligne.gainFixe}</td>
+                      <td className="border p-2 text-black ">{ligne.gainVariable}</td>
+                      <td className="border p-2 text-black">{ligne.retenueType}</td>
+                      <td className="border p-2 text-black">{ligne.retenueFixe}</td>
+                      <td className="border p-2 text-black">{ligne.retenueVariable}</td>
                     </tr>
                   ))}
                   <tr>
-                    <td className="border p-2 font-bold">Total</td>
-                    <td className="border p-2">{donnees.lignes.reduce((total, ligne) => total + ligne.gainFixe, 0)}</td>
-                    <td className="border p-2">{donnees.lignes.reduce((total, ligne) => total + ligne.gainVariable, 0)}</td>
-                    <td className="border p-2"></td>
-                    <td className="border p-2">{donnees.lignes.reduce((total, ligne) => total + ligne.retenueFixe, 0)}</td>
-                    <td className="border p-2">{donnees.lignes.reduce((total, ligne) => total + ligne.retenueVariable, 0)}</td>
+                    <td className="border p-2 font-bold text-black">Total</td>
+                    <td className="border p-2 text-black">{donnees.lignes.reduce((total, ligne) => total + ligne.gainFixe, 0)}</td>
+                    <td className="border p-2 text-black">{donnees.lignes.reduce((total, ligne) => total + ligne.gainVariable, 0)}</td>
+                    <td className="border p-2 text-black"></td>
+                    <td className="border p-2 text-black">{donnees.lignes.reduce((total, ligne) => total + ligne.retenueFixe, 0)}</td>
+                    <td className="border p-2 text-black">{donnees.lignes.reduce((total, ligne) => total + ligne.retenueVariable, 0)}</td>
                   </tr>
                 </tbody>
               </table>
