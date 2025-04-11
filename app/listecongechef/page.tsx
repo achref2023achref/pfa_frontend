@@ -29,7 +29,7 @@ export default function ListecongechefPage() {
     const routes: { [key: string]: string } = {
       "Dashboard": "/dashboard",
       "Liste des Congés": "/mesconges",
-      "Fiche de paie": "/fiche_de_paie"
+      "Fiche de paie": "/fiche_de_paie",
     };
     router.push(routes[item] || "/");
   };
@@ -91,27 +91,40 @@ export default function ListecongechefPage() {
   const handleUpdateConge = async (etatchef: "accepté" | "refusé") => {
     if (!selectedConge) return;
     try {
+      const mutationBody = etatchef === "accepté" ? `
+        mutation {
+          updateCongeByChef(
+            id: ${selectedConge.id},
+            datedebut: "${newStartDate} 00:00:00",
+            datefin: "${newEndDate} 00:00:00",
+            duree: ${calculateDuration(newStartDate, newEndDate)},
+            etatchef: "${etatchef}"
+          ) {
+            id
+            etatchef
+            datedebut
+            datefin
+            duree
+          }
+        }
+      ` : `
+        mutation {
+          updateCongeByChef(
+            id: ${selectedConge.id},
+            etatchef: "${etatchef}"
+          ) {
+            id
+            etatchef
+          }
+        }
+      `;
+
       await fetch("http://172.20.200.10/graphql", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query: `
-            mutation {
-              updateCongeByChef(
-                id: ${selectedConge.id},
-                datedebut: "${newStartDate} 00:00:00",
-                datefin: "${newEndDate} 00:00:00",
-                etatchef: "${etatchef}"
-              ) {
-                id
-                etatchef
-              }
-            }
-          `,
-        }),
+        body: JSON.stringify({ query: mutationBody }),
       });
 
-      // Update local data
       const updatedDuree = calculateDuration(newStartDate, newEndDate);
 
       setCongeData(prev =>
@@ -119,9 +132,9 @@ export default function ListecongechefPage() {
           c.id === selectedConge.id
             ? {
                 ...c,
-                datedebut: newStartDate,
-                datefin: newEndDate,
-                duree: updatedDuree,
+                datedebut: etatchef === "accepté" ? newStartDate : c.datedebut,
+                datefin: etatchef === "accepté" ? newEndDate : c.datefin,
+                duree: etatchef === "accepté" ? updatedDuree : c.duree,
                 etatchef,
               }
             : c
