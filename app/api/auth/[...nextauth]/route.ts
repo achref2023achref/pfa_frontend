@@ -9,6 +9,8 @@ declare module 'next-auth' {
     email: string;
     matricule: string;
     accessToken?: string; // Optional accessToken property
+    role: string;         // <-- Add this
+    department: string; 
   }
 
   interface Session {
@@ -18,7 +20,9 @@ declare module 'next-auth' {
       prenom: string;
       email: string;
       matricule: string;
-      accessToken?: string; // Optional accessToken property
+      role: string;        // <-- Add this
+      department: string;  // <-- And this
+      accessToken?: string;
     };
   }
 }
@@ -53,11 +57,14 @@ const authOptions: NextAuthOptions = {
                     prenom
                     email
                     matricule
+                    role           
+                    department     
                   }
                 }
               }
             `,
           }),
+          
         });
 
         const data = await res.json();
@@ -77,8 +84,11 @@ const authOptions: NextAuthOptions = {
           prenom: user.prenom,
           email: user.email,
           matricule: user.matricule,
-          accessToken: token as string | undefined, // Explicitly assert type
+          role: user.role,            // <-- Add this
+          department: user.department, // <-- And this
+          accessToken: token as string | undefined,
         };
+        
       },
     }),
   ],
@@ -97,12 +107,15 @@ const authOptions: NextAuthOptions = {
           nom: user.nom,
           prenom: user.prenom,
           email: user.email,
-          matricule: user.matricule, // <-- Fix matricule
+          matricule: user.matricule,
+          role: user.role,           // <-- Add this
+          department: user.department, // <-- And this
           accessToken: user.accessToken,
         };
       }
       return token;
-    },
+    }
+    ,
     async session({ session, token }) {
       if (token) {
         session.user = {
@@ -110,12 +123,15 @@ const authOptions: NextAuthOptions = {
           nom: token.nom as string,
           prenom: token.prenom as string,
           email: token.email as string,
-          matricule: token.matricule as string, // <-- matricule will now exist
+          matricule: token.matricule as string,
+          role: token.role as string,         // <-- Add this
+          department: token.department as string, // <-- And this
           accessToken: token.accessToken as string | undefined,
         };
       }
       return session;
-    },
+    }
+    ,
   },
   
   

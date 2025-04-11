@@ -1,129 +1,143 @@
-"use client"; // Mark this component as a Client Component
+"use client";
 
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation"; // 👈 Import useRouter
+import { useRouter } from "next/navigation";
 
+type Conge = {
+  id: number;
+  nom: string;
+  prenom: string;
+  datedebut: string;
+  datefin: string;
+  duree: number;
+  etatchef: string;
+};
 
 export default function ListecongechefPage() {
-  const router = useRouter(); // 👈 Initialize router
+  const router = useRouter();
   const { data: session } = useSession();
   const [userName, setUserName] = useState('');
-  const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const [modifiedStartDate, setModifiedStartDate] = useState('');
-  const [modifiedEndDate, setModifiedEndDate] = useState('');
-  const [selectedRow, setSelectedRow] = useState<RowData | null>(null); // Corrected type
-  const [errorMessage, setErrorMessage] = useState('');
+  const [congeData, setCongeData] = useState<Conge[]>([]);
+  const [selectedConge, setSelectedConge] = useState<Conge | null>(null);
+  const [newStartDate, setNewStartDate] = useState('');
+  const [newEndDate, setNewEndDate] = useState('');
+  const [showModal, setShowModal] = useState(false);
 
-  // Define the type for a row in the table
-  type RowData = {
-    id: number;
-    firstName: string;
-    lastName: string;
-    startDate: string;
-    endDate: string;
-    duration: string;
+  const handleNavigation = (item: string) => {
+    const routes: { [key: string]: string } = {
+      "Dashboard": "/dashboard",
+      "Liste des Congés": "/mesconges",
+      "Fiche de paie": "/fiche_de_paie"
+    };
+    router.push(routes[item] || "/");
   };
 
-  const mockData: RowData[] = [
-    { id: 1, firstName: "John", lastName: "Doe", startDate: "2025-04-01", endDate: "2025-04-10", duration: "10 days" },
-    { id: 2, firstName: "Jane", lastName: "Smith", startDate: "2025-04-05", endDate: "2025-04-15", duration: "11 days" },
-    { id: 3, firstName: "Ines", lastName: "Ben Ali", startDate: "2025-08-01", endDate: "2025-10-10", duration: "70 days" },
-  ];
-
-  const [tableData, setTableData] = useState<RowData[]>(mockData);
+  const calculateDuration = (startDate: string, endDate: string): number => {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    return Math.ceil(Math.abs(end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+  };
 
   useEffect(() => {
     if (session) {
       setUserName(session.user?.nom || 'No Name Available');
+
+      const fetchConges = async () => {
+        try {
+          const response = await fetch("http://172.20.200.10/graphql", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              query: `
+                query {
+                  congesByDepartment(department: "${session.user.department}") {
+                    id
+                    nom
+                    prenom
+                    datedebut
+                    datefin
+                    duree
+                    etatchef
+                  }
+                }
+              `,
+            }),
+          });
+          const result = await response.json();
+          setCongeData(result.data?.congesByDepartment || []);
+        } catch (error) {
+          console.error("Failed to fetch conges:", error);
+        }
+      };
+
+      fetchConges();
     }
   }, [session]);
 
-  // Update the type of the 'row' parameter
-  const handleModifyDuration = (row: RowData) => {
-    setSelectedRow(row);
-    setModifiedStartDate(row.startDate);
-    setModifiedEndDate(row.endDate);
-    setErrorMessage(''); 
-    setIsPopupOpen(true);
-  };
-  const handleNavigation = (item: string) => {
-    if (item === 'Liste des Congés') {
-      router.push('/mesconges'); // 👈 Navigate to /mesconges
-    } else if (item === 'Dashboard') {
-      router.push('/dashboard'); // (optional) navigate back to dashboard if needed
-    }
-    else if (item === 'Fiche de paie') {
-      router.push('/fiche_de_paie');
-    }
-    
-    
-    // Add more conditions if you want other links to navigate too
+  const handleDisconnect = () => {
+    localStorage.clear();
+    signOut({ callbackUrl: "/" });
   };
 
-  const handleDone = () => {
-    if (modifiedStartDate && modifiedEndDate) {
-      const start = new Date(modifiedStartDate); // Ensure it's a Date object
-      const end = new Date(modifiedEndDate); // Ensure it's a Date object
-  
-      // Validation: Ensure start date is earlier than end date
-      if (start >= end) {
-        setErrorMessage("Start date must be earlier than the end date.");
-        return;
-      }
-  
-      // Use getTime() to get the time in milliseconds for arithmetic operation
-      const durationInDays = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1; // Add 1 to include the start date
-  
-      setTableData((prevData) =>
-        prevData.map((row) =>
-          row.id === selectedRow?.id
-            ? {
-                ...row,
-                startDate: modifiedStartDate,
-                endDate: modifiedEndDate,
-                duration: `${durationInDays} days`,
+  const openModal = (conge: Conge) => {
+    setSelectedConge(conge);
+    setNewStartDate(conge.datedebut.split("T")[0]);
+    setNewEndDate(conge.datefin.split("T")[0]);
+    setShowModal(true);
+  };
+
+  const handleUpdateConge = async (etatchef: "accepté" | "refusé") => {
+    if (!selectedConge) return;
+    try {
+      await fetch("http://172.20.200.10/graphql", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: `
+            mutation {
+              updateCongeByChef(
+                id: ${selectedConge.id},
+                datedebut: "${newStartDate} 00:00:00",
+                datefin: "${newEndDate} 00:00:00",
+                etatchef: "${etatchef}"
+              ) {
+                id
+                etatchef
               }
-            : row
+            }
+          `,
+        }),
+      });
+
+      // Update local state after mutation success
+      setCongeData(prev =>
+        prev.map(c =>
+          c.id === selectedConge.id
+            ? { ...c, datedebut: newStartDate, datefin: newEndDate, etatchef }
+            : c
         )
       );
-      setIsPopupOpen(false);
-    }
-  };
 
-  const handleDisconnect = () => {
-    localStorage.clear(); // 👈 Clear everything in localStorage
-    signOut({ callbackUrl: "/" }); // 👈 Sign out and redirect to home or login
+      setShowModal(false);
+    } catch (error) {
+      console.error("Failed to update congé:", error);
+    }
   };
 
   return (
     <div className="flex min-h-screen bg-gray-100">
-      {/* Sidebar Menu */}
       <nav className="w-64 bg-blue-50 border-r shadow-lg">
-                   <Image
-          src="/images/logout.png"  // 👈 your logout icon
-          alt="Disconnect"
-          width={30}
-          height={30}
-          className="cursor-pointer ho  ver:scale-110 transition"
-          onClick={handleDisconnect}
-        />
         <div className="p-4">
-          <Image
-            src="/images/oct_logo1.png"
-            alt="OCT logo"
-            width={180}
-            height={38}
-            priority
-          />
+          <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
         </div>
         <ul className="p-4">
-          {['Dashboard', 'Liste des Congés', 'Fiche de paie'].map((item) => (
+          {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
             <li key={item} className="mb-2">
               <button
-                onClick={() => handleNavigation(item)} // 👈 Handle click
-                className="w-full text-left p-3 text-md font-medium text-gray-700 rounded-lg transition duration-300 ease-in-out hover:bg-[#004571] hover:text-white hover:shadow-lg"
+                onClick={() => handleNavigation(item)}
+                className="w-full text-left p-3 text-md font-medium text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
               >
                 {item}
               </button>
@@ -132,66 +146,65 @@ export default function ListecongechefPage() {
         </ul>
       </nav>
 
-      {/* Main Content */}
       <div className="flex-1">
-        {/* Header Bar */}
         <header className="flex items-center justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10 shadow-md">
           <h1 className="text-2xl font-bold text-black">Liste des Demandes Congés</h1>
           <div className="flex items-center">
-            <span className="text-black font-semibold mr-4">
-              {userName || 'Loading...'}
-            </span>
+            <span className="text-black font-semibold mr-4">{userName || 'Loading...'}</span>
+            <Image
+              src="/images/logout.png"
+              alt="Disconnect"
+              width={30}
+              height={30}
+              className="cursor-pointer hover:scale-110 transition"
+              onClick={handleDisconnect}
+            />
             <Image
               src="/images/default_user.png"
               alt="Profile Picture"
               width={40}
               height={40}
-              className="rounded-full"
+              className="rounded-full ml-2"
             />
           </div>
         </header>
 
-        {/* Page Content */}
         <div className="p-6 pt-20">
           <div className="bg-white rounded-lg shadow-lg p-6">
-            <h2 className="text-2xl font-bold mb-6 text-gray-800">Liste des Demandes de Congé</h2>
+            <h2 className="text-2xl font-bold mb-6 text-gray-800">Demandes de votre département</h2>
             <table className="w-full border-collapse border border-gray-300 rounded-lg overflow-hidden">
               <thead>
                 <tr className="bg-gradient-to-r from-blue-500 to-blue-600 text-white">
-                  <th className="border border-gray-300 p-3 text-left">First Name</th>
-                  <th className="border border-gray-300 p-3 text-left">Last Name</th>
-                  <th className="border border-gray-300 p-3 text-left">Start Date</th>
-                  <th className="border border-gray-300 p-3 text-left">End Date</th>
-                  <th className="border border-gray-300 p-3 text-left">Duration</th>
+                  <th className="border border-gray-300 p-3 text-left">Nom</th>
+                  <th className="border border-gray-300 p-3 text-left">Prénom</th>
+                  <th className="border border-gray-300 p-3 text-left">Date début</th>
+                  <th className="border border-gray-300 p-3 text-left">Date fin</th>
+                  <th className="border border-gray-300 p-3 text-left">Durée (jours)</th>
                   <th className="border border-gray-300 p-3 text-center">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {tableData.map((row, index) => (
+                {congeData.map((row, index) => (
                   <tr
                     key={row.id}
-                    className={`${
-                      index % 2 === 0 ? "bg-gray-50" : "bg-white"
-                    } hover:bg-gray-100 transition duration-200`}
+                    className={`${index % 2 === 0 ? "bg-gray-50" : "bg-white"} hover:bg-gray-100 transition duration-200`}
                   >
-                    <td className="border border-gray-300 p-3 text-gray-800">{row.firstName}</td>
-                    <td className="border border-gray-300 p-3 text-gray-800">{row.lastName}</td>
-                    <td className="border border-gray-300 p-3 text-gray-800">{row.startDate}</td>
-                    <td className="border border-gray-300 p-3 text-gray-800">{row.endDate}</td>
-                    <td className="border border-gray-300 p-3 text-gray-800">{row.duration}</td>
-                    <td className="border border-gray-300 p-3 text-center space-x-2">
-                      <button className="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition">
-                        Accept
-                      </button>
-                      <button className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">
-                        Reject
-                      </button>
-                      <button
-                        className="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition"
-                        onClick={() => handleModifyDuration(row)}
-                      >
-                        Modify
-                      </button>
+                    <td className="border border-gray-300 p-3">{row.nom}</td>
+                    <td className="border border-gray-300 p-3">{row.prenom}</td>
+                    <td className="border border-gray-300 p-3">{row.datedebut.split("T")[0]}</td>
+                    <td className="border border-gray-300 p-3">{row.datefin.split("T")[0]}</td>
+                    <td className="border border-gray-300 p-3">{calculateDuration(row.datedebut, row.datefin)} jours</td>
+                    <td className="border border-gray-300 p-3 text-center">
+                      {row.etatchef === "en attente" ? (
+                        <button
+                          className="bg-yellow-400 hover:bg-yellow-500 text-white font-bold py-2 px-4 rounded mr-2"
+                          onClick={() => openModal(row)}
+                        >
+                          Gérer
+                        </button>
+                      ) : (
+                        <span className="text-green-600 font-semibold">Accepté</span>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -201,54 +214,48 @@ export default function ListecongechefPage() {
         </div>
       </div>
 
-      {/* Popup for Modify Duration */}
-      {isPopupOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-          <div className="bg-white p-8 rounded-lg shadow-2xl w-96">
-            <h3 className="text-xl font-bold text-gray-800 mb-6 text-center">Modify Duration</h3>
-            <div className="space-y-6">
-              {/* Error Message */}
-              {errorMessage && (
-                <div className="text-red-500 text-sm font-medium mb-4">{errorMessage}</div>
-              )}
-
-              {/* Start Date Input */}
+      {/* Modal */}
+      {showModal && selectedConge && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+          <div className="bg-white p-8 rounded-lg w-96">
+            <h3 className="text-xl font-bold mb-6 text-center text-gray-800">Modifier Dates</h3>
+            <div className="space-y-4">
               <div>
-                <label className="block text-gray-700 font-medium mb-2">Start Date</label>
+                <label className="block mb-1 text-gray-700">Date début</label>
                 <input
                   type="date"
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400 text-gray-400"
-                  placeholder="Select start date"
-                  value={modifiedStartDate}
-                  onChange={(e) => setModifiedStartDate(e.target.value)}
+                  value={newStartDate}
+                  onChange={(e) => setNewStartDate(e.target.value)}
+                  className="border w-full p-2 rounded"
                 />
               </div>
-
-              {/* End Date Input */}
               <div>
-                <label className="block text-gray-700 font-medium mb-2">End Date</label>
+                <label className="block mb-1 text-gray-700">Date fin</label>
                 <input
                   type="date"
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400 text-gray-400"
-                  placeholder="Select end date"
-                  value={modifiedEndDate}
-                  onChange={(e) => setModifiedEndDate(e.target.value)}
+                  value={newEndDate}
+                  onChange={(e) => setNewEndDate(e.target.value)}
+                  className="border w-full p-2 rounded"
                 />
               </div>
-
-              {/* Action Buttons */}
-              <div className="flex justify-end space-x-4">
+              <div className="flex justify-between mt-6">
                 <button
-                  className="bg-gray-500 text-white px-5 py-2 rounded-lg hover:bg-gray-600 transition duration-200"
-                  onClick={() => setIsPopupOpen(false)}
+                  onClick={() => handleUpdateConge("accepté")}
+                  className="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded"
                 >
-                  Cancel
+                  Accepter
                 </button>
                 <button
-                  className="bg-blue-500 text-white px-5 py-2 rounded-lg hover:bg-blue-600 transition duration-200"
-                  onClick={handleDone}
+                  onClick={() => handleUpdateConge("refusé")}
+                  className="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded"
                 >
-                  Done
+                  Refuser
+                </button>
+                <button
+                  onClick={() => setShowModal(false)}
+                  className="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded"
+                >
+                  Fermer
                 </button>
               </div>
             </div>
