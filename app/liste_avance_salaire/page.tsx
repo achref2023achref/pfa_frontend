@@ -40,17 +40,40 @@ export default function DashboardPage() {
             priority
           />
         </div>
-        <ul className="p-4">
-          {['Dashboard', 'Liste des Congés', 'Fiche de paie'].map((item) => (
-            <li key={item} className="mb-2">
+        <ul className="p-4 space-y-3">
+          {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
+            <li key={item}>
               <button
-                onClick={() => handleNavigation(item)} // 👈 Handle click
-                className="w-full text-left p-3 text-md font-medium text-gray-700 rounded-lg transition duration-300 ease-in-out hover:bg-[#004571] hover:text-white hover:shadow-lg"
+                onClick={() => handleNavigation(item)}
+                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
               >
                 {item}
               </button>
             </li>
           ))}
+
+          {/* Role-based Navigation */}
+          {session?.user?.role === "rh" && (
+            <li>
+              <button
+                onClick={() => router.push("/listecongerh")}
+                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
+              >
+                Gestion Congés (RH)
+              </button>
+            </li>
+          )}
+
+          {session?.user?.role === "chef" && (
+            <li>
+              <button
+                onClick={() => router.push("/listecongechef")}
+                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
+              >
+                Gestion Congés (Chef)
+              </button>
+            </li>
+          )}
         </ul>
       </nav>
 
