@@ -24,6 +24,7 @@ export default function DashboardPage() {
     localStorage.clear(); // 👈 Clear everything in localStorage
     signOut({ callbackUrl: "/" }); // 👈 Sign out and redirect to home or login
   };
+  console.log("SESSION =>", session);
 
 
   return (
