@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation"; 
 
 export default function DemandecongePage() {
   const { data: session } = useSession();
-  const [userName, setUserName] = useState('');
+  const [, setUserName] = useState('');
   const [, setUserPrenom] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -23,9 +23,7 @@ export default function DemandecongePage() {
       router.push('/mesconges'); // 👈 Navigate to /mesconges
     } else if (item === 'Dashboard') {
       router.push('/dashboard'); // (optional) navigate back to dashboard if needed
-    } else if (item === 'Historique des congés') {
-      router.push('/historiqueconges'); // (optional) navigate back to dashboard if needed
-    }
+    } 
     // Add more conditions if you want other links to navigate too
   };
 
@@ -166,6 +164,10 @@ export default function DemandecongePage() {
         console.error('Failed to submit conge:', error);
     }
 };
+const handleDisconnect = () => {
+  localStorage.clear(); // 👈 Clear everything in localStorage
+  signOut({ callbackUrl: "/" }); // 👈 Sign out and redirect to home or login
+};
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -174,7 +176,7 @@ export default function DemandecongePage() {
           <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
         </div>
         <ul className="p-4">
-          {['Dashboard', 'Liste des Congés', 'Historique des congés', 'Statistics'].map((item) => (
+          {['Dashboard', 'Liste des Congés',  'Statistics'].map((item) => (
             <li key={item} className="mb-2">
               <button
                 onClick={() => handleNavigation(item)} // 👈 Handle click
@@ -192,8 +194,17 @@ export default function DemandecongePage() {
           <h1 className="text-2xl font-bold text-black">Demande Congé</h1>
           <div className="flex items-center">
             <span className="text-black font-semibold">
-              {userName  || 'Loading...'}
+            {session?.user?.nom} {session?.user?.prenom}            
+              
             </span>
+            <Image
+                src="/images/logout.png"  // 👈 your logout icon
+                alt="Disconnect"
+                width={30}
+                height={30}
+                className="cursor-pointer ho  ver:scale-110 transition"
+                onClick={handleDisconnect}
+              />
             <Image src="/images/default_user.png" alt="Profile Picture" width={40} height={40} className="rounded-full mr-2" />
           </div>
         </header>

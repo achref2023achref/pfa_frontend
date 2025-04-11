@@ -1,7 +1,7 @@
 "use client"; // Mark this component as a Client Component
 
 import Image from "next/image";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
 import jsPDF from "jspdf";
 
@@ -109,6 +109,10 @@ export default function ListecongerhPage() {
       setUserName(session.user?.nom || 'No Name Available');
     }
   }, [session]);
+  const handleDisconnect = () => {
+    localStorage.clear(); // 👈 Clear everything in localStorage
+    signOut({ callbackUrl: "/" }); // 👈 Sign out and redirect to home or login
+  };
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -134,6 +138,14 @@ export default function ListecongerhPage() {
         <header className="flex items-center justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10">
           <h1 className="text-2xl font-bold text-black"> Liste des demandes de Congés</h1>
           <div className="flex items-center">
+          <Image
+  src="/images/logout.png"  // 👈 your logout icon
+  alt="Disconnect"
+  width={30}
+  height={30}
+  className="cursor-pointer ho  ver:scale-110 transition"
+  onClick={handleDisconnect}
+/>
             <span className="text-black font-semibold">{userName || 'Loading...'}</span>
             <Image src="/images/default_user.png" alt="Profile Picture" width={40} height={40} className="rounded-full mr-2" />
           </div>

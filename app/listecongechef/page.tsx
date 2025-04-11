@@ -1,7 +1,7 @@
 "use client"; // Mark this component as a Client Component
 
 import Image from "next/image";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
 
 export default function ListecongechefPage() {
@@ -76,10 +76,23 @@ export default function ListecongechefPage() {
     }
   };
 
+  const handleDisconnect = () => {
+    localStorage.clear(); // 👈 Clear everything in localStorage
+    signOut({ callbackUrl: "/" }); // 👈 Sign out and redirect to home or login
+  };
+
   return (
     <div className="flex min-h-screen bg-gray-100">
       {/* Sidebar Menu */}
       <nav className="w-64 bg-blue-50 border-r shadow-lg">
+                   <Image
+          src="/images/logout.png"  // 👈 your logout icon
+          alt="Disconnect"
+          width={30}
+          height={30}
+          className="cursor-pointer ho  ver:scale-110 transition"
+          onClick={handleDisconnect}
+        />
         <div className="p-4">
           <Image
             src="/images/oct_logo1.png"

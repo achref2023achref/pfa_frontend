@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation"; // 👈 Import useRouter
 
 export default function DashboardPage() {
@@ -14,11 +14,14 @@ export default function DashboardPage() {
     } else if (item === 'Dashboard') {
       router.push('/dashboard'); // (optional) navigate back to dashboard if needed
     }
-    else if (item === 'Historique des congés') {
-      router.push('/historiqueconges'); // (optional) navigate back to dashboard if needed
-    }
+    
     
     // Add more conditions if you want other links to navigate too
+  };
+
+  const handleDisconnect = () => {
+    localStorage.clear(); // 👈 Clear everything in localStorage
+    signOut({ callbackUrl: "/" }); // 👈 Sign out and redirect to home or login
   };
 
   return (
@@ -35,7 +38,7 @@ export default function DashboardPage() {
           />
         </div>
         <ul className="p-4">
-          {['Dashboard', 'Liste des Congés', 'Historique des congés', 'Statistics'].map((item) => (
+          {['Dashboard', 'Liste des Congés', 'Statistics'].map((item) => (
             <li key={item} className="mb-2">
               <button
                 onClick={() => handleNavigation(item)} // 👈 Handle click
@@ -55,7 +58,16 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-bold text-black">Liste des demandes avance sur salaire</h1>
           <div className="flex items-center">
             <span className="text-black font-semibold">
-              {session?.user?.nom || 'Loading ...'}
+              {session?.user?.nom} {session?.user?.prenom}
+              <Image
+  src="/images/logout.png"  // 👈 your logout icon
+  alt="Disconnect"
+  width={30}
+  height={30}
+  className="cursor-pointer ho  ver:scale-110 transition"
+  onClick={handleDisconnect}
+/>
+
             </span>
 
             <Image

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useSession } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -14,80 +14,137 @@ interface Conge {
   duree: number;
   etatchef: string;
   etatrh: string;
+  type: "conge"; // Add type to distinguish
 }
 
-export default function MesCongesPage() {
+interface MvtConge {
+  idt_matag: string;
+  mvc_datdeb: string;
+  mvc_datfin: string;
+  type: "mvtconge"; // Add type to distinguish
+}
+
+type CombinedConge = Conge | MvtConge;
+
+export default function CombinedCongesPage() {
   const { data: session } = useSession();
   const router = useRouter();
   const [conges, setConges] = useState<Conge[]>([]);
-
+  const [mvtConges, setMvtConges] = useState<MvtConge[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   useEffect(() => {
-    const fetchConges = async () => {
+    const fetchData = async () => {
       if (!session?.user?.matricule) return;
       try {
-        const response = await fetch("http://172.20.200.10/graphql", {
+        // Fetch conges
+        const resConges = await fetch("http://172.20.200.10/graphql", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            query: `
-              query {
-                congesByMatricule(matricule: "${session.user.matricule}") {
-                  id
-                  nom
-                  prenom
-                  datedebut
-                  datefin
-                  duree
-                  etatchef
-                  etatrh
-                }
+            query: `query {
+              congesByMatricule(matricule: "${session.user.matricule}") {
+                id
+                nom
+                prenom
+                datedebut
+                datefin
+                duree
+                etatchef
+                etatrh
               }
-            `
+            }`
           }),
         });
-        const result = await response.json();
-        setConges(result.data?.congesByMatricule || []);
+        const resMvtConges = await fetch("http://172.20.200.10/graphql", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: `query {
+              mvtconByMatricule(matricule: "${session.user.matricule}") {
+                idt_matag
+                mvc_datdeb
+                mvc_datfin
+              }
+            }`
+          }),
+        });
+
+        const resultConges = await resConges.json();
+        const resultMvtConges = await resMvtConges.json();
+
+        // Add type to distinguish
+        const congesWithType = (resultConges.data?.congesByMatricule || []).map((c: Conge) => ({ ...c, type: "conge" }));
+        const mvtCongesWithType = (resultMvtConges.data?.mvtconByMatricule || []).map((m: MvtConge) => ({ ...m, type: "mvtconge" }));
+        
+
+        setConges(congesWithType);
+        setMvtConges(mvtCongesWithType);
       } catch (error) {
-        console.error("Failed to fetch conges:", error);
+        console.error("Failed to fetch data:", error);
       }
     };
 
-    fetchConges();
+    fetchData();
   }, [session]);
+
+  // Combine Conges and MvtConges
+  const combinedConges: CombinedConge[] = [...conges, ...mvtConges];
+
+  // Search
+  const filteredConges = combinedConges.filter((conge) => {
+    const startDate = conge.type === "conge" ? conge.datedebut : conge.mvc_datdeb;
+    const endDate = conge.type === "conge" ? conge.datefin : conge.mvc_datfin;
+    return (
+      startDate.includes(searchTerm) || endDate.includes(searchTerm)
+    );
+  });
+
+  // Sort
+  const sortedConges = [...filteredConges].sort((a, b) => {
+    const dateA = new Date(a.type === "conge" ? a.datedebut : a.mvc_datdeb).getTime();
+    const dateB = new Date(b.type === "conge" ? b.datedebut : b.mvc_datdeb).getTime();
+    return sortOrder === "asc" ? dateA - dateB : dateB - dateA;
+  });
+
+  // Pagination
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentConges = sortedConges.slice(indexOfFirstItem, indexOfLastItem);
+
+  const totalPages = Math.ceil(sortedConges.length / itemsPerPage);
+
+  const calculateDuration = (start: string, end: string) => {
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24) + 1);
+  };
 
   const handleNavigation = (item: string) => {
     if (item === "Liste des Congés") {
       router.push("/mesconges");
     } else if (item === "Dashboard") {
       router.push("/dashboard");
-    }
-    else if (item === "Historique des congés") {
-      router.push("/historiqueconges");
-    }
+    } 
   };
-
-  const handleDemandeConge = () => {
-    router.push("/demande_conge"); // 👉 Navigate to demande_conge
+  const handleDisconnect = () => {
+    localStorage.clear(); // 👈 Clear everything in localStorage
+    signOut({ callbackUrl: "/" }); // 👈 Sign out and redirect to home or login
   };
 
   return (
     <div className="flex min-h-screen bg-gray-100">
-      {/* Sidebar Menu */}
+      {/* Sidebar */}
       <nav className="w-64 bg-blue-50 border-r shadow-lg">
         <div className="p-4">
-          <Image
-            src="/images/oct_logo1.png"
-            alt="OCT logo"
-            width={180}
-            height={38}
-            priority
-          />
+          <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
         </div>
         <ul className="p-4">
-          {["Dashboard", "Liste des Congés", "Historique des congés", "Statistics"].map((item) => (
+          {["Dashboard", "Liste des Congés", "Statistics"].map((item) => (
             <li key={item} className="mb-2">
               <button
                 onClick={() => handleNavigation(item)}
@@ -102,13 +159,21 @@ export default function MesCongesPage() {
 
       {/* Main Content */}
       <div className="flex-1">
-        {/* Header Bar */}
         <header className="flex items-center justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10">
-          <h1 className="text-2xl font-bold text-black">Mes Congés</h1>
+          <h1 className="text-2xl font-bold text-black">Mes congés</h1>
           <div className="flex items-center">
             <span className="text-black font-semibold">
-              {session?.user?.nom || "Loading ..."}
+            {session?.user?.nom} {session?.user?.prenom}
+                     
             </span>
+            <Image
+              src="/images/logout.png"  // 👈 your logout icon
+              alt="Disconnect"
+              width={30}
+              height={30}
+              className="cursor-pointer ho  ver:scale-110 transition"
+              onClick={handleDisconnect}
+            />
             <Image
               src="/images/default_user.png"
               alt="Profile Picture"
@@ -118,57 +183,98 @@ export default function MesCongesPage() {
             />
           </div>
         </header>
-
+<br></br>
         <div className="p-6 pt-16">
-          <div className="mb-6"></div>
-          <div className="bg-white rounded-lg shadow-lg p-6">
+          <div className="flex justify-between mb-4">
+            <input
+              type="text"
+              placeholder="Search by date..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="p-2 border rounded bg-white text-black"
+            />
+            <button
+              onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
+              className="p-2 border rounded bg-white hover:bg-blue-100 text-black"
+            >
+              Trier {sortOrder === "asc" ? "↓" : "↑"}
+            </button>
+          </div>
 
-            {conges.length > 0 ? (
-              <table className="min-w-full table-auto">
-                <thead>
-                  <tr className="bg-blue-100 text-black">
-                    <th className="px-4 py-2">Nom</th>
-                    <th className="px-4 py-2">Prénom</th>
-                    <th className="px-4 py-2">Date Début</th>
-                    <th className="px-4 py-2">Date Fin</th>
-                    <th className="px-4 py-2">Durée</th>
-                    <th className="px-4 py-2">Status Chef</th>
-                    <th className="px-4 py-2">Status RH</th>
+          {currentConges.length > 0 ? (
+            <table className="min-w-full table-auto">
+              <thead>
+                <tr className="bg-blue-100 text-black">
+                  <th className="px-4 py-2">Nom</th>
+                  <th className="px-4 py-2">Prénom</th>
+                  <th className="px-4 py-2">Date Début</th>
+                  <th className="px-4 py-2">Date Fin</th>
+                  <th className="px-4 py-2">Durée (Jours)</th>
+                  <th className="px-4 py-2">Status Chef</th>
+                  <th className="px-4 py-2">Status RH</th>
+                </tr>
+              </thead>
+              <tbody>
+                {currentConges.map((conge, index) => (
+                  <tr key={index} className="text-center border-t text-black">
+                    <td className="px-4 py-2">
+                      {conge.type === "conge" ? conge.nom : session?.user?.nom}
+                    </td>
+                    <td className="px-4 py-2">
+                      {conge.type === "conge" ? conge.prenom : session?.user?.prenom}
+                    </td>
+                    <td className="px-4 py-2">
+                      {(conge.type === "conge" ? conge.datedebut : conge.mvc_datdeb).split(" ")[0]}
+                    </td>
+                    <td className="px-4 py-2">
+                      {(conge.type === "conge" ? conge.datefin : conge.mvc_datfin).split(" ")[0]}
+                    </td>
+                    <td className="px-4 py-2">
+                      {conge.type === "conge"
+                        ? conge.duree
+                        : calculateDuration(conge.mvc_datdeb, conge.mvc_datfin)}
+                    </td>
+                    <td className="px-4 py-2">
+                      {conge.type === "conge" ? conge.etatchef : "OK"}
+                    </td>
+                    <td className="px-4 py-2">
+                      {conge.type === "conge" ? conge.etatrh : "OK"}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {conges.map((conge) => (
-                    <tr key={conge.id} className="text-center border-t text-black">
-                      <td className="px-4 py-2">{conge.nom}</td>
-                      <td className="px-4 py-2">{conge.prenom}</td>
-                      <td className="px-4 py-2">{conge.datedebut}</td>
-                      <td className="px-4 py-2">{conge.datefin}</td>
-                      <td className="px-4 py-2">{conge.duree}</td>
-                      <td className="px-4 py-2">{conge.etatchef}</td>
-                      <td className="px-4 py-2">{conge.etatrh}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <p className="text-black">Aucun congé trouvé.</p>
-            )}
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="text-black">Aucun congé trouvé.</p>
+          )}
+
+          {/* Pagination */}
+          <div className="flex justify-center mt-6">
+            {Array.from({ length: totalPages }, (_, i) => (
+              <button
+                key={i}
+                onClick={() => setCurrentPage(i + 1)}
+                className={`mx-1 px-3 py-1 rounded ${
+                  currentPage === i + 1 ? "bg-blue-500 text-white" : "bg-gray-200 text-black"
+                }`}
+              >
+                {i + 1}
+              </button>
+            ))}
           </div>
         </div>
       </div>
-
-{/* Floating "Demander un congé" Button */}
-<div className="fixed bottom-24 right-8 z-50"> {/* <-- Updated bottom spacing and added z-50 */}
+      {/* Floating "Demander un Congé" Button */}
+<div className="fixed bottom-8 right-8 z-50">
   <button
-    onClick={handleDemandeConge}
+    onClick={() => router.push("/demande_conge")}
     className="bg-[#004571] hover:bg-[#005f8f] text-white font-bold py-3 px-6 rounded-full shadow-lg transition transform hover:scale-105"
   >
     Demander un Congé
   </button>
 </div>
 
-
-
     </div>
+    
   );
 }

@@ -1,26 +1,27 @@
 "use client";
 
 import Image from "next/image";
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation"; // 👈 Import useRouter
+import { useSession, signOut } from "next-auth/react"; // 👈 Import signOut
+import { useRouter } from "next/navigation"; 
 import Chatbot from "../chatbot/Chatbot";
 
 export default function DashboardPage() {
   const { data: session } = useSession(); 
-  const router = useRouter(); // 👈 Initialize router
+  const router = useRouter();
 
   const handleNavigation = (item: string) => {
     if (item === 'Liste des Congés') {
-      router.push('/mesconges'); // 👈 Navigate to /mesconges
+      router.push('/mesconges');
     } else if (item === 'Dashboard') {
-      router.push('/dashboard'); // (optional) navigate back to dashboard if needed
-    }
-    else if (item === 'Historique des congés') {
-      router.push('/historiqueconges'); // (optional) navigate back to dashboard if needed
-    }
-    
-    // Add more conditions if you want other links to navigate too
+      router.push('/dashboard');
+    } 
   };
+
+  const handleDisconnect = () => {
+    localStorage.clear(); // 👈 Clear everything in localStorage
+    signOut({ callbackUrl: "/" }); // 👈 Sign out and redirect to home or login
+  };
+
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -36,10 +37,10 @@ export default function DashboardPage() {
           />
         </div>
         <ul className="p-4">
-          {['Dashboard', 'Liste des Congés', 'Historique des congés', 'Statistics'].map((item) => (
+          {['Dashboard', 'Liste des Congés', 'Statistics'].map((item) => (
             <li key={item} className="mb-2">
               <button
-                onClick={() => handleNavigation(item)} // 👈 Handle click
+                onClick={() => handleNavigation(item)}
                 className="w-full text-left p-3 text-md font-medium text-gray-700 rounded-lg transition duration-300 ease-in-out hover:bg-[#004571] hover:text-white hover:shadow-lg"
               >
                 {item}
@@ -54,17 +55,30 @@ export default function DashboardPage() {
         {/* Header Bar */}
         <header className="flex items-center justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10">
           <h1 className="text-2xl font-bold text-black">Dashboard</h1>
-          <div className="flex items-center">
+          <div className="flex items-center gap-4">
+            {/* User Name (Nom + Prénom) */}
             <span className="text-black font-semibold">
-              {session?.user?.nom || 'Loading ...'}
+              {session?.user?.nom} {session?.user?.prenom}
             </span>
 
+           {/* Disconnect Image */}
+<Image
+  src="/images/logout.png"  // 👈 your logout icon
+  alt="Disconnect"
+  width={30}
+  height={30}
+  className="cursor-pointer ho  ver:scale-110 transition"
+  onClick={handleDisconnect}
+/>
+
+
+            {/* User Image */}
             <Image
               src="/images/default_user.png"
               alt="Profile Picture"
               width={40}
               height={40}
-              className="rounded-full mr-2"
+              className="rounded-full"
             />
           </div>
         </header>
@@ -79,7 +93,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Chatbot positioned at the bottom right */}
+      {/* Chatbot */}
       <div className="fixed bottom-4 right-4">
         <Chatbot />
       </div>
