@@ -41,7 +41,7 @@ export default function DashboardPage() {
           />
         </div>
         <ul className="p-4 space-y-3">
-          {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
+          {["Dashboard", "Liste des Congés", "Fiche de paie", "Congé Maladie"].map((item) => (
             <li key={item}>
               <button
                 onClick={() => handleNavigation(item)}
