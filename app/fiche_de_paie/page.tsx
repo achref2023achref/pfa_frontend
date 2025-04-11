@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import jsPDF from "jspdf";
 import { useRouter } from "next/navigation";
 
