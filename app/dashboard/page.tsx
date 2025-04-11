@@ -116,6 +116,13 @@ export default function DashboardPage() {
         </header>
 
         {/* Page Content */}
+          {/* 👇 Dump the session directly here */}
+  <div className="bg-white p-4 rounded-lg shadow-lg mb-4">
+    <h2 className="text-xl font-bold mb-2 text-black">Session Debug</h2>
+    <pre className="text-sm text-black bg-gray-100 p-2 rounded overflow-x-auto">
+      {JSON.stringify(session, null, 2)}
+    </pre>
+  </div>
         <div className="p-6 pt-16">
           <div className="mb-6"></div>
           <div className="bg-white rounded-lg shadow-lg p-6">
