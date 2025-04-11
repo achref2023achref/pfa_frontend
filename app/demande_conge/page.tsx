@@ -136,8 +136,8 @@ export default function DemandecongePage() {
                 datedebut: "${formatDate(startDate)}",
                 datefin: "${formatDate(endDate)}",
                 duree: ${duration.toFixed(1)},
-                etatchef: "pending",
-                etatrh: "pending"
+                etatchef: "en attente",
+                etatrh: "en attente"
             ) {
                 id
             }
