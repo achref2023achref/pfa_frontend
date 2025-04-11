@@ -1,4 +1,4 @@
-import NextAuth, { NextAuthOptions } from 'next-auth';
+import NextAuth, { NextAuthOptions, User } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 
 declare module 'next-auth' {
@@ -37,13 +37,10 @@ const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         const { email, password } = credentials as { email: string; password: string };
-
-        // Perform the GraphQL login mutation
+      
         const res = await fetch('http://172.20.200.10/graphql', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             query: `
               mutation {
@@ -57,39 +54,37 @@ const authOptions: NextAuthOptions = {
                     prenom
                     email
                     matricule
-                    role           
-                    department     
+                    role
+                    department
                   }
                 }
               }
             `,
           }),
-          
         });
-
+      
         const data = await res.json();
-
-        // Check for errors in the response
+      
         if (data.errors) {
           console.error('Login failed:', data.errors);
-          return null; // Invalid credentials
+          return null;
         }
-
+      
         const user = data.data.login.user;
         const token = data.data.login.access_token;
-
+      
         return {
           id: user.id,
           nom: user.nom,
           prenom: user.prenom,
           email: user.email,
           matricule: user.matricule,
-          role: user.role,            // <-- Add this
-          department: user.department, // <-- And this
+          role: user.role,
+          department: user.department,
           accessToken: token as string | undefined,
-        };
-        
-      },
+        } as User; // 👈 CAST HERE
+      }
+      ,
     }),
   ],
   pages: {
