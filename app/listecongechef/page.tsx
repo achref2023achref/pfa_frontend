@@ -111,11 +111,19 @@ export default function ListecongechefPage() {
         }),
       });
 
-      // Update local state after mutation success
+      // Update local data
+      const updatedDuree = calculateDuration(newStartDate, newEndDate);
+
       setCongeData(prev =>
         prev.map(c =>
           c.id === selectedConge.id
-            ? { ...c, datedebut: newStartDate, datefin: newEndDate, etatchef }
+            ? {
+                ...c,
+                datedebut: newStartDate,
+                datefin: newEndDate,
+                duree: updatedDuree,
+                etatchef,
+              }
             : c
         )
       );
@@ -128,6 +136,7 @@ export default function ListecongechefPage() {
 
   return (
     <div className="flex min-h-screen bg-gray-100">
+      {/* Sidebar */}
       <nav className="w-64 bg-blue-50 border-r shadow-lg">
         <div className="p-4">
           <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
@@ -146,6 +155,7 @@ export default function ListecongechefPage() {
         </ul>
       </nav>
 
+      {/* Main Content */}
       <div className="flex-1">
         <header className="flex items-center justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10 shadow-md">
           <h1 className="text-2xl font-bold text-black">Liste des Demandes Congés</h1>
@@ -193,7 +203,7 @@ export default function ListecongechefPage() {
                     <td className="border border-gray-300 p-3">{row.prenom}</td>
                     <td className="border border-gray-300 p-3">{row.datedebut.split("T")[0]}</td>
                     <td className="border border-gray-300 p-3">{row.datefin.split("T")[0]}</td>
-                    <td className="border border-gray-300 p-3">{calculateDuration(row.datedebut, row.datefin)} jours</td>
+                    <td className="border border-gray-300 p-3">{row.duree} jours</td>
                     <td className="border border-gray-300 p-3 text-center">
                       {row.etatchef === "en attente" ? (
                         <button
@@ -203,7 +213,7 @@ export default function ListecongechefPage() {
                           Gérer
                         </button>
                       ) : (
-                        <span className="text-green-600 font-semibold">Accepté</span>
+                        <span className="text-green-600 font-semibold">{row.etatchef}</span>
                       )}
                     </td>
                   </tr>
