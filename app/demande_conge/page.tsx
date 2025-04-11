@@ -24,6 +24,9 @@ export default function DemandecongePage() {
     } else if (item === 'Dashboard') {
       router.push('/dashboard'); // (optional) navigate back to dashboard if needed
     } 
+    else if (item === 'Fiche de paie') {
+      router.push('/fiche_de_paie');
+    }
     // Add more conditions if you want other links to navigate too
   };
 
@@ -176,7 +179,7 @@ const handleDisconnect = () => {
           <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
         </div>
         <ul className="p-4">
-          {['Dashboard', 'Liste des Congés',  'Statistics'].map((item) => (
+          {['Dashboard', 'Liste des Congés',  'Fiche de paie'].map((item) => (
             <li key={item} className="mb-2">
               <button
                 onClick={() => handleNavigation(item)} // 👈 Handle click

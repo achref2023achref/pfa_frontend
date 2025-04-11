@@ -15,6 +15,9 @@ export default function DashboardPage() {
     } else if (item === 'Dashboard') {
       router.push('/dashboard');
     } 
+    else if (item === 'Fiche de paie') {
+      router.push('/fiche_de_paie');
+    }
   };
 
   const handleDisconnect = () => {
@@ -37,7 +40,7 @@ export default function DashboardPage() {
           />
         </div>
         <ul className="p-4">
-          {['Dashboard', 'Liste des Congés', 'Statistics'].map((item) => (
+          {['Dashboard', 'Liste des Congés', 'Fiche de paie'].map((item) => (
             <li key={item} className="mb-2">
               <button
                 onClick={() => handleNavigation(item)}

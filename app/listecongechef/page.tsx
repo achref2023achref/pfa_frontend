@@ -3,8 +3,11 @@
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation"; // 👈 Import useRouter
+
 
 export default function ListecongechefPage() {
+  const router = useRouter(); // 👈 Initialize router
   const { data: session } = useSession();
   const [userName, setUserName] = useState('');
   const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -44,6 +47,19 @@ export default function ListecongechefPage() {
     setModifiedEndDate(row.endDate);
     setErrorMessage(''); 
     setIsPopupOpen(true);
+  };
+  const handleNavigation = (item: string) => {
+    if (item === 'Liste des Congés') {
+      router.push('/mesconges'); // 👈 Navigate to /mesconges
+    } else if (item === 'Dashboard') {
+      router.push('/dashboard'); // (optional) navigate back to dashboard if needed
+    }
+    else if (item === 'Fiche de paie') {
+      router.push('/fiche_de_paie');
+    }
+    
+    
+    // Add more conditions if you want other links to navigate too
   };
 
   const handleDone = () => {
@@ -103,14 +119,14 @@ export default function ListecongechefPage() {
           />
         </div>
         <ul className="p-4">
-          {['Dashboard', 'Demande congé', 'Settings', 'Statistics'].map((item) => (
+          {['Dashboard', 'Liste des Congés', 'Fiche de paie'].map((item) => (
             <li key={item} className="mb-2">
-              <a
-                href="#"
-                className="block p-3 text-md font-medium text-gray-700 rounded-lg transition duration-300 ease-in-out hover:bg-[#004571] hover:text-white hover:shadow-lg"
+              <button
+                onClick={() => handleNavigation(item)} // 👈 Handle click
+                className="w-full text-left p-3 text-md font-medium text-gray-700 rounded-lg transition duration-300 ease-in-out hover:bg-[#004571] hover:text-white hover:shadow-lg"
               >
                 {item}
-              </a>
+              </button>
             </li>
           ))}
         </ul>

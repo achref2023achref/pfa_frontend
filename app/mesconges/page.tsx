@@ -130,6 +130,9 @@ export default function CombinedCongesPage() {
     } else if (item === "Dashboard") {
       router.push("/dashboard");
     } 
+    else if (item === 'Fiche de paie') {
+      router.push('/fiche_de_paie');
+    }
   };
   const handleDisconnect = () => {
     localStorage.clear(); // 👈 Clear everything in localStorage
@@ -144,7 +147,7 @@ export default function CombinedCongesPage() {
           <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
         </div>
         <ul className="p-4">
-          {["Dashboard", "Liste des Congés", "Statistics"].map((item) => (
+          {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
             <li key={item} className="mb-2">
               <button
                 onClick={() => handleNavigation(item)}
