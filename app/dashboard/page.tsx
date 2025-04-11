@@ -46,7 +46,7 @@ export default function DashboardPage() {
           const result = await response.json();
           setUserSolde(result.data?.SoldeConge?.solde ?? 0);
         } catch (error) {
-          console.error("Failed to fetch solde:", error);
+          console.error("Erreur de récupération du solde:", error);
           setUserSolde(null);
         }
       }
@@ -56,18 +56,18 @@ export default function DashboardPage() {
   }, [session]);
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
+    <div className="flex min-h-screen bg-gradient-to-br from-blue-50 to-white">
       {/* Sidebar */}
-      <nav className="w-64 bg-blue-50 border-r shadow-lg">
+      <nav className="w-64 bg-blue-100 border-r shadow-lg min-h-screen">
         <div className="p-4">
-          <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
+          <Image src="/images/oct_logo1.png" alt="Logo OCT" width={180} height={38} priority />
         </div>
-        <ul className="p-4">
+        <ul className="p-4 space-y-3">
           {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
-            <li key={item} className="mb-2">
+            <li key={item}>
               <button
                 onClick={() => handleNavigation(item)}
-                className="w-full text-left p-3 text-md font-medium text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
+                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
               >
                 {item}
               </button>
@@ -76,23 +76,23 @@ export default function DashboardPage() {
 
           {/* Role-based Navigation */}
           {session?.user?.role === "rh" && (
-            <li className="mb-2">
+            <li>
               <button
                 onClick={() => router.push("/listecongerh")}
-                className="w-full text-left p-3 text-md font-medium text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
+                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
               >
-                Demandes des Congés
+                Gestion Congés (RH)
               </button>
             </li>
           )}
 
           {session?.user?.role === "chef" && (
-            <li className="mb-2">
+            <li>
               <button
                 onClick={() => router.push("/listecongechef")}
-                className="w-full text-left p-3 text-md font-medium text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
+                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
               >
-                Demandes des Congés
+                Gestion Congés (Chef)
               </button>
             </li>
           )}
@@ -102,16 +102,15 @@ export default function DashboardPage() {
       {/* Main Content */}
       <div className="flex-1">
         {/* Header */}
-        <header className="flex items-center justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10 shadow-md">
-          <h1 className="text-2xl font-bold text-black">Dashboard</h1>
+        <header className="flex items-center justify-between bg-blue-100 p-4 fixed top-0 left-64 right-0 z-10 shadow-md">
+          <h1 className="text-2xl font-bold text-[#004571]">Tableau de Bord</h1>
           <div className="flex items-center gap-4">
-            <span className="text-black font-semibold">
+            <span className="text-[#004571] font-semibold">
               {session?.user?.prenom} {session?.user?.nom}
             </span>
-
             <Image
               src="/images/logout.png"
-              alt="Disconnect"
+              alt="Déconnexion"
               width={30}
               height={30}
               className="cursor-pointer hover:scale-110 transition"
@@ -119,7 +118,7 @@ export default function DashboardPage() {
             />
             <Image
               src="/images/default_user.png"
-              alt="Profile Picture"
+              alt="Photo de Profil"
               width={40}
               height={40}
               className="rounded-full"
@@ -128,33 +127,36 @@ export default function DashboardPage() {
         </header>
 
         {/* Page Content */}
-        <div className="p-6 pt-20">
-          <div className="bg-white rounded-lg shadow-lg p-6">
-            <h2 className="text-2xl font-bold mb-6 text-gray-800 text-center">
-              Welcome to your Dashboard 🌟
+        <div className="p-6 pt-24">
+          <div className="bg-white rounded-3xl shadow-2xl p-8">
+            <h2 className="text-2xl font-bold mb-8 text-center text-[#004571]">
+              Bienvenue sur votre espace personnel 👋
             </h2>
 
             {/* User Info Card */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Card */}
-              <div className="bg-blue-50 p-6 rounded-2xl shadow-md">
-                <h3 className="text-xl font-semibold mb-4 text-[#004571]">Your Information</h3>
-                <ul className="space-y-2 text-gray-700">
-                  <li><strong>Prénom:</strong> {session?.user?.prenom}</li>
-                  <li><strong>Nom:</strong> {session?.user?.nom}</li>
-                  <li><strong>Email:</strong> {session?.user?.email}</li>
-                  <li><strong>Matricule:</strong> {session?.user?.matricule}</li>
-                  <li><strong>Département:</strong> {session?.user?.department}</li>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+              {/* Information Card */}
+              <div className="bg-gradient-to-tr from-blue-50 to-white p-6 rounded-2xl shadow-md hover:shadow-xl transition">
+                <h3 className="text-xl font-bold mb-4 text-[#004571]">Vos Informations</h3>
+                <ul className="space-y-3 text-gray-700 text-md">
+                  <li><strong>Prénom :</strong> {session?.user?.prenom}</li>
+                  <li><strong>Nom :</strong> {session?.user?.nom}</li>
+                  <li><strong>Email :</strong> {session?.user?.email}</li>
+                  <li><strong>Matricule :</strong> {session?.user?.matricule}</li>
+                  <li><strong>Département :</strong> {session?.user?.department}</li>
+                  <li><strong>Rôle :</strong> {session?.user?.role?.toUpperCase()}</li>
                 </ul>
               </div>
 
               {/* Solde Card */}
-              <div className="bg-green-50 p-6 rounded-2xl shadow-md">
-                <h3 className="text-xl font-semibold mb-4 text-green-700">Your Leave Balance</h3>
-                <div className="text-center text-4xl font-bold text-green-700">
-                  {userSolde !== null ? `${userSolde} jours` : "Loading..."}
+              <div className="bg-gradient-to-tr from-green-50 to-white p-6 rounded-2xl shadow-md hover:shadow-xl transition">
+                <h3 className="text-xl font-bold mb-4 text-green-700">Votre Solde de Congés</h3>
+                <div className="flex flex-col items-center justify-center">
+                  <div className="text-5xl font-bold text-green-700 mb-2">
+                    {userSolde !== null ? `${userSolde} jours` : "Chargement..."}
+                  </div>
+                  <p className="text-gray-500 text-md">Congés disponibles</p>
                 </div>
-                <p className="text-center mt-2 text-gray-600">Total available leave balance</p>
               </div>
             </div>
           </div>
