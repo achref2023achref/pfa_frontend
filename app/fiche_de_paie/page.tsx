@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useState } from "react";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 import { useRouter } from "next/navigation";
 
 declare module "jspdf" {
@@ -136,6 +138,59 @@ const FichePaiePage = () => {
     }
   };
 
+  const handleGeneratePDF = async () => {
+    if (!fiche) return;
+    const doc = new jsPDF();
+
+    // Logo
+    const logo = "/images/oct_logo1.png";
+    const img = new window.Image();
+    img.src = logo;
+    img.onload = () => {
+      doc.addImage(img, "PNG", 15, 10, 25, 25);
+
+      doc.setFontSize(18);
+      doc.text("Bulletin de Paie", 105, 30, { align: "center" });
+
+      doc.setFontSize(11);
+      const identity = fiche.identity;
+      const startY = 40;
+
+      doc.text(`Matricule : ${identity.IDT_MATAG}`, 20, startY);
+      doc.text(`Nom : ${identity.NOM}`, 20, startY + 6);
+      doc.text(`Prénom : ${identity.PRENOM}`, 20, startY + 12);
+      doc.text(`Poste : ${identity.POSTE}`, 20, startY + 18);
+      doc.text(`Service : ${identity.SERVICE || '-'}`, 20, startY + 24);
+      doc.text(`Banque : ${identity.BANQUE}`, 20, startY + 30);
+      doc.text(`RIB : ${identity.RIB}`, 20, startY + 36);
+
+      const gains = fiche.gains_variable.map(gain => [gain.ind_dsg, `${gain.mvp_mnt.toFixed(3)} TND`]);
+      const retenues = fiche.retenues_variable.map(ret => [ret.ind_dsg, `${ret.mvp_mnt.toFixed(3)} TND`]);
+
+      autoTable(doc, {
+        head: [["Gains", "Montant"]],
+        body: gains,
+        startY: 80,
+        margin: { left: 20 },
+        styles: { fontSize: 10 }
+      });
+
+      autoTable(doc, {
+        head: [["Retenues", "Montant"]],
+        body: retenues,
+        startY: doc.lastAutoTable.finalY + 10,
+        margin: { left: 110 },
+        styles: { fontSize: 10 }
+      });
+
+      doc.setFontSize(12);
+      doc.text(`Salaire Brut: ${fiche.salaire_brut.toFixed(3)} TND`, 20, doc.lastAutoTable.finalY + 30);
+      doc.text(`Net à Payer: ${fiche.net_a_payer.toFixed(3)} TND`, 20, doc.lastAutoTable.finalY + 40);
+
+      doc.save("fiche_de_paie.pdf");
+    };
+  };
+
   const handleDisconnect = () => {
     localStorage.clear();
     signOut({ callbackUrl: "/" });
@@ -240,6 +295,13 @@ const FichePaiePage = () => {
                   <li key={i}>Libellé: {c.LIBELLE || '-'}, Montant Prime: {c.MNT_PRIME || 0} TND</li>
                 ))}
               </ul>
+
+              <button
+                onClick={handleGeneratePDF}
+                className="mt-6 px-4 py-2 bg-blue-500 text-white rounded"
+              >
+                Télécharger la fiche de paie
+              </button>
             </div>
           )}
         </div>
