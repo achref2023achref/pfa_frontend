@@ -123,55 +123,65 @@ export default function DemandecongePage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
+  
     if (!session) {
-        console.error('No session found');
-        return;
+      console.error('No session found');
+      return;
     }
-
-    // Build the mutation string without comments
+  
     const query = `
-        mutation {
-            createConge(
-                nom: "${session.user.nom}",
-                prenom: "${session.user.prenom}",
-                matricule: "${session.user.matricule}",
-                datedebut: "${formatDate(startDate)}",
-                datefin: "${formatDate(endDate)}",
-                duree: ${duration.toFixed(1)},
-                etatchef: "en attente",
-                etatrh: "en attente",
-                certificat: "1",
-                 typeconge: 0
-            ) {
-                id
-            }
+      mutation {
+        createConge(
+          nom: "${session.user.nom}",
+          prenom: "${session.user.prenom}",
+          matricule: "${session.user.matricule}",
+          datedebut: "${formatDate(startDate)}",
+          datefin: "${formatDate(endDate)}",
+          duree: ${duration.toFixed(1)},
+          etatchef: "en attente",
+          etatrh: "en attente",
+          typeconge: 0,
+          certificat: null  // Add file here for testing
+        ) {
+          id
+          nom
+          prenom
+          matricule
+          datedebut
+          datefin
+          duree
+          etatchef
+          etatrh
+          typeconge
+          certificat
         }
+      }
     `;
-
-    console.log('GraphQL Query:', query); // Debugging line
-
+  
     try {
-        const response = await fetch('http://172.20.200.10/graphql', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ query }),
-        });
-
-        const result = await response.json();
-        console.log('Conge created:', result);
-
-        if (result.errors) {
-            console.error('Error creating conge:', result.errors);
-            alert('Failed to create congé!');
-        } else {
-            alert('Demande de congé created successfully!');
-            router.push('/mesconges'); // Redirect user to mesconges
-        }
+      const response = await fetch('http://172.20.200.10/graphql', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query }),
+      });
+  
+      const result = await response.json();
+  
+      // Log full result here to see the errors
+      console.log('GraphQL Response:', result);
+  
+      if (result.errors) {
+        console.error('Error creating conge:', result.errors);
+        alert('Failed to create congé!');
+      } else {
+        alert('Demande de congé created successfully!');
+        router.push('/mesconges');
+      }
     } catch (error) {
-        console.error('Failed to submit conge:', error);
+      console.error('Failed to submit conge:', error);
     }
-};
+  };
+  
 const handleDisconnect = () => {
   localStorage.clear(); // 👈 Clear everything in localStorage
   signOut({ callbackUrl: "/" }); // 👈 Sign out and redirect to home or login
