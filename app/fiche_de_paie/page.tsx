@@ -6,6 +6,7 @@ import { useState } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { useRouter } from "next/navigation";
+
 declare module "jspdf" {
   interface jsPDF {
     lastAutoTable: { finalY: number };
@@ -34,13 +35,15 @@ type FicheDePaieData = {
   retenues: FichePaieItem[];
   salaire_brut: number;
   net_a_payer: number;
+  cum_imposable: number;
+  cum_irpp: number;
 };
 
 const FichePaiePage = () => {
   const { data: session } = useSession();
   const router = useRouter();
 
-  const [mois, setMois] = useState('Janvier');
+  const [mois, setMois] = useState("Janvier");
   const [annee, setAnnee] = useState(new Date().getFullYear().toString());
   const [fiche, setFiche] = useState<FicheDePaieData | null>(null);
   const [afficher, setAfficher] = useState(false);
@@ -88,6 +91,8 @@ const FichePaiePage = () => {
                 }
                 salaire_brut
                 net_a_payer
+                cum_imposable
+                cum_irpp
               }
             }
           `,
@@ -117,15 +122,16 @@ const FichePaiePage = () => {
     const img = new window.Image();
     img.src = logo;
     img.onload = () => {
-      doc.addImage(img, "PNG", 15, 10, 25, 25);
+      doc.addImage(img, "PNG", 90, 10, 30, 30);
 
-      doc.setFontSize(18);
-      doc.text("Bulletin de Paie", 105, 30, { align: "center" });
+      doc.setFontSize(16);
+      doc.setTextColor(0, 0, 0);
+      doc.text("Bulletin de Paie", 105, 50, { align: "center" });
+
+      const identity = fiche.identity;
+      const startY = 60;
 
       doc.setFontSize(11);
-      const identity = fiche.identity;
-      const startY = 40;
-
       doc.text(`Matricule : ${identity.IDT_MATAG}`, 20, startY);
       doc.text(`Nom : ${identity.NOM}`, 20, startY + 6);
       doc.text(`Prénom : ${identity.PRENOM}`, 20, startY + 12);
@@ -140,7 +146,7 @@ const FichePaiePage = () => {
       autoTable(doc, {
         head: [["Gains", "Montant"]],
         body: gains,
-        startY: 80,
+        startY: 105,
         margin: { left: 20 },
         styles: { fontSize: 10 }
       });
@@ -153,9 +159,12 @@ const FichePaiePage = () => {
         styles: { fontSize: 10 }
       });
 
+      const finalY = doc.lastAutoTable.finalY + 20;
       doc.setFontSize(12);
-      doc.text(`Salaire Brut: ${fiche.salaire_brut.toFixed(3)} TND`, 20, doc.lastAutoTable.finalY + 30);
-      doc.text(`Net à Payer: ${fiche.net_a_payer.toFixed(3)} TND`, 20, doc.lastAutoTable.finalY + 40);
+      doc.text(`Salaire Brut: ${fiche.salaire_brut.toFixed(3)} TND`, 20, finalY);
+      doc.text(`Net à Payer: ${fiche.net_a_payer.toFixed(3)} TND`, 20, finalY + 8);
+      doc.text(`Cumul Imposable: ${fiche.cum_imposable.toFixed(3)} TND`, 20, finalY + 16);
+      doc.text(`Cumul IRPP: ${fiche.cum_irpp.toFixed(3)} TND`, 20, finalY + 24);
 
       doc.save("fiche_de_paie.pdf");
     };
@@ -274,9 +283,11 @@ const FichePaiePage = () => {
               </table>
 
               {/* Totals */}
-              <div className="text-black mt-6">
+              <div className="text-black mt-6 space-y-2">
                 <p><strong>Salaire Brut:</strong> {fiche.salaire_brut.toFixed(3)} TND</p>
                 <p><strong>Net à Payer:</strong> {fiche.net_a_payer.toFixed(3)} TND</p>
+                <p><strong>Cumul Imposable:</strong> {fiche.cum_imposable.toFixed(3)} TND</p>
+                <p><strong>Cumul IRPP:</strong> {fiche.cum_irpp.toFixed(3)} TND</p>
               </div>
 
               <button
