@@ -55,14 +55,45 @@ export default function CongeMaladiePage() {
     setFile(uploadedFile);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!startDate || !endDate || !file) {
       alert("Veuillez remplir toutes les informations et joindre le certificat médical !");
       return;
     }
-    alert("Demande de congé pour maladie soumise avec succès !");
-    // 🚀 Here you would normally send it to backend API
+
+    // Form data for GraphQL mutation
+    const formData = new FormData();
+    formData.append('certificat', file); // File
+    formData.append('nom', session?.user?.nom || '');
+    formData.append('prenom', session?.user?.prenom || '');
+    formData.append('matricule', session?.user?.matricule || '');
+    formData.append('datedebut', startDate);
+    formData.append('datefin', endDate);
+    formData.append('duree', (duration ?? 0).toString());
+    formData.append('etatchef', 'en attente');
+    formData.append('etatrh', 'en attente');
+    formData.append('typeconge', '1');  // Typeconge set to 1 (normal leave)
+
+    try {
+      const response = await fetch('http://172.20.200.10/graphql', {
+        method: 'POST',
+        headers: { 'Content-Type': 'multipart/form-data' },
+        body: formData,
+      });
+
+      const result = await response.json();
+      if (result.errors) {
+        console.error('Error creating conge:', result.errors);
+        alert('Failed to create congé!');
+      } else {
+        alert('Demande de congé pour maladie soumise avec succès !');
+        router.push('/mesconges'); // Redirect user to mesconges
+      }
+    } catch (error) {
+      console.error('Failed to submit conge:', error);
+      alert('An error occurred while submitting your request.');
+    }
   };
 
   return (
@@ -203,8 +234,6 @@ export default function CongeMaladiePage() {
           </div>
         </div>
       </div>
-
-
     </div>
   );
 }

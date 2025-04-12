@@ -140,7 +140,8 @@ export default function DemandecongePage() {
                 datefin: "${formatDate(endDate)}",
                 duree: ${duration.toFixed(1)},
                 etatchef: "en attente",
-                etatrh: "en attente"
+                etatrh: "en attente",
+                 typeconge: 0
             ) {
                 id
             }
