@@ -318,10 +318,10 @@ const FichePaiePage = () => {
         <h2 className="text-xl font-semibold text-blue-600 mb-4 border-b pb-2">Détails du Salaire</h2>
         <table className="w-full mb-6">
           <tbody className="divide-y">
-            <tr><td className="py-2 font-medium text-black">Salaire Brut</td><td>{fiche.salaire_brut.toFixed(3)} TND</td></tr>
-            <tr><td className="py-2 font-medium text-black">Net à Payer</td><td>{fiche.net_a_payer.toFixed(3)} TND</td></tr>
-            <tr><td className="py-2 font-medium text-black">Cumul Imposable</td><td>{fiche.cum_imposable.toFixed(3)} TND</td></tr>
-            <tr><td className="py-2 font-medium text-black">Cumul IRPP</td><td>{fiche.cum_irpp.toFixed(3)} TND</td></tr>
+            <tr><td className="py-2 font-medium text-black">Salaire Brut</td><td className="py-2 font-medium text-black">{fiche.salaire_brut.toFixed(3)} TND</td></tr>
+            <tr><td className="py-2 font-medium text-black">Net à Payer</td><td className="py-2 font-medium text-black">{fiche.net_a_payer.toFixed(3)} TND</td></tr>
+            <tr><td className="py-2 font-medium text-black">Cumul Imposable</td><td className="py-2 font-medium text-black">{fiche.cum_imposable.toFixed(3)} TND</td></tr>
+            <tr><td className="py-2 font-medium text-black">Cumul IRPP</td><td className="py-2 font-medium text-black">{fiche.cum_irpp.toFixed(3)} TND</td></tr>
           </tbody>
         </table>
 
