@@ -275,7 +275,7 @@ const FichePaiePage = () => {
         id="mois"
         value={mois}
         onChange={(e) => setMois(e.target.value)}
-        className="border border-gray-300 rounded px-3 py-2"
+        className="border border-gray-300 rounded px-3 py-2 text-black "
       >
         {moisOptions.map((moisOption) => (
           <option key={moisOption} value={moisOption}>{moisOption}</option>
@@ -286,7 +286,7 @@ const FichePaiePage = () => {
         id="annee"
         value={annee}
         onChange={(e) => setAnnee(e.target.value)}
-        className="border border-gray-300 rounded px-3 py-2"
+        className="border border-gray-300 rounded px-3 py-2 text-black"
       >
         {anneeOptions.map((anneeOption) => (
           <option key={anneeOption} value={anneeOption}>{anneeOption}</option>
@@ -318,10 +318,10 @@ const FichePaiePage = () => {
         <h2 className="text-xl font-semibold text-blue-600 mb-4 border-b pb-2">Détails du Salaire</h2>
         <table className="w-full mb-6">
           <tbody className="divide-y">
-            <tr><td className="py-2 font-medium">Salaire Brut</td><td>{fiche.salaire_brut.toFixed(3)} TND</td></tr>
-            <tr><td className="py-2 font-medium">Net à Payer</td><td>{fiche.net_a_payer.toFixed(3)} TND</td></tr>
-            <tr><td className="py-2 font-medium">Cumul Imposable</td><td>{fiche.cum_imposable.toFixed(3)} TND</td></tr>
-            <tr><td className="py-2 font-medium">Cumul IRPP</td><td>{fiche.cum_irpp.toFixed(3)} TND</td></tr>
+            <tr><td className="py-2 font-medium text-black">Salaire Brut</td><td>{fiche.salaire_brut.toFixed(3)} TND</td></tr>
+            <tr><td className="py-2 font-medium text-black">Net à Payer</td><td>{fiche.net_a_payer.toFixed(3)} TND</td></tr>
+            <tr><td className="py-2 font-medium text-black">Cumul Imposable</td><td>{fiche.cum_imposable.toFixed(3)} TND</td></tr>
+            <tr><td className="py-2 font-medium text-black">Cumul IRPP</td><td>{fiche.cum_irpp.toFixed(3)} TND</td></tr>
           </tbody>
         </table>
 
@@ -329,19 +329,19 @@ const FichePaiePage = () => {
         <table className="w-full mb-6">
           <thead className="bg-blue-100">
             <tr>
-              <th className="py-2 text-left px-3">Libellé</th>
-              <th className="py-2 text-left px-3">Capital</th>
-              <th className="py-2 text-left px-3">Taux</th>
-              <th className="py-2 text-left px-3">Prime</th>
+              <th className="py-2 text-left px-3 text-black">Libellé</th>
+              <th className="py-2 text-left px-3 text-black">Capital</th>
+              <th className="py-2 text-left px-3 text-black">Taux</th>
+              <th className="py-2 text-left px-3 text-black">Prime</th>
             </tr>
           </thead>
           <tbody className="divide-y">
             {fiche.capital_deces.map((c, i) => (
               <tr key={i}>
-                <td className="py-2 px-3">{c.LIBELLE || '-'}</td>
-                <td className="py-2 px-3">{c.CAPITAL || 0}</td>
-                <td className="py-2 px-3">{c.TAUX_A || 0}</td>
-                <td className="py-2 px-3">{c.MNT_PRIME || 0} TND</td>
+                <td className="py-2 px-3 text-black">{c.LIBELLE || '-'}</td>
+                <td className="py-2 px-3 text-black">{c.CAPITAL || 0}</td>
+                <td className="py-2 px-3 text-black">{c.TAUX_A || 0}</td>
+                <td className="py-2 px-3 text-black">{c.MNT_PRIME || 0} TND</td>
               </tr>
             ))}
           </tbody>
