@@ -1,3 +1,5 @@
+"use client";  // Add this line at the top of your file
+
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useEffect, useState, useCallback } from "react";
