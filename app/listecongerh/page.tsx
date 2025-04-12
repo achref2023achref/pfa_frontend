@@ -28,8 +28,7 @@ export default function ListecongerhPage() {
     const routes: { [key: string]: string } = {
       "Dashboard": "/dashboard",
       "Liste des Congés": "/mesconges",
-      "Fiche de paie": "/fiche_de_paie",
-      "Congé Maladie": "/conge_maladie"
+      "Fiche de paie": "/fiche_de_paie"
 
 
     };
