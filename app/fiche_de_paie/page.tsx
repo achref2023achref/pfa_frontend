@@ -3,8 +3,6 @@
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useState } from "react";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import { useRouter } from "next/navigation";
 
 declare module "jspdf" {
