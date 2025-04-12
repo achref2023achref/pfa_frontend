@@ -50,7 +50,7 @@ export default function ListecongerhPage() {
     const doc = new jsPDF();
     doc.setFontSize(18);
     doc.setTextColor(0, 69, 113);
-    doc.text("Demande de Congé", 105, 20, null, null, "center");
+    doc.text("Demande de Congé", 105, 20, { align: "center" });
 
     doc.setFontSize(12);
     let y = 40;
