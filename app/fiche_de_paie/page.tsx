@@ -117,7 +117,7 @@ const FichePaiePage = () => {
     const img = new window.Image();
     img.src = logo;
     img.onload = () => {
-      doc.addImage(img, "PNG", 80, 10, 50, 15);
+      doc.addImage(img, "PNG", 15, 10, 25, 25);
 
       doc.setFontSize(18);
       doc.text("Bulletin de Paie", 105, 30, { align: "center" });
