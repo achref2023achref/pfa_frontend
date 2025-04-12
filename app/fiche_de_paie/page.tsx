@@ -183,9 +183,25 @@ const FichePaiePage = () => {
         styles: { fontSize: 10 }
       });
 
+      // Totals
       doc.setFontSize(12);
       doc.text(`Salaire Brut: ${fiche.salaire_brut.toFixed(3)} TND`, 20, doc.lastAutoTable.finalY + 30);
       doc.text(`Net à Payer: ${fiche.net_a_payer.toFixed(3)} TND`, 20, doc.lastAutoTable.finalY + 40);
+
+      // Cumul Data
+      doc.text(`Cumul Imposable: ${fiche.cum_imposable.toFixed(3)} TND`, 20, doc.lastAutoTable.finalY + 50);
+      doc.text(`Cumul IRPP: ${fiche.cum_irpp.toFixed(3)} TND`, 20, doc.lastAutoTable.finalY + 60);
+
+      // Capital Décès
+      if (fiche.capital_deces.length > 0) {
+        autoTable(doc, {
+          head: [["Libellé", "Capital", "Taux", "Prime"]],
+          body: fiche.capital_deces.map(c => [c.LIBELLE || "-", c.CAPITAL, c.TAUX_A, c.MNT_PRIME]),
+          startY: doc.lastAutoTable.finalY + 10,
+          margin: { left: 20 },
+          styles: { fontSize: 10 }
+        });
+      }
 
       doc.save("fiche_de_paie.pdf");
     };
