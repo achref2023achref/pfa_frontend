@@ -34,6 +34,7 @@ export default function DemandecongePage() {
   };
 
   const solde = userSolde ?? 0;
+  const [errorDetails, setErrorDetails] = useState<string | null>(null);
 
   // Format date for GraphQL
   const formatDate = (dateString: string) => {
@@ -171,16 +172,26 @@ export default function DemandecongePage() {
       console.log('GraphQL Response:', result);
   
       if (result.errors) {
+        setErrorDetails(`Error: ${JSON.stringify(result.errors)}`);
         console.error('Error creating conge:', result.errors);
-        alert('Failed to create congé!');
       } else {
+        setErrorDetails(null); // Clear previous errors if no error occurs
         alert('Demande de congé created successfully!');
         router.push('/mesconges');
       }
-    } catch (error) {
-      console.error('Failed to submit conge:', error);
+    } catch (error: unknown) {
+      // Ensure the error is of type Error
+      if (error instanceof Error) {
+        setErrorDetails(`Failed to submit conge: ${error.message}`);
+        console.error('Failed to submit conge:', error);
+      } else {
+        setErrorDetails(`Unknown error: ${String(error)}`);
+        console.error('Unknown error:', error);
+      }
     }
   };
+  
+  
   
 const handleDisconnect = () => {
   localStorage.clear(); // 👈 Clear everything in localStorage
@@ -305,6 +316,10 @@ const handleDisconnect = () => {
               </div>
 
             </form>
+            {errorDetails && (
+  <div className="mb-4 text-red-500 font-semibold">{errorDetails}</div>
+)}
+
           </div>
         </div>
       </div>
