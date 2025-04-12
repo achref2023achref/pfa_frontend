@@ -243,85 +243,121 @@ const FichePaiePage = () => {
         </ul>
       </nav>
 
-      {/* Main Content */}
-      <div className="flex-1">
-        <header className="flex justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10">
-          <h1 className="text-2xl font-bold text-black">Fiche de paie</h1>
-          <div className="flex items-center">
-            <span className="text-black font-semibold">
-              {session?.user?.nom} {session?.user?.prenom}
-            </span>
-            <Image
-              src="/images/logout.png"
-              alt="Disconnect"
-              width={30}
-              height={30}
-              className="cursor-pointer hover:scale-110 transition"
-              onClick={handleDisconnect}
-            />
-            <Image src="/images/default_user.png" alt="Profile" width={40} height={40} className="rounded-full ml-2" />
-          </div>
-        </header>
+     {/* Main Content */}
+<div className="flex-1">
+  <header className="flex justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10 shadow-md">
+    <h1 className="text-2xl font-bold text-black">Fiche de paie</h1>
+    <div className="flex items-center">
+      <span className="text-black font-semibold">
+        {session?.user?.nom} {session?.user?.prenom}
+      </span>
+      <Image
+        src="/images/logout.png"
+        alt="Disconnect"
+        width={30}
+        height={30}
+        className="cursor-pointer hover:scale-110 transition"
+        onClick={handleDisconnect}
+      />
+      <Image
+        src="/images/default_user.png"
+        alt="Profile"
+        width={40}
+        height={40}
+        className="rounded-full ml-2"
+      />
+    </div>
+  </header>
 
-        <div className="p-6 pt-24">
-          <div className="mb-6">
-            <label htmlFor="mois" className="mr-2 text-black">Mois:</label>
-            <select id="mois" value={mois} onChange={(e) => setMois(e.target.value)} className="border px-2 py-1 text-black">
-              {moisOptions.map((moisOption) => (
-                <option key={moisOption} value={moisOption}>{moisOption}</option>
-              ))}
-            </select>
+  <div className="p-6 pt-28">
+    <div className="flex items-center gap-4 mb-6">
+      <select
+        id="mois"
+        value={mois}
+        onChange={(e) => setMois(e.target.value)}
+        className="border border-gray-300 rounded px-3 py-2"
+      >
+        {moisOptions.map((moisOption) => (
+          <option key={moisOption} value={moisOption}>{moisOption}</option>
+        ))}
+      </select>
 
-            <label htmlFor="annee" className="ml-4 mr-2 text-black">Année:</label>
-            <select id="annee" value={annee} onChange={(e) => setAnnee(e.target.value)} className="border px-2 py-1 text-black">
-              {anneeOptions.map((anneeOption) => (
-                <option key={anneeOption} value={anneeOption}>{anneeOption}</option>
-              ))}
-            </select>
+      <select
+        id="annee"
+        value={annee}
+        onChange={(e) => setAnnee(e.target.value)}
+        className="border border-gray-300 rounded px-3 py-2"
+      >
+        {anneeOptions.map((anneeOption) => (
+          <option key={anneeOption} value={anneeOption}>{anneeOption}</option>
+        ))}
+      </select>
 
-            <button onClick={handleFetchFichePaie} className="ml-4 px-4 py-2 bg-blue-500 text-white rounded">
-              OK
-            </button>
-          </div>
+      <button
+        onClick={handleFetchFichePaie}
+        className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+      >
+        Afficher
+      </button>
+    </div>
 
-          {afficher && fiche && (
-            <div className="bg-white rounded-lg shadow-lg p-6 space-y-4 text-black">
-              <h2 className="text-xl font-bold mb-4">Identité</h2>
-              <div className="grid grid-cols-2 gap-4">
-                <p><strong>Matricule:</strong> {fiche.identity.IDT_MATAG}</p>
-                <p><strong>Nom:</strong> {fiche.identity.NOM}</p>
-                <p><strong>Prénom:</strong> {fiche.identity.PRENOM}</p>
-                <p><strong>Poste:</strong> {fiche.identity.POSTE}</p>
-                <p><strong>Service:</strong> {fiche.identity.SERVICE || '-'}</p>
-                <p><strong>Banque:</strong> {fiche.identity.BANQUE}</p>
-                <p><strong>RIB:</strong> {fiche.identity.RIB}</p>
-                <p><strong>Catégorie:</strong> {fiche.identity.CATEGORIE}</p>
-                <p><strong>Classe:</strong> {fiche.identity.CLASSE}</p>
-              </div>
+    {afficher && fiche && (
+      <div className="bg-white shadow-xl rounded-lg p-8">
+        <h2 className="text-xl font-semibold text-blue-600 mb-4 border-b pb-2">Identité Employé</h2>
+        <table className="w-full mb-6">
+          <tbody className="divide-y">
+            {Object.entries(fiche.identity).map(([key, value]) => (
+              <tr key={key}>
+                <td className="py-2 font-medium text-gray-700 capitalize">{key.toLowerCase()}</td>
+                <td className="py-2 text-gray-900">{value || '-'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
-              <h2 className="text-xl font-bold mt-6 mb-4">Salaire</h2>
-              <p><strong>Salaire Brut:</strong> {fiche.salaire_brut.toFixed(3)} TND</p>
-              <p><strong>Net à Payer:</strong> {fiche.net_a_payer.toFixed(3)} TND</p>
-              <p><strong>Cumul Imposable:</strong> {fiche.cum_imposable.toFixed(3)} TND</p>
-              <p><strong>Cumul IRPP:</strong> {fiche.cum_irpp.toFixed(3)} TND</p>
+        <h2 className="text-xl font-semibold text-blue-600 mb-4 border-b pb-2">Détails du Salaire</h2>
+        <table className="w-full mb-6">
+          <tbody className="divide-y">
+            <tr><td className="py-2 font-medium">Salaire Brut</td><td>{fiche.salaire_brut.toFixed(3)} TND</td></tr>
+            <tr><td className="py-2 font-medium">Net à Payer</td><td>{fiche.net_a_payer.toFixed(3)} TND</td></tr>
+            <tr><td className="py-2 font-medium">Cumul Imposable</td><td>{fiche.cum_imposable.toFixed(3)} TND</td></tr>
+            <tr><td className="py-2 font-medium">Cumul IRPP</td><td>{fiche.cum_irpp.toFixed(3)} TND</td></tr>
+          </tbody>
+        </table>
 
-              <h2 className="text-xl font-bold mt-6 mb-4">Capital Décès</h2>
-              <ul className="list-disc list-inside">
-                {fiche.capital_deces.map((c, i) => (
-                  <li key={i}>Libellé: {c.LIBELLE || '-'}, Montant Prime: {c.MNT_PRIME || 0} TND</li>
-                ))}
-              </ul>
+        <h2 className="text-xl font-semibold text-blue-600 mb-4 border-b pb-2">Capital Décès</h2>
+        <table className="w-full mb-6">
+          <thead className="bg-blue-100">
+            <tr>
+              <th className="py-2 text-left px-3">Libellé</th>
+              <th className="py-2 text-left px-3">Capital</th>
+              <th className="py-2 text-left px-3">Taux</th>
+              <th className="py-2 text-left px-3">Prime</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {fiche.capital_deces.map((c, i) => (
+              <tr key={i}>
+                <td className="py-2 px-3">{c.LIBELLE || '-'}</td>
+                <td className="py-2 px-3">{c.CAPITAL || 0}</td>
+                <td className="py-2 px-3">{c.TAUX_A || 0}</td>
+                <td className="py-2 px-3">{c.MNT_PRIME || 0} TND</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
-              <button
-                onClick={handleGeneratePDF}
-                className="mt-6 px-4 py-2 bg-blue-500 text-white rounded"
-              >
-                Télécharger la fiche de paie
-              </button>
-            </div>
-          )}
-        </div>
+        <button
+          onClick={handleGeneratePDF}
+          className="mt-4 px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+        >
+          Télécharger PDF
+        </button>
       </div>
+    )}
+  </div>
+</div>
+
     </div>
   );
 };
