@@ -31,28 +31,38 @@ type FicheDePaieData = {
     BANQUE: string;
     RIB: string;
   };
-  gains: FichePaieItem[];
-  retenues: FichePaieItem[];
+  gains_fixe: FichePaieItem[];
+  gains_variable: FichePaieItem[];
+  retenues_fixe: FichePaieItem[];
+  retenues_variable: FichePaieItem[];
   salaire_brut: number;
   net_a_payer: number;
-  cum_imposable: number;
-  cum_irpp: number;
 };
 
 const FichePaiePage = () => {
   const { data: session } = useSession();
   const router = useRouter();
 
-  const [mois, setMois] = useState("Janvier");
+  const [mois, setMois] = useState('Janvier');
   const [annee, setAnnee] = useState(new Date().getFullYear().toString());
   const [fiche, setFiche] = useState<FicheDePaieData | null>(null);
   const [afficher, setAfficher] = useState(false);
 
   const moisOptions = [
     "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
-    "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
+    "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre",
+    "13ᵉ mois", "1ʳᵉ prime", "2ᵉ prime", "3ᵉ prime", "4ᵉ prime", "Productivité"
   ];
-  const moisToNumber = (mois: string) => moisOptions.indexOf(mois) + 1;
+  
+  const moisToNumber = (mois: string) => {
+    const mapping: { [key: string]: number } = {
+      "Janvier": 1, "Février": 2, "Mars": 3, "Avril": 4, "Mai": 5, "Juin": 6,
+      "Juillet": 7, "Août": 8, "Septembre": 9, "Octobre": 10, "Novembre": 11, "Décembre": 12,
+      "13ᵉ mois": 13, "1ʳᵉ prime": 14, "2ᵉ prime": 15, "3ᵉ prime": 16, "4ᵉ prime": 17, "Productivité": 18
+    };
+    return mapping[mois];
+  };
+
   const anneeOptions = Array.from({ length: 11 }, (_, i) => (new Date().getFullYear() - i).toString());
 
   const handleFetchFichePaie = async () => {
@@ -75,14 +85,28 @@ const FichePaiePage = () => {
                   BANQUE
                   RIB
                 }
-                gains {
+                gains_fixe {
                   ind_code
                   ind_dsg
                   mvp_mnt
                   sens
                   tp_paie
                 }
-                retenues {
+                gains_variable {
+                  ind_code
+                  ind_dsg
+                  mvp_mnt
+                  sens
+                  tp_paie
+                }
+                retenues_fixe {
+                  ind_code
+                  ind_dsg
+                  mvp_mnt
+                  sens
+                  tp_paie
+                }
+                retenues_variable {
                   ind_code
                   ind_dsg
                   mvp_mnt
@@ -91,8 +115,6 @@ const FichePaiePage = () => {
                 }
                 salaire_brut
                 net_a_payer
-                cum_imposable
-                cum_irpp
               }
             }
           `,
@@ -113,61 +135,52 @@ const FichePaiePage = () => {
     }
   };
 
-  const handleGeneratePDF = async () => {
+  const handleGeneratePDF = () => {
     if (!fiche) return;
     const doc = new jsPDF();
 
-    // Logo
-    const logo = "/images/oct_logo1.png";
-    const img = new window.Image();
-    img.src = logo;
-    img.onload = () => {
-      doc.addImage(img, "PNG", 90, 10, 30, 30);
+    // Add logo directly
+    doc.addImage("/images/oct_logo1.png", "PNG", 15, 10, 25, 25);
 
-      doc.setFontSize(16);
-      doc.setTextColor(0, 0, 0);
-      doc.text("Bulletin de Paie", 105, 50, { align: "center" });
+    doc.setFontSize(18);
+    doc.text("Bulletin de Paie", 105, 30, { align: "center" });
 
-      const identity = fiche.identity;
-      const startY = 60;
+    doc.setFontSize(11);
+    const identity = fiche.identity;
+    const startY = 40;
 
-      doc.setFontSize(11);
-      doc.text(`Matricule : ${identity.IDT_MATAG}`, 20, startY);
-      doc.text(`Nom : ${identity.NOM}`, 20, startY + 6);
-      doc.text(`Prénom : ${identity.PRENOM}`, 20, startY + 12);
-      doc.text(`Poste : ${identity.POSTE}`, 20, startY + 18);
-      doc.text(`Service : ${identity.SERVICE || '-'}`, 20, startY + 24);
-      doc.text(`Banque : ${identity.BANQUE}`, 20, startY + 30);
-      doc.text(`RIB : ${identity.RIB}`, 20, startY + 36);
+    doc.text(`Matricule : ${identity.IDT_MATAG}`, 20, startY);
+    doc.text(`Nom : ${identity.NOM}`, 20, startY + 6);
+    doc.text(`Prénom : ${identity.PRENOM}`, 20, startY + 12);
+    doc.text(`Poste : ${identity.POSTE}`, 20, startY + 18);
+    doc.text(`Service : ${identity.SERVICE || '-'}`, 20, startY + 24);
+    doc.text(`Banque : ${identity.BANQUE}`, 20, startY + 30);
+    doc.text(`RIB : ${identity.RIB}`, 20, startY + 36);
 
-      const gains = fiche.gains.map(gain => [gain.ind_dsg, `${gain.mvp_mnt.toFixed(3)} TND`]);
-      const retenues = fiche.retenues.map(ret => [ret.ind_dsg, `${ret.mvp_mnt.toFixed(3)} TND`]);
+    const gains = [...fiche.gains_fixe, ...fiche.gains_variable].map(gain => [gain.ind_dsg, `${gain.mvp_mnt.toFixed(3)} TND`]);
+    const retenues = [...fiche.retenues_fixe, ...fiche.retenues_variable].map(ret => [ret.ind_dsg, `${ret.mvp_mnt.toFixed(3)} TND`]);
 
-      autoTable(doc, {
-        head: [["Gains", "Montant"]],
-        body: gains,
-        startY: 105,
-        margin: { left: 20 },
-        styles: { fontSize: 10 }
-      });
+    autoTable(doc, {
+      head: [["Gains", "Montant"]],
+      body: gains,
+      startY: 80,
+      margin: { left: 20 },
+      styles: { fontSize: 10 }
+    });
 
-      autoTable(doc, {
-        head: [["Retenues", "Montant"]],
-        body: retenues,
-        startY: doc.lastAutoTable.finalY + 10,
-        margin: { left: 110 },
-        styles: { fontSize: 10 }
-      });
+    autoTable(doc, {
+      head: [["Retenues", "Montant"]],
+      body: retenues,
+      startY: doc.lastAutoTable.finalY + 10,
+      margin: { left: 110 },
+      styles: { fontSize: 10 }
+    });
 
-      const finalY = doc.lastAutoTable.finalY + 20;
-      doc.setFontSize(12);
-      doc.text(`Salaire Brut: ${fiche.salaire_brut.toFixed(3)} TND`, 20, finalY);
-      doc.text(`Net à Payer: ${fiche.net_a_payer.toFixed(3)} TND`, 20, finalY + 8);
-      doc.text(`Cumul Imposable: ${fiche.cum_imposable.toFixed(3)} TND`, 20, finalY + 16);
-      doc.text(`Cumul IRPP: ${fiche.cum_irpp.toFixed(3)} TND`, 20, finalY + 24);
+    doc.setFontSize(12);
+    doc.text(`Salaire Brut: ${fiche.salaire_brut.toFixed(3)} TND`, 20, doc.lastAutoTable.finalY + 30);
+    doc.text(`Net à Payer: ${fiche.net_a_payer.toFixed(3)} TND`, 20, doc.lastAutoTable.finalY + 40);
 
-      doc.save("fiche_de_paie.pdf");
-    };
+    doc.save("fiche_de_paie.pdf");
   };
 
   const handleDisconnect = () => {
@@ -260,36 +273,7 @@ const FichePaiePage = () => {
                 <p><strong>RIB:</strong> {fiche.identity.RIB}</p>
               </div>
 
-              {/* Tables */}
-              <table className="w-full border border-black">
-                <thead className="bg-blue-100 text-black">
-                  <tr>
-                    <th className="border p-2">Gain</th>
-                    <th className="border p-2">Montant</th>
-                    <th className="border p-2">Retenue</th>
-                    <th className="border p-2">Montant</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Array.from({ length: Math.max(fiche.gains.length, fiche.retenues.length) }).map((_, idx) => (
-                    <tr key={idx}>
-                      <td className="border p-2 text-black">{fiche.gains[idx]?.ind_dsg || ""}</td>
-                      <td className="border p-2 text-black">{fiche.gains[idx]?.mvp_mnt.toFixed(3) || ""}</td>
-                      <td className="border p-2 text-black">{fiche.retenues[idx]?.ind_dsg || ""}</td>
-                      <td className="border p-2 text-black">{fiche.retenues[idx]?.mvp_mnt.toFixed(3) || ""}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              {/* Totals */}
-              <div className="text-black mt-6 space-y-2">
-                <p><strong>Salaire Brut:</strong> {fiche.salaire_brut.toFixed(3)} TND</p>
-                <p><strong>Net à Payer:</strong> {fiche.net_a_payer.toFixed(3)} TND</p>
-                <p><strong>Cumul Imposable:</strong> {fiche.cum_imposable.toFixed(3)} TND</p>
-                <p><strong>Cumul IRPP:</strong> {fiche.cum_irpp.toFixed(3)} TND</p>
-              </div>
-
+              {/* Download Button */}
               <button
                 onClick={handleGeneratePDF}
                 className="mt-6 px-4 py-2 bg-blue-500 text-white rounded"
