@@ -4,7 +4,13 @@ import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useState } from "react";
 import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 import { useRouter } from "next/navigation";
+declare module "jspdf" {
+  interface jsPDF {
+    lastAutoTable: { finalY: number };
+  }
+}
 
 type FichePaieItem = {
   ind_code: number;
@@ -15,6 +21,15 @@ type FichePaieItem = {
 };
 
 type FicheDePaieData = {
+  identity: {
+    IDT_MATAG: string;
+    NOM: string;
+    PRENOM: string;
+    POSTE: string;
+    SERVICE: string;
+    BANQUE: string;
+    RIB: string;
+  };
   gains: FichePaieItem[];
   retenues: FichePaieItem[];
   salaire_brut: number;
@@ -35,7 +50,6 @@ const FichePaiePage = () => {
     "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
   ];
   const moisToNumber = (mois: string) => moisOptions.indexOf(mois) + 1;
-
   const anneeOptions = Array.from({ length: 11 }, (_, i) => (new Date().getFullYear() - i).toString());
 
   const handleFetchFichePaie = async () => {
@@ -49,6 +63,15 @@ const FichePaiePage = () => {
           query: `
             query FichePaie($idt_matag: String!, $mois: Int!, $annee: Int!) {
               ficheDePaie(idt_matag: $idt_matag, mois: $mois, annee: $annee) {
+                identity {
+                  IDT_MATAG
+                  NOM
+                  PRENOM
+                  POSTE
+                  SERVICE
+                  BANQUE
+                  RIB
+                }
                 gains {
                   ind_code
                   ind_dsg
@@ -85,53 +108,57 @@ const FichePaiePage = () => {
     }
   };
 
-  const handleGeneratePDF = () => {
+  const handleGeneratePDF = async () => {
     if (!fiche) return;
     const doc = new jsPDF();
 
-    // Title
-    doc.setFontSize(18);
-    doc.text("Bulletin de Paie", 105, 20, null, null, 'center');
+    // Logo
+    const logo = "/images/oct_logo1.png";
+    const img = new window.Image();
+    img.src = logo;
+    img.onload = () => {
+      doc.addImage(img, "PNG", 80, 10, 50, 15);
 
-    // Month / Year
-    doc.setFontSize(12);
-    doc.text(`Mois : ${mois} ${annee}`, 105, 28, null, null, 'center');
+      doc.setFontSize(18);
+      doc.text("Bulletin de Paie", 105, 30, { align: "center" });
 
-    let startY = 40;
-    const lineHeight = 8;
+      doc.setFontSize(11);
+      const identity = fiche.identity;
+      const startY = 40;
 
-    // Headers
-    doc.setFillColor(0, 123, 255);
-    doc.setTextColor(255, 255, 255);
-    doc.rect(20, startY, 90, 10, 'FD');
-    doc.text('GAINS', 65, startY + 7, null, null, 'center');
-    doc.rect(110, startY, 90, 10, 'FD');
-    doc.text('RETENUES', 155, startY + 7, null, null, 'center');
+      doc.text(`Matricule : ${identity.IDT_MATAG}`, 20, startY);
+      doc.text(`Nom : ${identity.NOM}`, 20, startY + 6);
+      doc.text(`Prénom : ${identity.PRENOM}`, 20, startY + 12);
+      doc.text(`Poste : ${identity.POSTE}`, 20, startY + 18);
+      doc.text(`Service : ${identity.SERVICE || '-'}`, 20, startY + 24);
+      doc.text(`Banque : ${identity.BANQUE}`, 20, startY + 30);
+      doc.text(`RIB : ${identity.RIB}`, 20, startY + 36);
 
-    startY += 15;
-    doc.setTextColor(0, 0, 0);
+      const gains = fiche.gains.map(gain => [gain.ind_dsg, `${gain.mvp_mnt.toFixed(3)} TND`]);
+      const retenues = fiche.retenues.map(ret => [ret.ind_dsg, `${ret.mvp_mnt.toFixed(3)} TND`]);
 
-    const maxLines = Math.max(fiche.gains.length, fiche.retenues.length);
+      autoTable(doc, {
+        head: [["Gains", "Montant"]],
+        body: gains,
+        startY: 80,
+        margin: { left: 20 },
+        styles: { fontSize: 10 }
+      });
 
-    for (let i = 0; i < maxLines; i++) {
-      const gain = fiche.gains[i];
-      const retenue = fiche.retenues[i];
-      if (gain) {
-        doc.text(gain.ind_dsg, 22, startY + i * lineHeight);
-        doc.text(`${gain.mvp_mnt.toFixed(3)} TND`, 80, startY + i * lineHeight, null, null, 'right');
-      }
-      if (retenue) {
-        doc.text(retenue.ind_dsg, 112, startY + i * lineHeight);
-        doc.text(`${retenue.mvp_mnt.toFixed(3)} TND`, 188, startY + i * lineHeight, null, null, 'right');
-      }
-    }
+      autoTable(doc, {
+        head: [["Retenues", "Montant"]],
+        body: retenues,
+        startY: doc.lastAutoTable.finalY + 10,
+        margin: { left: 110 },
+        styles: { fontSize: 10 }
+      });
 
-    const totalY = startY + maxLines * lineHeight + 10;
-    doc.setFontSize(11);
-    doc.text(`Salaire Brut : ${fiche.salaire_brut.toFixed(3)} TND`, 20, totalY);
-    doc.text(`Net à Payer : ${fiche.net_a_payer.toFixed(3)} TND`, 20, totalY + 10);
+      doc.setFontSize(12);
+      doc.text(`Salaire Brut: ${fiche.salaire_brut.toFixed(3)} TND`, 20, doc.lastAutoTable.finalY + 30);
+      doc.text(`Net à Payer: ${fiche.net_a_payer.toFixed(3)} TND`, 20, doc.lastAutoTable.finalY + 40);
 
-    doc.save("fiche_de_paie.pdf");
+      doc.save("fiche_de_paie.pdf");
+    };
   };
 
   const handleDisconnect = () => {
@@ -167,29 +194,6 @@ const FichePaiePage = () => {
               </button>
             </li>
           ))}
-
-          {/* Role-based Navigation */}
-          {session?.user?.role === "rh" && (
-            <li>
-              <button
-                onClick={() => router.push("/listecongerh")}
-                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
-              >
-                Gestion Congés (RH)
-              </button>
-            </li>
-          )}
-
-          {session?.user?.role === "chef" && (
-            <li>
-              <button
-                onClick={() => router.push("/listecongechef")}
-                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
-              >
-                Gestion Congés (Chef)
-              </button>
-            </li>
-          )}
         </ul>
       </nav>
 
@@ -213,7 +217,7 @@ const FichePaiePage = () => {
           </div>
         </header>
 
-        <div className="p-6 pt-20">
+        <div className="p-6 pt-24">
           <div className="mb-6">
             <label htmlFor="mois" className="mr-2 text-black">Mois:</label>
             <select id="mois" value={mois} onChange={(e) => setMois(e.target.value)} className="border px-2 py-1 text-black">
@@ -235,29 +239,42 @@ const FichePaiePage = () => {
           </div>
 
           {afficher && fiche && (
-            <div className="bg-white rounded-lg shadow-lg p-6">
-              <table className="w-full border border-black border-collapse">
-                <thead>
+            <div className="bg-white rounded-lg shadow-lg p-6 space-y-4">
+              {/* Identity info */}
+              <div className="grid grid-cols-2 gap-4 text-black">
+                <p><strong>Matricule:</strong> {fiche.identity.IDT_MATAG}</p>
+                <p><strong>Nom:</strong> {fiche.identity.NOM}</p>
+                <p><strong>Prénom:</strong> {fiche.identity.PRENOM}</p>
+                <p><strong>Poste:</strong> {fiche.identity.POSTE}</p>
+                <p><strong>Service:</strong> {fiche.identity.SERVICE || '-'}</p>
+                <p><strong>Banque:</strong> {fiche.identity.BANQUE}</p>
+                <p><strong>RIB:</strong> {fiche.identity.RIB}</p>
+              </div>
+
+              {/* Tables */}
+              <table className="w-full border border-black">
+                <thead className="bg-blue-100 text-black">
                   <tr>
-                    <th className="border p-2 bg-blue-100 text-black">Gain</th>
-                    <th className="border p-2 bg-blue-100 text-black">Montant</th>
-                    <th className="border p-2 bg-blue-100 text-black">Retenue</th>
-                    <th className="border p-2 bg-blue-100 text-black">Montant</th>
+                    <th className="border p-2">Gain</th>
+                    <th className="border p-2">Montant</th>
+                    <th className="border p-2">Retenue</th>
+                    <th className="border p-2">Montant</th>
                   </tr>
                 </thead>
                 <tbody>
                   {Array.from({ length: Math.max(fiche.gains.length, fiche.retenues.length) }).map((_, idx) => (
                     <tr key={idx}>
                       <td className="border p-2 text-black">{fiche.gains[idx]?.ind_dsg || ""}</td>
-                      <td className="border p-2 text-black">{fiche.gains[idx]?.mvp_mnt?.toFixed(3) || ""}</td>
+                      <td className="border p-2 text-black">{fiche.gains[idx]?.mvp_mnt.toFixed(3) || ""}</td>
                       <td className="border p-2 text-black">{fiche.retenues[idx]?.ind_dsg || ""}</td>
-                      <td className="border p-2 text-black">{fiche.retenues[idx]?.mvp_mnt?.toFixed(3) || ""}</td>
+                      <td className="border p-2 text-black">{fiche.retenues[idx]?.mvp_mnt.toFixed(3) || ""}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
 
-              <div className="mt-6 text-black">
+              {/* Totals */}
+              <div className="text-black mt-6">
                 <p><strong>Salaire Brut:</strong> {fiche.salaire_brut.toFixed(3)} TND</p>
                 <p><strong>Net à Payer:</strong> {fiche.net_a_payer.toFixed(3)} TND</p>
               </div>

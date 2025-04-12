@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "jspdf": "^3.0.1",
+    "jspdf-autotable": "^5.0.2",
     "next": "15.1.6",
     "next-auth": "^4.24.11",
     "react": "^19.0.0",
