@@ -267,8 +267,8 @@ export default function FicheDePaiePage() {
           </div>
         </header>
 
-        <div className="p-6 pt-28">
-          <div className="flex gap-4 mb-6">
+        <div className="p-6 pt-28 text-black">
+          <div className="flex gap-4 mb-6 text-black">
             <select value={mois} onChange={(e) => setMois(e.target.value)} className="border p-2 text-black">
               {moisOptions.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
