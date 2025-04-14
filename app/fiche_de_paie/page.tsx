@@ -118,7 +118,7 @@ export default function FicheDePaiePage() {
 
     doc.setTextColor(0, 0, 0);
 
-    // Tables
+    // Info Tables
     autoTable(doc, {
       startY: 40,
       head: [['Mat.', 'Nom & Prénom', 'Affectation']],
@@ -158,30 +158,25 @@ export default function FicheDePaiePage() {
     });
 
     // GAIN/RETENUE Table
-    const maxLength = Math.max(
-      salaire.gains_fixe.length,
-      salaire.gains_variable.length,
-      salaire.retenues_fixe.length,
-      salaire.retenues_variable.length
-    );
-    
+    const gains = [...salaire.gains_fixe, ...salaire.gains_variable];
+    const retenues = [...salaire.retenues_fixe, ...salaire.retenues_variable];
+
     const rows = [];
+    const maxLength = Math.max(gains.length, retenues.length);
+
     for (let i = 0; i < maxLength; i++) {
-      const gainFixe = salaire.gains_fixe[i];
-      const gainVariable = salaire.gains_variable[i];
-      const retenueFixe = salaire.retenues_fixe[i];
-      const retenueVariable = salaire.retenues_variable[i];
-    
+      const gain = gains[i];
+      const retenue = retenues[i];
+
       rows.push([
-        gainFixe ? gainFixe.ind_dsg : '',
-        gainFixe ? gainFixe.mvp_mnt.toFixed(3) : '',
-        gainVariable ? gainVariable.mvp_mnt.toFixed(3) : '',
-        retenueFixe ? retenueFixe.ind_dsg : retenueVariable ? retenueVariable.ind_dsg : '',
-        retenueFixe ? retenueFixe.mvp_mnt.toFixed(3) : '',
-        retenueVariable ? retenueVariable.mvp_mnt.toFixed(3) : '',
+        gain?.ind_dsg || '',
+        gain?.sens === 1 ? gain?.mvp_mnt.toFixed(3) : '',
+        gain?.sens === 2 ? gain?.mvp_mnt.toFixed(3) : '',
+        retenue?.ind_dsg || '',
+        retenue?.sens === 1 ? retenue?.mvp_mnt.toFixed(3) : '',
+        retenue?.sens === 2 ? retenue?.mvp_mnt.toFixed(3) : ''
       ]);
     }
-    
 
     autoTable(doc, {
       startY: doc.lastAutoTable!.finalY + 10,
@@ -189,7 +184,7 @@ export default function FicheDePaiePage() {
       body: rows,
       theme: 'grid',
       headStyles: {
-        fillColor: [26, 188, 156], // dark green like your image
+        fillColor: [26, 188, 156],
         textColor: 255,
         halign: 'center'
       },
