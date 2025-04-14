@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import "jspdf-autotable"; 
 
 declare module "jspdf" {
   interface jsPDF {
@@ -106,6 +105,7 @@ export default function FicheDePaiePage() {
     if (!identity || !salaire) return;
     const doc = new jsPDF();
 
+    // Header
     doc.setFontSize(16);
     doc.text("OFFICE DU COMMERCE", 15, 10);
     doc.text("DE LA TUNISIE", 15, 16);
@@ -117,6 +117,8 @@ export default function FicheDePaiePage() {
     doc.text(`Mois : ${mois}.${annee}`, 150, 30);
 
     doc.setTextColor(0, 0, 0);
+
+    // Tables
     autoTable(doc, {
       startY: 40,
       head: [['Mat.', 'Nom & Prénom', 'Affectation']],
@@ -125,7 +127,7 @@ export default function FicheDePaiePage() {
     });
 
     autoTable(doc, {
-      startY: doc.lastAutoTable ? doc.lastAutoTable.finalY + 2 : 50,
+      startY: doc.lastAutoTable!.finalY + 2,
       head: [['Catégorie', 'Echel.', 'Echel. Date', 'Classe', 'Classe Date', 'Position', 'S.F', 'Enfants', 'IU']],
       body: [[
         identity.CATEGORIE,
@@ -142,36 +144,61 @@ export default function FicheDePaiePage() {
     });
 
     autoTable(doc, {
-      startY: doc.lastAutoTable ? doc.lastAutoTable.finalY + 2 : 60,
+      startY: doc.lastAutoTable!.finalY + 2,
       head: [['Emploi', identity.EMPLOI]],
       body: [],
       theme: 'grid'
     });
 
     autoTable(doc, {
-      startY: doc.lastAutoTable ? doc.lastAutoTable.finalY + 2 : 70,
+      startY: doc.lastAutoTable!.finalY + 2,
       head: [['RIB', identity.RIB]],
       body: [],
       theme: 'grid'
     });
 
+    // GAIN/RETENUE Table
+    const maxLength = Math.max(
+      salaire.gains_fixe.length,
+      salaire.gains_variable.length,
+      salaire.retenues_fixe.length,
+      salaire.retenues_variable.length
+    );
+
+    const rows = [];
+    for (let i = 0; i < maxLength; i++) {
+      rows.push([
+        salaire.gains_fixe[i]?.ind_dsg || '',
+        salaire.gains_fixe[i]?.mvp_mnt?.toFixed(3) || '',
+        salaire.gains_variable[i]?.mvp_mnt?.toFixed(3) || '',
+        salaire.retenues_fixe[i]?.ind_dsg || '',
+        salaire.retenues_fixe[i]?.mvp_mnt?.toFixed(3) || '',
+        salaire.retenues_variable[i]?.mvp_mnt?.toFixed(3) || ''
+      ]);
+    }
+
     autoTable(doc, {
-      startY: doc.lastAutoTable ? doc.lastAutoTable.finalY + 10 : 80,
+      startY: doc.lastAutoTable!.finalY + 10,
       head: [['GAINS', 'Fixe', 'Variable', 'RETENUES', 'Fixe', 'Variable']],
-      body: salaire.gains_fixe.map((gain, i) => [
-        gain.ind_dsg,
-        gain.mvp_mnt.toFixed(3),
-        salaire.gains_variable[i] ? salaire.gains_variable[i].mvp_mnt.toFixed(3) : '',
-        salaire.retenues_fixe[i] ? salaire.retenues_fixe[i].ind_dsg : '',
-        salaire.retenues_fixe[i] ? salaire.retenues_fixe[i].mvp_mnt.toFixed(3) : '',
-        salaire.retenues_variable[i] ? salaire.retenues_variable[i].mvp_mnt.toFixed(3) : ''
-      ]),
-      theme: 'grid'
+      body: rows,
+      theme: 'grid',
+      headStyles: {
+        fillColor: [26, 188, 156], // dark green like your image
+        textColor: 255,
+        halign: 'center'
+      },
+      styles: {
+        halign: 'center',
+        fontSize: 8
+      }
     });
 
+    // Final Total
     doc.setFontSize(12);
-    doc.text(`Salaire Brut: ${salaire.salaire_brut.toFixed(3)} TND`, 15, doc.lastAutoTable ? doc.lastAutoTable.finalY + 10 : 90);
-    doc.text(`Net à Payer: ${salaire.net_a_payer.toFixed(3)} TND`, 150, doc.lastAutoTable ? doc.lastAutoTable.finalY + 10 : 90);
+    doc.setTextColor(0, 0, 255);
+    doc.text(`Salaire Brut : ${salaire.salaire_brut.toFixed(3)} TND`, 15, doc.lastAutoTable!.finalY + 10);
+    doc.setTextColor(255, 0, 0);
+    doc.text(`Net à Payer : ${salaire.net_a_payer.toFixed(3)} TND`, 150, doc.lastAutoTable!.finalY + 10);
 
     doc.save("fiche_de_paie.pdf");
   };
