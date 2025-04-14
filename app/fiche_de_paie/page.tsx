@@ -162,33 +162,44 @@ export default function FicheDePaiePage() {
     const rows = [];
 
     const maxLength = Math.max(
-      salaire.gains_fixe.length,
+      salaire.gains_fixe.length + salaire.gains_variable.length,
       salaire.retenues_fixe.length + salaire.retenues_variable.length
     );
     
+    const allGains = [...salaire.gains_fixe, ...salaire.gains_variable];
+    const allRetenues = [...salaire.retenues_fixe, ...salaire.retenues_variable];
+    
     for (let i = 0; i < maxLength; i++) {
-      const gainFixe = salaire.gains_fixe[i];
-      
+      let gainName = '';
+      let gainFixeValue = '';
+      let gainVariableValue = '';
+    
+      if (allGains[i]) {
+        gainName = allGains[i].ind_dsg;
+        if (salaire.gains_fixe.find(g => g.ind_dsg === allGains[i].ind_dsg)) {
+          gainFixeValue = allGains[i].mvp_mnt.toFixed(3);
+        } else if (salaire.gains_variable.find(g => g.ind_dsg === allGains[i].ind_dsg)) {
+          gainVariableValue = allGains[i].mvp_mnt.toFixed(3);
+        }
+      }
+    
       let retenueName = '';
       let retenueFixeValue = '';
       let retenueVariableValue = '';
     
-      const totalRetenues = [...salaire.retenues_fixe, ...salaire.retenues_variable];
-    
-      if (totalRetenues[i]) {
-        retenueName = totalRetenues[i].ind_dsg;
-        if (salaire.retenues_fixe.find(r => r.ind_dsg === totalRetenues[i].ind_dsg)) {
-          retenueFixeValue = totalRetenues[i].mvp_mnt.toFixed(3);
-        } else if (salaire.retenues_variable.find(r => r.ind_dsg === totalRetenues[i].ind_dsg)) {
-          retenueVariableValue = totalRetenues[i].mvp_mnt.toFixed(3);
+      if (allRetenues[i]) {
+        retenueName = allRetenues[i].ind_dsg;
+        if (salaire.retenues_fixe.find(r => r.ind_dsg === allRetenues[i].ind_dsg)) {
+          retenueFixeValue = allRetenues[i].mvp_mnt.toFixed(3);
+        } else if (salaire.retenues_variable.find(r => r.ind_dsg === allRetenues[i].ind_dsg)) {
+          retenueVariableValue = allRetenues[i].mvp_mnt.toFixed(3);
         }
       }
     
       rows.push([
-        gainFixe ? gainFixe.ind_dsg : '',
-        gainFixe ? gainFixe.mvp_mnt.toFixed(3) : '',
-        '', // You don't have gains_variable in your example
-    
+        gainName,
+        gainFixeValue,
+        gainVariableValue,
         retenueName,
         retenueFixeValue,
         retenueVariableValue
