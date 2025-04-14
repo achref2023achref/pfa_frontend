@@ -164,18 +164,24 @@ export default function FicheDePaiePage() {
       salaire.retenues_fixe.length,
       salaire.retenues_variable.length
     );
-
+    
     const rows = [];
     for (let i = 0; i < maxLength; i++) {
+      const gainFixe = salaire.gains_fixe[i];
+      const gainVariable = salaire.gains_variable[i];
+      const retenueFixe = salaire.retenues_fixe[i];
+      const retenueVariable = salaire.retenues_variable[i];
+    
       rows.push([
-        salaire.gains_fixe[i]?.ind_dsg || '',
-        salaire.gains_fixe[i]?.mvp_mnt?.toFixed(3) || '',
-        salaire.gains_variable[i]?.mvp_mnt?.toFixed(3) || '',
-        salaire.retenues_fixe[i]?.ind_dsg || '',
-        salaire.retenues_fixe[i]?.mvp_mnt?.toFixed(3) || '',
-        salaire.retenues_variable[i]?.mvp_mnt?.toFixed(3) || ''
+        gainFixe ? gainFixe.ind_dsg : '',
+        gainFixe ? gainFixe.mvp_mnt.toFixed(3) : '',
+        gainVariable ? gainVariable.mvp_mnt.toFixed(3) : '',
+        retenueFixe ? retenueFixe.ind_dsg : retenueVariable ? retenueVariable.ind_dsg : '',
+        retenueFixe ? retenueFixe.mvp_mnt.toFixed(3) : '',
+        retenueVariable ? retenueVariable.mvp_mnt.toFixed(3) : '',
       ]);
     }
+    
 
     autoTable(doc, {
       startY: doc.lastAutoTable!.finalY + 10,
