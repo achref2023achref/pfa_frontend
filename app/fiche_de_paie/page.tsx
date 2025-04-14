@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import Image from "next/image";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import "jspdf-autotable"; 
@@ -102,78 +102,97 @@ export default function FicheDePaiePage() {
     setSalaire(resSalaire.data?.ficheSalaire || null);
   };
 
-  const handleDownloadPDF = () => {
+  const handleDownloadPDF = async () => {
     if (!identity || !salaire) return;
     const doc = new jsPDF();
+  
+    const img = new window.Image(); 
+    img.src = "/images/oct_logo1.png"; 
+  
+    img.onload = () => {
+      doc.addImage(img, "PNG", 10, 5, 20, 20)
 
-    doc.setFontSize(16);
-    doc.text("OFFICE DU COMMERCE", 15, 10);
-    doc.text("DE LA TUNISIE", 15, 16);
-    doc.setFontSize(14);
-    doc.setTextColor(255, 0, 0);
-    doc.text("Bulletin de paie", 15, 30);
+      // Title
+      doc.setTextColor(0, 0, 128); // Dark blue
+      doc.setFontSize(16);
+      doc.text("OFFICE DU COMMERCE", 35, 12);
+      doc.text("DE LA TUNISIE", 35, 18);
+      doc.setTextColor(255, 0, 0);
+      doc.setFontSize(14);
+      doc.text("Bulletin de paie", 15, 30);
 
-    doc.setTextColor(0, 0, 255);
-    doc.text(`Mois : ${mois}.${annee}`, 150, 30);
+      // Mois
+      doc.setTextColor(0, 0, 255);
+      doc.text(`Mois : ${mois}.${annee}`, 150, 30);
 
-    doc.setTextColor(0, 0, 0);
-    autoTable(doc, {
-      startY: 40,
-      head: [['Mat.', 'Nom & Prénom', 'Affectation']],
-      body: [[identity.IDT_MATAG, `${identity.NOM} ${identity.PRENOM}`, identity.SOUS_POSTE]],
-      theme: 'grid'
-    });
+      doc.setTextColor(0, 0, 0);
 
-    autoTable(doc, {
-      startY: doc.lastAutoTable ? doc.lastAutoTable.finalY + 2 : 50,
-      head: [['Catégorie', 'Echel.', 'Echel. Date', 'Classe', 'Classe Date', 'Position', 'S.F', 'Enfants', 'IU']],
-      body: [[
-        identity.CATEGORIE,
-        identity.ECHELLE,
-        identity.DATE_ECHELON.split(' ')[0],
-        identity.CLASSE,
-        identity.DATE_CLASSE.split(' ')[0],
-        "Titulaire",
-        identity.SEXE,
-        identity.NOMBRE_ENFANTS,
-        identity.IDENTIFIANT_UNIQUE
-      ]],
-      theme: 'grid'
-    });
+      // Employee Info Table
+      autoTable(doc, {
+        startY: 40,
+        head: [['Mat.', 'Nom & Prénom', 'Affectation']],
+        body: [[identity.IDT_MATAG, `${identity.NOM} ${identity.PRENOM}`, identity.SOUS_POSTE]],
+        theme: 'grid',
+        styles: { fontSize: 8 }
+      });
 
-    autoTable(doc, {
-      startY: doc.lastAutoTable ? doc.lastAutoTable.finalY + 2 : 60,
-      head: [['Emploi', identity.EMPLOI]],
-      body: [],
-      theme: 'grid'
-    });
+      autoTable(doc, {
+        head: [['Catégorie', 'Echel.', 'Echel.Date', 'Classe', 'Classe Date', 'Position', 'S.F', 'Nbre Enfant', 'IU']],
+        body: [[
+          identity.CATEGORIE,
+          identity.ECHELLE,
+          identity.DATE_ECHELON.split(' ')[0],
+          identity.CLASSE,
+          identity.DATE_CLASSE.split(' ')[0],
+          'Titulaire',
+          identity.SEXE,
+          identity.NOMBRE_ENFANTS,
+          identity.IDENTIFIANT_UNIQUE
+        ]],
+        theme: 'grid',
+        styles: { fontSize: 8 }
+      });
 
-    autoTable(doc, {
-      startY: doc.lastAutoTable ? doc.lastAutoTable.finalY + 2 : 70,
-      head: [['RIB', identity.RIB]],
-      body: [],
-      theme: 'grid'
-    });
+      autoTable(doc, {
+        head: [['Emploi', identity.EMPLOI]],
+        body: [],
+        theme: 'grid',
+        styles: { fontSize: 8 }
+      });
 
-    autoTable(doc, {
-      startY: doc.lastAutoTable ? doc.lastAutoTable.finalY + 10 : 80,
-      head: [['GAINS', 'Fixe', 'Variable', 'RETENUES', 'Fixe', 'Variable']],
-      body: salaire.gains_fixe.map((gain, i) => [
-        gain.ind_dsg,
-        gain.mvp_mnt.toFixed(3),
-        salaire.gains_variable[i] ? salaire.gains_variable[i].mvp_mnt.toFixed(3) : '',
-        salaire.retenues_fixe[i] ? salaire.retenues_fixe[i].ind_dsg : '',
-        salaire.retenues_fixe[i] ? salaire.retenues_fixe[i].mvp_mnt.toFixed(3) : '',
-        salaire.retenues_variable[i] ? salaire.retenues_variable[i].mvp_mnt.toFixed(3) : ''
-      ]),
-      theme: 'grid'
-    });
+      autoTable(doc, {
+        head: [['RIB', identity.RIB]],
+        body: [],
+        theme: 'grid',
+        styles: { fontSize: 8 }
+      });
 
-    doc.setFontSize(12);
-    doc.text(`Salaire Brut: ${salaire.salaire_brut.toFixed(3)} TND`, 15, doc.lastAutoTable ? doc.lastAutoTable.finalY + 10 : 90);
-    doc.text(`Net à Payer: ${salaire.net_a_payer.toFixed(3)} TND`, 150, doc.lastAutoTable ? doc.lastAutoTable.finalY + 10 : 90);
+      // Gains & Retenues
+      autoTable(doc, {
+        startY: doc.lastAutoTable?.finalY! + 5,
+        head: [['GAINS', 'Fixe', 'Variable', 'RETENUES', 'Fixe', 'Variable']],
+        body: salaire.gains_fixe.map((gain, i) => [
+          gain.ind_dsg,
+          gain.mvp_mnt.toFixed(3),
+          salaire.gains_variable[i]?.mvp_mnt.toFixed(3) || '',
+          salaire.retenues_fixe[i]?.ind_dsg || '',
+          salaire.retenues_fixe[i]?.mvp_mnt.toFixed(3) || '',
+          salaire.retenues_variable[i]?.mvp_mnt.toFixed(3) || ''
+        ]),
+        theme: 'grid',
+        styles: { fontSize: 8 }
+      });
 
-    doc.save("fiche_de_paie.pdf");
+      // Totals
+      const endY = doc.lastAutoTable?.finalY! + 10;
+      doc.setFontSize(10);
+      doc.setTextColor(0, 0, 255);
+      doc.text(`Salaire Brut : ${salaire.salaire_brut.toFixed(3)}`, 20, endY);
+      doc.setTextColor(255, 0, 0);
+      doc.text(`Net à Payer : ${salaire.net_a_payer.toFixed(3)}`, 150, endY);
+
+      doc.save("fiche_de_paie.pdf");
+    };
   };
 
   return (
