@@ -184,7 +184,8 @@ export default function FicheDePaiePage() {
       });
 
       // Totals
-      const endY = doc.lastAutoTable?.finalY! + 10;
+      
+      const endY = (doc.lastAutoTable?.finalY ?? 60) + 10;
       doc.setFontSize(10);
       doc.setTextColor(0, 0, 255);
       doc.text(`Salaire Brut : ${salaire.salaire_brut.toFixed(3)}`, 20, endY);
