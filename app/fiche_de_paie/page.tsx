@@ -158,8 +158,6 @@ export default function FicheDePaiePage() {
     });
 
     // GAIN/RETENUE Table
-    const gains = [...salaire.gains_fixe, ...salaire.gains_variable];
-    const retenues = [...salaire.retenues_fixe, ...salaire.retenues_variable];
 
     const rows = [];
     const maxLength = Math.max(
