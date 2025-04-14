@@ -269,10 +269,10 @@ export default function FicheDePaiePage() {
 
         <div className="p-6 pt-28">
           <div className="flex gap-4 mb-6">
-            <select value={mois} onChange={(e) => setMois(e.target.value)} className="border p-2">
+            <select value={mois} onChange={(e) => setMois(e.target.value)} className="border p-2 text-black">
               {moisOptions.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
-            <select value={annee} onChange={(e) => setAnnee(e.target.value)} className="border p-2">
+            <select value={annee} onChange={(e) => setAnnee(e.target.value)} className="border p-2 text-black">
               {Array.from({ length: 11 }, (_, i) => (new Date().getFullYear() - i)).map((a) => <option key={a} value={a}>{a}</option>)}
             </select>
             <button onClick={handleFetchData} className="bg-blue-600 text-white px-6 py-2 rounded">Afficher</button>
