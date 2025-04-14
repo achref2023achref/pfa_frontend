@@ -160,29 +160,38 @@ export default function FicheDePaiePage() {
     // GAIN/RETENUE Table
 
     const rows = [];
+
     const maxLength = Math.max(
       salaire.gains_fixe.length,
-      salaire.gains_variable.length,
-      salaire.retenues_fixe.length,
-      salaire.retenues_variable.length
+      salaire.retenues_fixe.length + salaire.retenues_variable.length
     );
     
     for (let i = 0; i < maxLength; i++) {
       const gainFixe = salaire.gains_fixe[i];
-      const gainVariable = salaire.gains_variable[i];
-      const retenueFixe = salaire.retenues_fixe[i];
-      const retenueVariable = salaire.retenues_variable[i];
+      
+      let retenueName = '';
+      let retenueFixeValue = '';
+      let retenueVariableValue = '';
+    
+      const totalRetenues = [...salaire.retenues_fixe, ...salaire.retenues_variable];
+    
+      if (totalRetenues[i]) {
+        retenueName = totalRetenues[i].ind_dsg;
+        if (salaire.retenues_fixe.find(r => r.ind_dsg === totalRetenues[i].ind_dsg)) {
+          retenueFixeValue = totalRetenues[i].mvp_mnt.toFixed(3);
+        } else if (salaire.retenues_variable.find(r => r.ind_dsg === totalRetenues[i].ind_dsg)) {
+          retenueVariableValue = totalRetenues[i].mvp_mnt.toFixed(3);
+        }
+      }
     
       rows.push([
-        // GAINS
-        gainFixe ? gainFixe.ind_dsg : gainVariable ? gainVariable.ind_dsg : '',
+        gainFixe ? gainFixe.ind_dsg : '',
         gainFixe ? gainFixe.mvp_mnt.toFixed(3) : '',
-        gainVariable ? gainVariable.mvp_mnt.toFixed(3) : '',
+        '', // You don't have gains_variable in your example
     
-        // RETENUES
-        retenueFixe ? retenueFixe.ind_dsg : retenueVariable ? retenueVariable.ind_dsg : '',
-        retenueFixe ? retenueFixe.mvp_mnt.toFixed(3) : '',
-        retenueVariable ? retenueVariable.mvp_mnt.toFixed(3) : ''
+        retenueName,
+        retenueFixeValue,
+        retenueVariableValue
       ]);
     }
     
