@@ -1,7 +1,6 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -66,7 +65,6 @@ const moisToNumber = (mois: string) => moisOptions.indexOf(mois) + 1;
 
 export default function FicheDePaiePage() {
   const { data: session } = useSession();
-  const router = useRouter();
 
   const [mois, setMois] = useState('Janvier');
   const [annee, setAnnee] = useState(new Date().getFullYear().toString());
