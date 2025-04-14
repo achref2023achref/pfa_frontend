@@ -1,6 +1,8 @@
 "use client";
 
-import { useSession } from "next-auth/react";
+import Image from "next/image";
+import { useSession, signOut } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -65,6 +67,7 @@ const moisToNumber = (mois: string) => moisOptions.indexOf(mois) + 1;
 
 export default function FicheDePaiePage() {
   const { data: session } = useSession();
+  const router = useRouter();
 
   const [mois, setMois] = useState('Janvier');
   const [annee, setAnnee] = useState(new Date().getFullYear().toString());
@@ -73,7 +76,6 @@ export default function FicheDePaiePage() {
 
   const handleFetchData = async () => {
     if (!session?.user?.matricule) return;
-
     const mat = session.user.matricule;
     const monthNum = moisToNumber(mois);
     const yearNum = parseInt(annee);
@@ -104,94 +106,128 @@ export default function FicheDePaiePage() {
     if (!identity || !salaire) return;
     const doc = new jsPDF();
 
+    doc.setFontSize(16);
+    doc.text("OFFICE DU COMMERCE", 15, 10);
+    doc.text("DE LA TUNISIE", 15, 16);
     doc.setFontSize(14);
-    doc.text("BULLETIN DE PAIE", 105, 15, { align: "center" });
+    doc.setTextColor(255, 0, 0);
+    doc.text("Bulletin de paie", 15, 30);
 
-    doc.setFontSize(10);
-    doc.text(`Mois : ${mois}`, 15, 30);
-    doc.text(`Matricule : ${identity.IDT_MATAG}`, 15, 40);
-    doc.text(`Nom : ${identity.NOM}`, 15, 50);
-    doc.text(`Prénom : ${identity.PRENOM}`, 15, 60);
-    doc.text(`Poste : ${identity.EMPLOI}`, 15, 70);
-    doc.text(`Fonction : ${identity.FONCTION}`, 15, 80);
-    doc.text(`Banque : ${identity.BANQUE}`, 15, 90);
-    doc.text(`RIB : ${identity.RIB}`, 15, 100);
+    doc.setTextColor(0, 0, 255);
+    doc.text(`Mois : ${mois}.${annee}`, 150, 30);
 
+    doc.setTextColor(0, 0, 0);
     autoTable(doc, {
-      startY: 110,
-      head: [["Rubrique", "Montant"]],
-      body: [
-        ...salaire.gains_fixe.map((g) => [g.ind_dsg, `${g.mvp_mnt.toFixed(3)} TND`]),
-        ...salaire.gains_variable.map((g) => [g.ind_dsg, `${g.mvp_mnt.toFixed(3)} TND`]),
-        ...salaire.retenues_fixe.map((r) => [r.ind_dsg, `-${r.mvp_mnt.toFixed(3)} TND`]),
-        ...salaire.retenues_variable.map((r) => [r.ind_dsg, `-${r.mvp_mnt.toFixed(3)} TND`]),
-      ],
+      startY: 40,
+      head: [['Mat.', 'Nom & Prénom', 'Affectation']],
+      body: [[identity.IDT_MATAG, `${identity.NOM} ${identity.PRENOM}`, identity.SOUS_POSTE]],
+      theme: 'grid'
     });
 
-    const finalY = doc.lastAutoTable?.finalY ?? 120; // ✅ SAFE fallback
+    autoTable(doc, {
+      startY: doc.lastAutoTable ? doc.lastAutoTable.finalY + 2 : 50,
+      head: [['Catégorie', 'Echel.', 'Echel. Date', 'Classe', 'Classe Date', 'Position', 'S.F', 'Enfants', 'IU']],
+      body: [[
+        identity.CATEGORIE,
+        identity.ECHELLE,
+        identity.DATE_ECHELON.split(' ')[0],
+        identity.CLASSE,
+        identity.DATE_CLASSE.split(' ')[0],
+        "Titulaire",
+        identity.SEXE,
+        identity.NOMBRE_ENFANTS,
+        identity.IDENTIFIANT_UNIQUE
+      ]],
+      theme: 'grid'
+    });
 
-    doc.setFontSize(10);
-    doc.text(`Salaire Brut : ${salaire.salaire_brut.toFixed(3)} TND`, 15, finalY + 10);
-    doc.text(`Net à Payer : ${salaire.net_a_payer.toFixed(3)} TND`, 15, finalY + 20);
+    autoTable(doc, {
+      startY: doc.lastAutoTable ? doc.lastAutoTable.finalY + 2 : 60,
+      head: [['Emploi', identity.EMPLOI]],
+      body: [],
+      theme: 'grid'
+    });
+
+    autoTable(doc, {
+      startY: doc.lastAutoTable ? doc.lastAutoTable.finalY + 2 : 70,
+      head: [['RIB', identity.RIB]],
+      body: [],
+      theme: 'grid'
+    });
+
+    autoTable(doc, {
+      startY: doc.lastAutoTable ? doc.lastAutoTable.finalY + 10 : 80,
+      head: [['GAINS', 'Fixe', 'Variable', 'RETENUES', 'Fixe', 'Variable']],
+      body: salaire.gains_fixe.map((gain, i) => [
+        gain.ind_dsg,
+        gain.mvp_mnt.toFixed(3),
+        salaire.gains_variable[i] ? salaire.gains_variable[i].mvp_mnt.toFixed(3) : '',
+        salaire.retenues_fixe[i] ? salaire.retenues_fixe[i].ind_dsg : '',
+        salaire.retenues_fixe[i] ? salaire.retenues_fixe[i].mvp_mnt.toFixed(3) : '',
+        salaire.retenues_variable[i] ? salaire.retenues_variable[i].mvp_mnt.toFixed(3) : ''
+      ]),
+      theme: 'grid'
+    });
+
+    doc.setFontSize(12);
+    doc.text(`Salaire Brut: ${salaire.salaire_brut.toFixed(3)} TND`, 15, doc.lastAutoTable ? doc.lastAutoTable.finalY + 10 : 90);
+    doc.text(`Net à Payer: ${salaire.net_a_payer.toFixed(3)} TND`, 150, doc.lastAutoTable ? doc.lastAutoTable.finalY + 10 : 90);
 
     doc.save("fiche_de_paie.pdf");
   };
 
   return (
-    <div className="min-h-screen p-10 bg-gray-100">
-      <div className="flex gap-4 mb-6">
-        <select value={mois} onChange={(e) => setMois(e.target.value)} className="p-2 rounded border">
-          {moisOptions.map((m) => <option key={m} value={m}>{m}</option>)}
-        </select>
-        <select value={annee} onChange={(e) => setAnnee(e.target.value)} className="p-2 rounded border">
-          {Array.from({ length: 11 }, (_, i) => new Date().getFullYear() - i).map((a) => (
-            <option key={a} value={a}>{a}</option>
-          ))}
-        </select>
-        <button onClick={handleFetchData} className="bg-blue-600 text-white px-4 py-2 rounded">Afficher</button>
-      </div>
-
-      {identity && salaire && (
-        <div className="bg-white p-6 shadow-lg rounded">
-          <h1 className="text-2xl font-bold mb-4 text-center">Bulletin de Paie</h1>
-          <div className="grid grid-cols-2 gap-4 text-sm mb-6">
-            <div><strong>Mois:</strong> {mois}</div>
-            <div><strong>Matricule:</strong> {identity.IDT_MATAG}</div>
-            <div><strong>Nom:</strong> {identity.NOM}</div>
-            <div><strong>Prénom:</strong> {identity.PRENOM}</div>
-            <div><strong>Poste:</strong> {identity.EMPLOI}</div>
-            <div><strong>Fonction:</strong> {identity.FONCTION}</div>
-            <div><strong>Banque:</strong> {identity.BANQUE}</div>
-            <div><strong>RIB:</strong> {identity.RIB}</div>
-          </div>
-
-          <table className="w-full text-left border">
-            <thead className="bg-gray-100">
-              <tr>
-                <th className="border p-2">Rubrique</th>
-                <th className="border p-2">Montant</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...salaire.gains_fixe, ...salaire.gains_variable, ...salaire.retenues_fixe, ...salaire.retenues_variable].map((item, i) => (
-                <tr key={i}>
-                  <td className="border p-2">{item.ind_dsg}</td>
-                  <td className="border p-2">{item.mvp_mnt.toFixed(3)} TND</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          <div className="mt-6 text-sm">
-            <p><strong>Salaire Brut:</strong> {salaire.salaire_brut.toFixed(3)} TND</p>
-            <p><strong>Net à Payer:</strong> {salaire.net_a_payer.toFixed(3)} TND</p>
-          </div>
-
-          <button onClick={handleDownloadPDF} className="mt-6 bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
-            Télécharger PDF
-          </button>
+    <div className="flex min-h-screen bg-gray-100">
+      {/* Sidebar */}
+      <nav className="w-64 bg-blue-50 border-r shadow-lg">
+        <div className="p-4">
+          <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
         </div>
-      )}
+        <ul className="p-4 space-y-3">
+          {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
+            <li key={item}>
+              <button
+                onClick={() => router.push(item === "Dashboard" ? "/dashboard" : item === "Liste des Congés" ? "/mesconges" : "/fiche_de_paie")}
+                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
+              >
+                {item}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {/* Main Content */}
+      <div className="flex-1">
+        <header className="flex justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10 shadow-md">
+          <h1 className="text-2xl font-bold text-black">Fiche de paie</h1>
+          <div className="flex items-center">
+            <span className="text-black font-semibold">
+              {session?.user?.nom} {session?.user?.prenom}
+            </span>
+            <Image src="/images/logout.png" alt="Disconnect" width={30} height={30} className="cursor-pointer hover:scale-110 transition" onClick={() => signOut({ callbackUrl: "/" })} />
+            <Image src="/images/default_user.png" alt="Profile" width={40} height={40} className="rounded-full ml-2" />
+          </div>
+        </header>
+
+        <div className="p-6 pt-28">
+          <div className="flex gap-4 mb-6">
+            <select value={mois} onChange={(e) => setMois(e.target.value)} className="border p-2">
+              {moisOptions.map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
+            <select value={annee} onChange={(e) => setAnnee(e.target.value)} className="border p-2">
+              {Array.from({ length: 11 }, (_, i) => (new Date().getFullYear() - i)).map((a) => <option key={a} value={a}>{a}</option>)}
+            </select>
+            <button onClick={handleFetchData} className="bg-blue-600 text-white px-6 py-2 rounded">Afficher</button>
+          </div>
+
+          {identity && salaire && (
+            <div className="bg-white p-6 rounded-lg shadow">
+              <button onClick={handleDownloadPDF} className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Télécharger PDF</button>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
