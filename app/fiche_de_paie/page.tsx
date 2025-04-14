@@ -169,7 +169,7 @@ export default function FicheDePaiePage() {
 
       // Gains & Retenues
       autoTable(doc, {
-        startY: doc.lastAutoTable?.finalY! + 5,
+        startY: (doc.lastAutoTable?.finalY ?? 60) + 10,
         head: [['GAINS', 'Fixe', 'Variable', 'RETENUES', 'Fixe', 'Variable']],
         body: salaire.gains_fixe.map((gain, i) => [
           gain.ind_dsg,
