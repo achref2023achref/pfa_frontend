@@ -279,10 +279,80 @@ export default function FicheDePaiePage() {
           </div>
 
           {identity && salaire && (
-            <div className="bg-white p-6 rounded-lg shadow">
-              <button onClick={handleDownloadPDF} className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Télécharger PDF</button>
-            </div>
-          )}
+  <div className="bg-white p-6 rounded-lg shadow space-y-6">
+    
+    {/* 💥 Here we add the Table live on page */}
+    <div className="overflow-x-auto">
+      <table className="min-w-full border border-gray-300 text-center">
+        <thead className="bg-teal-500 text-white">
+          <tr>
+            <th className="p-2 border">GAINS</th>
+            <th className="p-2 border">Fixe</th>
+            <th className="p-2 border">Variable</th>
+            <th className="p-2 border">RETENUES</th>
+            <th className="p-2 border">Fixe</th>
+            <th className="p-2 border">Variable</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(() => {
+            const rows = [];
+            const allGains = [...salaire.gains_fixe, ...salaire.gains_variable];
+            const allRetenues = [...salaire.retenues_fixe, ...salaire.retenues_variable];
+            const maxLength = Math.max(allGains.length, allRetenues.length);
+
+            for (let i = 0; i < maxLength; i++) {
+              let gainName = '';
+              let gainFixeValue = '';
+              let gainVariableValue = '';
+
+              if (allGains[i]) {
+                gainName = allGains[i].ind_dsg;
+                if (salaire.gains_fixe.find(g => g.ind_dsg === allGains[i].ind_dsg)) {
+                  gainFixeValue = allGains[i].mvp_mnt.toFixed(3);
+                } else if (salaire.gains_variable.find(g => g.ind_dsg === allGains[i].ind_dsg)) {
+                  gainVariableValue = allGains[i].mvp_mnt.toFixed(3);
+                }
+              }
+
+              let retenueName = '';
+              let retenueFixeValue = '';
+              let retenueVariableValue = '';
+
+              if (allRetenues[i]) {
+                retenueName = allRetenues[i].ind_dsg;
+                if (salaire.retenues_fixe.find(r => r.ind_dsg === allRetenues[i].ind_dsg)) {
+                  retenueFixeValue = allRetenues[i].mvp_mnt.toFixed(3);
+                } else if (salaire.retenues_variable.find(r => r.ind_dsg === allRetenues[i].ind_dsg)) {
+                  retenueVariableValue = allRetenues[i].mvp_mnt.toFixed(3);
+                }
+              }
+
+              rows.push(
+                <tr key={i}>
+                  <td className="p-2 border">{gainName}</td>
+                  <td className="p-2 border">{gainFixeValue}</td>
+                  <td className="p-2 border">{gainVariableValue}</td>
+                  <td className="p-2 border">{retenueName}</td>
+                  <td className="p-2 border">{retenueFixeValue}</td>
+                  <td className="p-2 border">{retenueVariableValue}</td>
+                </tr>
+              );
+            }
+            return rows;
+          })()}
+        </tbody>
+      </table>
+    </div>
+
+    {/* The Download Button */}
+    <button onClick={handleDownloadPDF} className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
+      Télécharger PDF
+    </button>
+
+  </div>
+)}
+
         </div>
       </div>
     </div>
