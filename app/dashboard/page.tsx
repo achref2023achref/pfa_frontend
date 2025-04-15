@@ -27,7 +27,7 @@ type Identity = {
   NOMAR: string;
   PRENOM: string;
   PRENOMAR: string;
-  SOUS_POSTE: string;
+  SOUS_POSITION: string;
   BANQUE: string;
   RIB: string;
   CATEGORIE: string;
@@ -35,7 +35,7 @@ type Identity = {
   ECHELON: string;
   DATE_ECHELON: string;
   DATE_CATEGORIE: string;
-  DATE_POSTE: string;
+  DATE_POSITION: string;
   CLASSE: string;
   DATE_CLASSE: string;
   SEXE: string;
@@ -82,8 +82,8 @@ export default function DashboardPage() {
           body: JSON.stringify({
             query: `query {
               ficheIdentite(idt_matag: "${session.user.matricule}") {
-                IDT_MATAG NOM NOMAR PRENOM PRENOMAR SOUS_POSTE BANQUE RIB
-                CATEGORIE ECHELLE ECHELON DATE_ECHELON DATE_CATEGORIE DATE_POSTE
+                IDT_MATAG NOM NOMAR PRENOM PRENOMAR SOUS_POSITION BANQUE RIB
+                CATEGORIE ECHELLE ECHELON DATE_ECHELON DATE_CATEGORIE DATE_POSITION
                 CLASSE DATE_CLASSE SEXE NOMBRE_ENFANTS IDENTIFIANT_UNIQUE EMPLOI
                 FONCTION AFFECTATION REGIME
                 CONJOINT { CON_NOM CON_PRN CON_NOMAR CON_PRNAR CON_DATNAIS }
@@ -188,7 +188,7 @@ export default function DashboardPage() {
                   <div><strong>Échelle :</strong> {identity.ECHELLE}</div>
                   <div><strong>Échelon :</strong> {identity.ECHELON}</div>
                   <div><strong>Date Échelon :</strong> {identity.DATE_ECHELON?.split(" ")[0]}</div>
-                  <div><strong>Date Poste :</strong> {identity.DATE_POSTE?.split(" ")[0]}</div>
+                  <div><strong>Date Poste :</strong> {identity.DATE_POSITION?.split(" ")[0]}</div>
                   <div><strong>Classe :</strong> {identity.CLASSE}</div>
                   <div><strong>Date Classe :</strong> {identity.DATE_CLASSE?.split(" ")[0]}</div>
                   <div><strong>Régime :</strong> {identity.REGIME}</div>

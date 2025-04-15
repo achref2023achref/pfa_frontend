@@ -33,7 +33,7 @@ type Identity = {
   IDT_MATAG: string;
   NOM: string;
   PRENOM: string;
-  SOUS_POSTE: string;
+  SOUS_POSITION: string;
   BANQUE: string;
   RIB: string;
   CATEGORIE: string;
@@ -41,7 +41,7 @@ type Identity = {
   ECHELON: string;
   DATE_ECHELON: string;
   DATE_CATEGORIE: string;
-  DATE_POSTE: string;
+  DATE_POSITION: string;
   CLASSE: string;
   DATE_CLASSE: string;
   SEXE: string;
@@ -96,7 +96,7 @@ export default function FicheDePaiePage() {
             IDT_MATAG 
             NOM 
             PRENOM 
-            SOUS_POSTE 
+            SOUS_POSITION 
             BANQUE 
             RIB 
             CATEGORIE 
@@ -104,7 +104,7 @@ export default function FicheDePaiePage() {
             ECHELON 
             DATE_ECHELON 
             DATE_CATEGORIE 
-            DATE_POSTE 
+            DATE_POSITION 
             CLASSE 
             DATE_CLASSE 
             SEXE 
@@ -172,7 +172,7 @@ export default function FicheDePaiePage() {
         identity.DATE_ECHELON.split(' ')[0],
         identity.CLASSE,
         identity.DATE_CLASSE.split(' ')[0],
-        identity.SOUS_POSTE,
+        identity.SOUS_POSITION,
         identity.SEXE,
         identity.NOMBRE_ENFANTS,
         identity.IDENTIFIANT_UNIQUE
