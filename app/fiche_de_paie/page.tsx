@@ -33,7 +33,7 @@ type Identity = {
   IDT_MATAG: string;
   NOM: string;
   PRENOM: string;
-  SOUS_POSITION: string;
+  POSITION: string;
   BANQUE: string;
   RIB: string;
   CATEGORIE: string;
@@ -100,7 +100,7 @@ export default function FicheDePaiePage() {
             IDT_MATAG 
             NOM 
             PRENOM 
-            SOUS_POSITION 
+            POSITION 
             BANQUE 
             RIB 
             CATEGORIE 
@@ -176,7 +176,7 @@ export default function FicheDePaiePage() {
         formatDateFr(identity.DATE_ECHELON),
         identity.CLASSE,
         formatDateFr(identity.DATE_CLASSE),
-        identity.SOUS_POSITION,
+        identity.POSITION,
         identity.SEXE,
         identity.NOMBRE_ENFANTS,
         identity.IDENTIFIANT_UNIQUE
