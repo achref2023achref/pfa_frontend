@@ -29,9 +29,7 @@ export default function DemandecongePage() {
     } else if (item === "Congé Maladie") {
       router.push("/conge_maladie");
     }
-    else if (item === "informationspersonelles") {
-      router.push("/informations_personelles");
-    }
+    
   };
 
   const solde = userSolde ?? 0;
@@ -195,7 +193,7 @@ export default function DemandecongePage() {
           <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
         </div>
         <ul className="p-4 space-y-3">
-          {["Dashboard", "Liste des Congés", "Fiche de paie", "informations personelles"].map((item) => (
+          {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
             <li key={item}>
               <button
                 onClick={() => handleNavigation(item)}

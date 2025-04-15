@@ -278,10 +278,10 @@ export default function FicheDePaiePage() {
           <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
         </div>
         <ul className="p-4 space-y-3">
-          {["Dashboard", "Liste des Congés", "Fiche de paie", "informations personelles"].map((item) => (
+          {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
             <li key={item}>
               <button
-onClick={() => router.push(item === "Dashboard" ? "/dashboard" : item === "Liste des Congés" ? "/mesconges" : item === "Fiche de paie" ? "/fiche_de_paie" : item === "informations personelles" ? "/informations_personnelles" : "/")}                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
+onClick={() => router.push(item === "Dashboard" ? "/dashboard" : item === "Liste des Congés" ? "/mesconges" : item === "Fiche de paie" ?  "/informations_personnelles" : "/")}                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
               >
                 {item}
               </button>
