@@ -8,16 +8,26 @@ import Chatbot from "../chatbot/Chatbot";
 
 type Child = {
   ENF_PRN: string;
+  ENF_PRNAR: string;
+  ENF_DATNAIS: string;
   ENF_RANG: string;
   CON_RANG: string;
+};
+
+type Conjoint = {
   CON_NOM: string;
   CON_PRN: string;
+  CON_NOMAR: string;
+  CON_PRNAR: string;
+  CON_DATNAIS: string;
 };
 
 type Identity = {
   IDT_MATAG: string;
   NOM: string;
+  NOMAR: string;
   PRENOM: string;
+  PRENOMAR: string;
   SOUS_POSTE: string;
   BANQUE: string;
   RIB: string;
@@ -35,6 +45,8 @@ type Identity = {
   EMPLOI: string;
   FONCTION: string;
   UFA: string;
+  REGIME: string;
+  CONJOINT: Conjoint;
   ENFANTS_LISTE: Child[];
 };
 
@@ -43,7 +55,7 @@ export default function DashboardPage() {
   const router = useRouter();
 
   const [userSolde, setUserSolde] = useState<number | null>(null);
-  const [fullIdentity, setFullIdentity] = useState<Identity | null>(null);
+  const [identity, setIdentity] = useState<Identity | null>(null);
 
   const handleNavigation = (item: string) => {
     const paths: Record<string, string> = {
@@ -61,52 +73,63 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    const fetchSolde = async () => {
-      if (session?.user?.matricule) {
-        try {
-          const response = await fetch("http://172.20.200.10/graphql", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              query: `query { SoldeConge(idt_matag: "${session.user.matricule}") { solde } }`,
-            }),
-          });
-          const result = await response.json();
-          setUserSolde(result.data?.SoldeConge?.solde ?? 0);
-        } catch (error) {
-          console.error("Erreur de récupération du solde:", error);
-          setUserSolde(null);
-        }
-      }
-    };
+    const fetchData = async () => {
+      if (!session?.user?.matricule) return;
 
-    const fetchIdentity = async () => {
-      if (session?.user?.matricule) {
-        try {
-          const res = await fetch("http://172.20.200.10/graphql", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              query: `query {
+      try {
+        const res = await fetch("http://172.20.200.10/graphql", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: `
+              query {
                 ficheIdentite(idt_matag: "${session.user.matricule}") {
-                  IDT_MATAG NOM PRENOM SOUS_POSTE BANQUE RIB CATEGORIE ECHELLE ECHELON
-                  DATE_ECHELON DATE_CATEGORIE DATE_POSTE CLASSE DATE_CLASSE SEXE
-                  NOMBRE_ENFANTS IDENTIFIANT_UNIQUE EMPLOI FONCTION UFA
-                  ENFANTS_LISTE { ENF_PRN ENF_RANG CON_RANG CON_NOM CON_PRN }
+                  IDT_MATAG NOM NOMAR PRENOM PRENOMAR SOUS_POSTE BANQUE RIB
+                  CATEGORIE ECHELLE ECHELON DATE_ECHELON DATE_CATEGORIE DATE_POSTE
+                  CLASSE DATE_CLASSE SEXE NOMBRE_ENFANTS IDENTIFIANT_UNIQUE EMPLOI
+                  FONCTION UFA REGIME
+                  CONJOINT {
+                    CON_NOM CON_PRN CON_NOMAR CON_PRNAR CON_DATNAIS
+                  }
+                  ENFANTS_LISTE {
+                    ENF_PRN ENF_PRNAR ENF_DATNAIS ENF_RANG CON_RANG
+                  }
                 }
-              }`,
-            }),
-          });
-          const result = await res.json();
-          setFullIdentity(result.data?.ficheIdentite ?? null);
-        } catch (error) {
-          console.error("Erreur de récupération de l'identité:", error);
-        }
+              }
+            `,
+          }),
+        });
+        const result = await res.json();
+        setIdentity(result.data?.ficheIdentite ?? null);
+      } catch (err) {
+        console.error("Erreur de récupération:", err);
       }
     };
 
+    const fetchSolde = async () => {
+      if (!session?.user?.matricule) return;
+
+      try {
+        const res = await fetch("http://172.20.200.10/graphql", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: `query {
+              SoldeConge(idt_matag: "${session.user.matricule}") {
+                solde
+              }
+            }`,
+          }),
+        });
+        const result = await res.json();
+        setUserSolde(result.data?.SoldeConge?.solde ?? null);
+      } catch (err) {
+        console.error("Erreur de récupération du solde:", err);
+      }
+    };
+
+    fetchData();
     fetchSolde();
-    fetchIdentity();
   }, [session]);
 
   return (
@@ -120,118 +143,108 @@ export default function DashboardPage() {
             <li key={item}>
               <button
                 onClick={() => handleNavigation(item)}
-                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
+                className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
               >
                 {item}
               </button>
             </li>
           ))}
-
-          {session?.user?.role === "rh" && (
-            <li>
-              <button
-                onClick={() => router.push("/listecongerh")}
-                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
-              >
-                Gestion Congés (RH)
-              </button>
-            </li>
-          )}
-
-          {session?.user?.role === "chef" && (
-            <li>
-              <button
-                onClick={() => router.push("/listecongechef")}
-                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
-              >
-                Gestion Congés (Chef)
-              </button>
-            </li>
-          )}
         </ul>
       </nav>
 
-      <div className="flex-1">
-        <header className="flex items-center justify-between bg-blue-100 p-4 fixed top-0 left-64 right-0 z-10 shadow-md">
+      <div className="flex-1 p-6 pt-24">
+        <header className="fixed top-0 left-64 right-0 bg-blue-100 p-4 z-10 flex justify-between items-center shadow-md">
           <h1 className="text-2xl font-bold text-[#004571]">Tableau de Bord</h1>
           <div className="flex items-center gap-4">
             <span className="text-[#004571] font-semibold">
               {session?.user?.prenom} {session?.user?.nom}
             </span>
-            <Image
-              src="/images/logout.png"
-              alt="Déconnexion"
-              width={30}
-              height={30}
-              className="cursor-pointer hover:scale-110 transition"
-              onClick={handleDisconnect}
-            />
-            <Image
-              src="/images/default_user.png"
-              alt="Photo de Profil"
-              width={40}
-              height={40}
-              className="rounded-full"
-            />
+            <Image src="/images/logout.png" alt="Déconnexion" width={30} height={30} onClick={handleDisconnect} className="cursor-pointer hover:scale-110" />
+            <Image src="/images/default_user.png" alt="Profil" width={40} height={40} className="rounded-full" />
           </div>
         </header>
 
-        <div className="p-6 pt-24">
-          <div className="bg-white rounded-3xl shadow-2xl p-8">
-            <h2 className="text-2xl font-bold mb-8 text-center text-[#004571]">
-              Bienvenue sur votre espace personnel 👋
-            </h2>
+        <div className="bg-white rounded-3xl shadow-2xl p-8">
+          <h2 className="text-2xl font-bold mb-6 text-center text-[#004571]">Bienvenue 👋</h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-              <div className="bg-gradient-to-tr from-blue-50 to-white p-6 rounded-2xl shadow-md hover:shadow-xl transition">
-                <h3 className="text-xl font-bold mb-4 text-[#004571]">Vos Informations</h3>
-                {fullIdentity && (
-                  <>
-                    <ul className="space-y-2 text-gray-700 text-sm">
-                      <li><strong>Matricule :</strong> {fullIdentity.IDT_MATAG}</li>
-                      <li><strong>Nom :</strong> {fullIdentity.NOM}</li>
-                      <li><strong>Prénom :</strong> {fullIdentity.PRENOM}</li>
-                      <li><strong>Département :</strong> {fullIdentity.UFA}</li>
-                      <li><strong>Sous-Poste :</strong> {fullIdentity.SOUS_POSTE}</li>
-                      <li><strong>RIB :</strong> {fullIdentity.RIB}</li>
-                      <li><strong>Banque :</strong> {fullIdentity.BANQUE}</li>
-                      <li><strong>Emploi :</strong> {fullIdentity.EMPLOI}</li>
-                      <li><strong>Fonction :</strong> {fullIdentity.FONCTION}</li>
-                      <li><strong>Catégorie :</strong> {fullIdentity.CATEGORIE}</li>
-                      <li><strong>Échelle :</strong> {fullIdentity.ECHELLE}</li>
-                      <li><strong>Échelon :</strong> {fullIdentity.ECHELON} ({fullIdentity.DATE_ECHELON.split(" ")[0]})</li>
-                      <li><strong>Classe :</strong> {fullIdentity.CLASSE} ({fullIdentity.DATE_CLASSE.split(" ")[0]})</li>
-                      <li><strong>Sexe :</strong> {fullIdentity.SEXE}</li>
-                      <li><strong>Nombre d&apos;enfants :</strong> {fullIdentity.NOMBRE_ENFANTS}</li>
-                      <li><strong>Identifiant Unique :</strong> {fullIdentity.IDENTIFIANT_UNIQUE}</li>
-                    </ul>
+          {identity && (
+            <>
+              {/* French Info */}
+              <div className="grid md:grid-cols-2 gap-8 mb-6">
+                <div>
+                  <h3 className="font-bold text-[#004571] mb-2">Informations Générales</h3>
+                  <ul className="text-sm text-gray-700 space-y-1">
+                    <li><strong>Matricule :</strong> {identity.IDT_MATAG}</li>
+                    <li><strong>Nom :</strong> {identity.NOM}</li>
+                    <li><strong>Prénom :</strong> {identity.PRENOM}</li>
+                    <li><strong>Sexe :</strong> {identity.SEXE}</li>
+                    <li><strong>Fonction :</strong> {identity.FONCTION}</li>
+                    <li><strong>Emploi :</strong> {identity.EMPLOI}</li>
+                    <li><strong>Département :</strong> {identity.UFA}</li>
+                    <li><strong>Sous-Poste :</strong> {identity.SOUS_POSTE}</li>
+                    <li><strong>Banque :</strong> {identity.BANQUE}</li>
+                    <li><strong>RIB :</strong> {identity.RIB}</li>
+                  </ul>
+                </div>
 
-                    {fullIdentity.ENFANTS_LISTE?.length > 0 && (
-                      <div className="mt-4">
-                        <h4 className="font-bold text-sm text-[#004571] mb-2">Enfants :</h4>
-                        <ul className="text-sm space-y-1">
-                          {fullIdentity.ENFANTS_LISTE.map((child, index) => (
-                            <li key={index}>
-                              👶 {child.ENF_PRN} (Rang: {child.ENF_RANG}) – Parent: {child.CON_NOM} {child.CON_PRN}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-
-              <div className="bg-gradient-to-tr from-green-50 to-white p-6 rounded-2xl shadow-md hover:shadow-xl transition">
-                <h3 className="text-xl font-bold mb-4 text-green-700">Votre Solde de Congés</h3>
-                <div className="flex flex-col items-center justify-center">
-                  <div className="text-5xl font-bold text-green-700 mb-2">
-                    {userSolde !== null ? `${userSolde} jours` : "Chargement..."}
-                  </div>
-                  <p className="text-gray-500 text-md">Congés disponibles</p>
+                <div>
+                  <h3 className="font-bold text-[#004571] mb-2">Carrière & Statut</h3>
+                  <ul className="text-sm text-gray-700 space-y-1">
+                    <li><strong>Catégorie :</strong> {identity.CATEGORIE}</li>
+                    <li><strong>Échelle :</strong> {identity.ECHELLE}</li>
+                    <li><strong>Échelon :</strong> {identity.ECHELON} ({identity.DATE_ECHELON?.split(" ")[0]})</li>
+                    <li><strong>Classe :</strong> {identity.CLASSE} ({identity.DATE_CLASSE?.split(" ")[0]})</li>
+                    <li><strong>Date Poste :</strong> {identity.DATE_POSTE?.split(" ")[0]}</li>
+                    <li><strong>Date Catégorie :</strong> {identity.DATE_CATEGORIE?.split(" ")[0]}</li>
+                    <li><strong>Identifiant Unique :</strong> {identity.IDENTIFIANT_UNIQUE}</li>
+                    <li><strong>Régime :</strong> {identity.REGIME}</li>
+                  </ul>
                 </div>
               </div>
-            </div>
+
+              {/* Arabic Info */}
+              <div className="mb-6">
+                <h3 className="font-bold text-[#004571] mb-2">Données en Arabe</h3>
+                <p className="text-sm text-gray-700"><strong>Nom :</strong> {identity.NOMAR}</p>
+                <p className="text-sm text-gray-700"><strong>Prénom :</strong> {identity.PRENOMAR}</p>
+              </div>
+
+              {/* Conjoint */}
+              {identity.CONJOINT && (
+                <div className="mb-6">
+                  <h3 className="font-bold text-[#004571] mb-2">Conjoint</h3>
+                  <ul className="text-sm text-gray-700 space-y-1">
+                    <li><strong>Nom :</strong> {identity.CONJOINT.CON_NOM}</li>
+                    <li><strong>Prénom :</strong> {identity.CONJOINT.CON_PRN}</li>
+                    <li><strong>Nom Arabe :</strong> {identity.CONJOINT.CON_NOMAR}</li>
+                    <li><strong>Prénom Arabe :</strong> {identity.CONJOINT.CON_PRNAR}</li>
+                    <li><strong>Date de Naissance :</strong> {identity.CONJOINT.CON_DATNAIS?.split(" ")[0]}</li>
+                  </ul>
+                </div>
+              )}
+
+              {/* Enfants */}
+              {identity.ENFANTS_LISTE?.length > 0 && (
+                <div>
+                  <h3 className="font-bold text-[#004571] mb-2">Enfants</h3>
+                  <ul className="text-sm text-gray-700 space-y-1">
+                    {identity.ENFANTS_LISTE.map((child, index) => (
+                      <li key={index}>
+                        👶 <strong>{child.ENF_PRN}</strong> ({child.ENF_PRNAR}) - Né le {child.ENF_DATNAIS.split(" ")[0]}, Rang: {child.ENF_RANG}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* Solde de Congés */}
+          <div className="mt-10 text-center">
+            <h3 className="text-xl font-bold text-green-700 mb-2">Solde de Congés</h3>
+            <p className="text-4xl text-green-700 font-bold">
+              {userSolde !== null ? `${userSolde} jours` : "Chargement..."}
+            </p>
           </div>
         </div>
       </div>
