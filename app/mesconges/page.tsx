@@ -39,7 +39,12 @@ export default function CombinedCongesPage() {
   const [conges, setConges] = useState<Conge[]>([]);
   const [mvtConges, setMvtConges] = useState<MvtConge[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const formatDateFr = (dateStr: string) => {
+    if (!dateStr) return "";
+    const [year, month, day] = dateStr.split(" ")[0].split("-");
+    return `${day}/${month}/${year}`;
+  };
+  const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -121,7 +126,7 @@ export default function CombinedCongesPage() {
   const sortedConges = [...filteredConges].sort((a, b) => {
     const dateA = new Date(a.type === "conge" ? a.datedebut : a.mvc_datdeb).getTime();
     const dateB = new Date(b.type === "conge" ? b.datedebut : b.mvc_datdeb).getTime();
-    return sortOrder === "asc" ? dateA - dateB : dateB - dateA;
+    return sortOrder === "desc" ? dateA - dateB : dateB - dateA;
   });
 
   // Pagination
@@ -263,10 +268,10 @@ export default function CombinedCongesPage() {
                   <tr key={index} className="text-center border-t text-black">
    
                     <td className="px-4 py-2">
-                      {(conge.type === "conge" ? conge.datedebut : conge.mvc_datdeb).split(" ")[0]}
+                      {formatDateFr((conge.type === "conge" ? conge.datedebut : conge.mvc_datdeb))}
                     </td>
                     <td className="px-4 py-2">
-                      {(conge.type === "conge" ? conge.datefin : conge.mvc_datfin).split(" ")[0]}
+                      {formatDateFr((conge.type === "conge" ? conge.datefin : conge.mvc_datfin))}
                     </td>
                     <td className="px-4 py-2">
                       {conge.type === "conge"
