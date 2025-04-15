@@ -13,6 +13,7 @@ interface Enfant {
   CON_PRN: string;
 }
 
+
 interface FicheIdentite {
   IDT_MATAG: string;
   NOM: string;
@@ -56,7 +57,7 @@ export default function PersonalInformationsPage() {
         router.push("/conge_maladie");
         break;
       case "Informations Personnelles":
-        router.push("/personal_informations");
+        router.push("/informations_personelles");
         break;
       default:
         break;
@@ -197,15 +198,20 @@ export default function PersonalInformationsPage() {
 
                 {/* Children Info Card */}
                 <div className="bg-gradient-to-tr from-green-50 to-white p-6 rounded-2xl shadow-md hover:shadow-xl transition">
-                  <h3 className="text-xl font-bold mb-4 text-green-700">Enfants</h3>
-                  <ul className="space-y-3 text-gray-700 text-md">
-                    {identity.ENFANTS_LISTE.map((enfant, index) => (
-                      <li key={index}>
-                        <strong>Nom :</strong> {enfant.ENF_PRN} (Rang: {enfant.ENF_RANG})
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+  <h3 className="text-xl font-bold mb-4 text-green-700">Enfants</h3>
+  <ul className="space-y-3 text-gray-700 text-md">
+    {identity.ENFANTS_LISTE.map((enfant, index) => (
+      <li key={index}>
+        <strong>Nom :</strong> {enfant.ENF_PRN} (Rang: {enfant.ENF_RANG}) 
+        {enfant.CON_NOM && enfant.CON_PRN && (
+          <span>
+            {" "} - Conjoint: {enfant.CON_PRN} {enfant.CON_NOM}
+          </span>
+        )}
+      </li>
+    ))}
+  </ul>
+</div>
               </div>
             </div>
           ) : (
