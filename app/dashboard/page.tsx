@@ -43,7 +43,7 @@ type Identity = {
   IDENTIFIANT_UNIQUE: string;
   EMPLOI: string;
   FONCTION: string;
-  UFA: string;
+  AFFECTATION: string;
   REGIME: string;
   CONJOINT: Conjoint;
   ENFANTS_LISTE: Child[];
@@ -85,7 +85,7 @@ export default function DashboardPage() {
                 IDT_MATAG NOM NOMAR PRENOM PRENOMAR SOUS_POSTE BANQUE RIB
                 CATEGORIE ECHELLE ECHELON DATE_ECHELON DATE_CATEGORIE DATE_POSTE
                 CLASSE DATE_CLASSE SEXE NOMBRE_ENFANTS IDENTIFIANT_UNIQUE EMPLOI
-                FONCTION UFA REGIME
+                FONCTION AFFECTATION REGIME
                 CONJOINT { CON_NOM CON_PRN CON_NOMAR CON_PRNAR CON_DATNAIS }
                 ENFANTS_LISTE { ENF_PRN ENF_PRNAR ENF_DATNAIS ENF_RANG CON_RANG }
               }
@@ -166,7 +166,7 @@ export default function DashboardPage() {
                   <div><strong>Matricule :</strong> {identity.IDT_MATAG}</div>
                   <div><strong>RIB :</strong> {identity.RIB}</div>
                   <div><strong>Banque :</strong> {identity.BANQUE}</div>
-                  <div><strong>Département :</strong> {identity.UFA}</div>
+                  <div><strong>Département :</strong> {identity.AFFECTATION}</div>
                 </div>
               </div>
                             {/* Bloc Données Arabe */}
