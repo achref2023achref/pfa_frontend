@@ -69,7 +69,7 @@ export default function DashboardPage() {
           <Image src="/images/oct_logo1.png" alt="Logo OCT" width={180} height={38} priority />
         </div>
         <ul className="p-4 space-y-3">
-          {["Dashboard", "Liste des Congés", "Fiche de paie", "informations_personelles"].map((item) => (
+          {["Dashboard", "Liste des Congés", "Fiche de paie", "informations personelles"].map((item) => (
             <li key={item}>
               <button
                 onClick={() => handleNavigation(item)}
