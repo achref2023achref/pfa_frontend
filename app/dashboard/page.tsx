@@ -169,6 +169,14 @@ export default function DashboardPage() {
                   <div><strong>Département :</strong> {identity.UFA}</div>
                 </div>
               </div>
+                            {/* Bloc Données Arabe */}
+                            <div className="bg-white p-6 rounded-2xl shadow-md">
+                <h3 className="text-lg font-bold mb-4 text-[#004571]">Informations en Arabe</h3>
+                <div className="text-sm text-gray-700">
+                  <div><strong>الاسم:</strong> {identity.NOMAR}</div>
+                  <div><strong>اللقب:</strong> {identity.PRENOMAR}</div>
+                </div>
+              </div>
 
               {/* Bloc Carrière */}
               <div className="bg-white p-6 rounded-2xl shadow-md">
@@ -188,14 +196,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* Bloc Données Arabe */}
-              <div className="bg-white p-6 rounded-2xl shadow-md">
-                <h3 className="text-lg font-bold mb-4 text-[#004571]">Informations en Arabe</h3>
-                <div className="text-sm text-gray-700">
-                  <div><strong>الاسم:</strong> {identity.NOMAR}</div>
-                  <div><strong>اللقب:</strong> {identity.PRENOMAR}</div>
-                </div>
-              </div>
+
 
               {/* Bloc Conjoint */}
               <div className="bg-white p-6 rounded-2xl shadow-md">
