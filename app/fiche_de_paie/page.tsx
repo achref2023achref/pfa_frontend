@@ -21,6 +21,13 @@ type SalaireItem = {
   mvp_mnt: number;
   sens: number;
 };
+type Child = {
+  ENF_PRN: string;
+  ENF_RANG: string;
+  CON_RANG: string;
+  CON_NOM: string;
+  CON_PRN: string;
+};
 
 type Identity = {
   IDT_MATAG: string;
@@ -39,7 +46,7 @@ type Identity = {
   DATE_CLASSE: string;
   SEXE: string;
   NOMBRE_ENFANTS: number;
-  ENFANTS_LISTE: string[];
+  ENFANTS_LISTE: Child[];
   IDENTIFIANT_UNIQUE: string;
   EMPLOI: string;
   FONCTION: string;
@@ -83,11 +90,39 @@ export default function FicheDePaiePage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        query: `query($idt_matag: String!) { ficheIdentite(idt_matag: $idt_matag) { IDT_MATAG NOM PRENOM SOUS_POSTE BANQUE RIB CATEGORIE ECHELLE ECHELON DATE_ECHELON DATE_CATEGORIE DATE_POSTE CLASSE DATE_CLASSE SEXE NOMBRE_ENFANTS ENFANTS_LISTE IDENTIFIANT_UNIQUE EMPLOI FONCTION } }`,
+        query: `query($idt_matag: String!) { 
+          ficheIdentite(idt_matag: $idt_matag) { 
+            IDT_MATAG 
+            NOM 
+            PRENOM 
+            SOUS_POSTE 
+            BANQUE 
+            RIB 
+            CATEGORIE 
+            ECHELLE 
+            ECHELON 
+            DATE_ECHELON 
+            DATE_CATEGORIE 
+            DATE_POSTE 
+            CLASSE 
+            DATE_CLASSE 
+            SEXE 
+            NOMBRE_ENFANTS 
+            ENFANTS_LISTE { 
+              ENF_PRN 
+              ENF_RANG 
+              CON_RANG 
+              CON_NOM 
+              CON_PRN 
+            } 
+            IDENTIFIANT_UNIQUE 
+            EMPLOI 
+            FONCTION 
+          } 
+        }`,
         variables: { idt_matag: mat }
       }),
     }).then(res => res.json());
-
     const resSalaire = await fetch("http://172.20.200.10/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
