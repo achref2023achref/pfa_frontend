@@ -129,6 +129,12 @@ export default function DashboardPage() {
     fetchData();
     fetchSolde();
   }, [session]);
+  const formatDateFr = (dateStr: string) => {
+    if (!dateStr) return "";
+    const [year, month, day] = dateStr.split(" ")[0].split("-");
+    return `${day}/${month}/${year}`;
+  };
+  
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-blue-50 to-white">
@@ -172,7 +178,7 @@ export default function DashboardPage() {
                   <div><strong>Nom :</strong> {identity.NOM} ({identity.NOMAR})</div>
                   <div><strong>Prénom :</strong> {identity.PRENOM} ({identity.PRENOMAR})</div>
                   <div><strong>Sexe :</strong> {identity.SEXE}</div>
-                  <div><strong>Date de Naissance :</strong> {identity.DATE_NAISSANCE?.split(" ")[0]}</div>
+                  <div><strong>Date de Naissance :</strong> {formatDateFr(identity.DATE_NAISSANCE)}</div>
                   <div><strong>CIN :</strong> {identity.CIN}</div>
                   <div><strong>Code Social :</strong> {identity.ADHERENT}</div>
                   <div><strong>Adresse :</strong> {identity.ADRESSE}</div>
@@ -189,15 +195,15 @@ export default function DashboardPage() {
                 <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-700">
                   <div><strong>Emploi :</strong> {identity.EMPLOI}</div>
                   <div><strong>Fonction :</strong> {identity.FONCTION}</div>
-                  <div><strong>Catégorie :</strong> {identity.CATEGORIE} ({identity.DATE_CATEGORIE?.split(" ")[0]})</div>
+                  <div><strong>Catégorie :</strong> {identity.CATEGORIE} ({formatDateFr(identity.DATE_CATEGORIE)})</div>
                   <div><strong>Échelle :</strong> {identity.ECHELLE}</div>
-                  <div><strong>Échelon :</strong> {identity.ECHELON} ({identity.DATE_ECHELON?.split(" ")[0]})</div>
-                  <div><strong>Classe :</strong> {identity.CLASSE} ({identity.DATE_CLASSE?.split(" ")[0]})</div>
-                  <div><strong>Position :</strong> {identity.POSITION} ({identity.DATE_POSITION?.split(" ")[0]})</div>
-                  <div><strong>Sous-Position :</strong> {identity.SOUS_POSITION} {identity.DATE_SOUS_POSITION && `(${identity.DATE_SOUS_POSITION?.split(" ")[0]})`}</div>
-                  <div><strong>Date Recrutement :</strong> {identity.DATE_RECRUTEMENT?.split(" ")[0]}</div>
-                  <div><strong>Date Titularisation :</strong> {identity.DATE_TITULARISATION?.split(" ")[0]}</div>
-                  <div><strong>Date Fonction :</strong> {identity.DATE_FONCTION?.split(" ")[0]}</div>
+                  <div><strong>Échelon :</strong> {identity.ECHELON} ({formatDateFr(identity.DATE_ECHELON)})</div>
+                  <div><strong>Classe :</strong> {identity.CLASSE} ({formatDateFr(identity.DATE_CLASSE)})</div>
+                  <div><strong>Position :</strong> {identity.POSITION} ({formatDateFr(identity.DATE_POSITION)})</div>
+                  <div><strong>Sous-Position :</strong> {identity.SOUS_POSITION} {identity.DATE_SOUS_POSITION && `(${formatDateFr(identity.DATE_SOUS_POSITION)})`}</div>
+                  <div><strong>Date Recrutement :</strong> {formatDateFr(identity.DATE_RECRUTEMENT)}</div>
+                  <div><strong>Date Titularisation :</strong> {formatDateFr(identity.DATE_TITULARISATION)}</div>
+                  <div><strong>Date Fonction :</strong> {formatDateFr(identity.DATE_FONCTION)}</div>
                   <div><strong>Régime :</strong> {identity.REGIME}</div>
                   <div><strong>Identifiant Unique :</strong> {identity.IDENTIFIANT_UNIQUE}</div>
                 </div>
@@ -210,7 +216,7 @@ export default function DashboardPage() {
                   <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-700">
                     <div><strong>Nom :</strong> {identity.CONJOINT.CON_NOM} ({identity.CONJOINT.CON_NOMAR})</div>
                     <div><strong>Prénom :</strong> {identity.CONJOINT.CON_PRN} ({identity.CONJOINT.CON_PRNAR})</div>
-                    <div><strong>Date de Naissance :</strong> {identity.CONJOINT.CON_DATNAIS?.split(" ")[0]}</div>
+                    <div><strong>Date de Naissance :</strong> {formatDateFr(identity.CONJOINT.CON_DATNAIS)}</div>
                   </div>
                 </div>
               )}
@@ -222,7 +228,7 @@ export default function DashboardPage() {
                   <ul className="text-sm text-gray-700 space-y-1">
                     {identity.ENFANTS_LISTE.map((child, idx) => (
                       <li key={idx}>
-                        👶 {child.ENF_PRN} ({child.ENF_PRNAR}) — Né le {child.ENF_DATNAIS?.split(" ")[0]}
+                        👶 {child.ENF_PRN} ({child.ENF_PRNAR}) — Né le {formatDateFr(child.ENF_DATNAIS)}
                       </li>
                     ))}
                   </ul>
