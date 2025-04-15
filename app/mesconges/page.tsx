@@ -14,15 +14,18 @@ interface Conge {
   duree: number;
   etatchef: string;
   etatrh: string;
-  type: "conge"; // Add type to distinguish
+  type: "conge"; 
+  type_label: string;
 }
 
 interface MvtConge {
   idt_matag: string;
   mvc_datdeb: string;
   mvc_datfin: string;
-  type: "mvtconge"; // Add type to distinguish
+  type_label: string;
+  type: "mvtconge";
 }
+
 
 type CombinedConge = Conge | MvtConge;
 
@@ -55,8 +58,11 @@ export default function CombinedCongesPage() {
                 duree
                 etatchef
                 etatrh
+                type_label
               }
             }`
+            
+
           }),
         });
         const resMvtConges = await fetch("http://172.20.200.10/graphql", {
@@ -68,8 +74,10 @@ export default function CombinedCongesPage() {
                 idt_matag
                 mvc_datdeb
                 mvc_datfin
+                type_label
               }
             }`
+            
           }),
         });
 
@@ -240,6 +248,7 @@ export default function CombinedCongesPage() {
                   <th className="px-4 py-2">Date Début</th>
                   <th className="px-4 py-2">Date Fin</th>
                   <th className="px-4 py-2">Durée (Jours)</th>
+                  <th className="px-4 py-2">Type</th>
                   <th className="px-4 py-2">Status Chef</th>
                   <th className="px-4 py-2">Status RH</th>
                 </tr>
@@ -265,11 +274,17 @@ export default function CombinedCongesPage() {
                         : calculateDuration(conge.mvc_datdeb, conge.mvc_datfin)}
                     </td>
                     <td className="px-4 py-2">
+  {conge.type_label}
+</td>
+
+
+                    <td className="px-4 py-2">
                       {conge.type === "conge" ? conge.etatchef : "OK"}
                     </td>
                     <td className="px-4 py-2">
                       {conge.type === "conge" ? conge.etatrh : "OK"}
                     </td>
+                    
                   </tr>
                 ))}
               </tbody>
