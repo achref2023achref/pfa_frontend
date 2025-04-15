@@ -134,7 +134,7 @@ export default function DemandecongePage() {
           etatchef: "en attente",
           etatrh: "en attente",
           typeconge: 95,
-          certificat: null  // Add file here for testing
+          certificat: null
         ) {
           id
           nom
