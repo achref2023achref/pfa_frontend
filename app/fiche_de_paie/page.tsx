@@ -379,7 +379,11 @@ onClick={() => router.push(item === "Dashboard" ? "/dashboard" : item === "Liste
   </table>
 </div>
 
-
+ {/* Salary Display */}
+<div className="flex justify-between mt-4">
+  <div className="text-lg font-bold">Salaire Brut : {salaire.salaire_brut.toFixed(3)} TND</div>
+  <div className="text-lg font-bold">Net à Payer : {salaire.net_a_payer.toFixed(3)} TND</div>
+</div>
     {/* The Download Button */}
     <button onClick={handleDownloadPDF} className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
       Télécharger PDF
