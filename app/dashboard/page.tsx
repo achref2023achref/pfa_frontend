@@ -1,4 +1,4 @@
- "use client";
+"use client";
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -9,8 +9,6 @@ type Child = {
   ENF_PRN: string;
   ENF_PRNAR: string;
   ENF_DATNAIS: string;
-  ENF_RANG: string;
-  CON_RANG: string;
 };
 
 type Conjoint = {
@@ -27,6 +25,16 @@ type Identity = {
   NOMAR: string;
   PRENOM: string;
   PRENOMAR: string;
+  CIN: string;
+  ADHERENT: string;
+  ADRESSE: string;
+  DATE_NAISSANCE: string;
+  DATE_RECRUTEMENT: string;
+  DATE_TITULARISATION: string;
+  DATE_FONCTION: string;
+  POSITION: string;
+  DATE_POSITION: string;
+  DATE_SOUS_POSITION: string;
   SOUS_POSITION: string;
   BANQUE: string;
   RIB: string;
@@ -35,7 +43,6 @@ type Identity = {
   ECHELON: string;
   DATE_ECHELON: string;
   DATE_CATEGORIE: string;
-  DATE_POSITION: string;
   CLASSE: string;
   DATE_CLASSE: string;
   SEXE: string;
@@ -82,12 +89,14 @@ export default function DashboardPage() {
           body: JSON.stringify({
             query: `query {
               ficheIdentite(idt_matag: "${session.user.matricule}") {
-                IDT_MATAG NOM NOMAR PRENOM PRENOMAR SOUS_POSITION BANQUE RIB
-                CATEGORIE ECHELLE ECHELON DATE_ECHELON DATE_CATEGORIE DATE_POSITION
+                IDT_MATAG NOM NOMAR PRENOM PRENOMAR CIN ADHERENT ADRESSE DATE_NAISSANCE
+                DATE_RECRUTEMENT DATE_TITULARISATION DATE_FONCTION
+                POSITION DATE_POSITION DATE_SOUS_POSITION SOUS_POSITION
+                BANQUE RIB CATEGORIE DATE_CATEGORIE ECHELLE ECHELON DATE_ECHELON
                 CLASSE DATE_CLASSE SEXE NOMBRE_ENFANTS IDENTIFIANT_UNIQUE EMPLOI
                 FONCTION AFFECTATION REGIME
                 CONJOINT { CON_NOM CON_PRN CON_NOMAR CON_PRNAR CON_DATNAIS }
-                ENFANTS_LISTE { ENF_PRN ENF_PRNAR ENF_DATNAIS ENF_RANG CON_RANG }
+                ENFANTS_LISTE { ENF_PRN ENF_PRNAR ENF_DATNAIS }
               }
             }`,
           }),
@@ -160,21 +169,17 @@ export default function DashboardPage() {
               <div className="bg-white p-6 rounded-2xl shadow-md">
                 <h3 className="text-lg font-bold mb-4 text-[#004571]">Informations Générales</h3>
                 <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-700">
-                  <div><strong>Nom :</strong> {identity.NOM}</div>
-                  <div><strong>Prénom :</strong> {identity.PRENOM}</div>
+                  <div><strong>Nom :</strong> {identity.NOM} ({identity.NOMAR})</div>
+                  <div><strong>Prénom :</strong> {identity.PRENOM} ({identity.PRENOMAR})</div>
                   <div><strong>Sexe :</strong> {identity.SEXE}</div>
+                  <div><strong>Date de Naissance :</strong> {identity.DATE_NAISSANCE?.split(" ")[0]}</div>
+                  <div><strong>CIN :</strong> {identity.CIN}</div>
+                  <div><strong>Code Social :</strong> {identity.ADHERENT}</div>
+                  <div><strong>Adresse :</strong> {identity.ADRESSE}</div>
                   <div><strong>Matricule :</strong> {identity.IDT_MATAG}</div>
-                  <div><strong>RIB :</strong> {identity.RIB}</div>
                   <div><strong>Banque :</strong> {identity.BANQUE}</div>
+                  <div><strong>RIB :</strong> {identity.RIB}</div>
                   <div><strong>Département :</strong> {identity.AFFECTATION}</div>
-                </div>
-              </div>
-                            {/* Bloc Données Arabe */}
-                            <div className="bg-white p-6 rounded-2xl shadow-md">
-                <h3 className="text-lg font-bold mb-4 text-[#004571]">Informations en Arabe</h3>
-                <div className="text-sm text-gray-700">
-                  <div><strong>الاسم:</strong> {identity.NOMAR}</div>
-                  <div><strong>اللقب:</strong> {identity.PRENOMAR}</div>
                 </div>
               </div>
 
@@ -184,31 +189,31 @@ export default function DashboardPage() {
                 <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-700">
                   <div><strong>Emploi :</strong> {identity.EMPLOI}</div>
                   <div><strong>Fonction :</strong> {identity.FONCTION}</div>
-                  <div><strong>Catégorie :</strong> {identity.CATEGORIE}</div>
+                  <div><strong>Catégorie :</strong> {identity.CATEGORIE} ({identity.DATE_CATEGORIE?.split(" ")[0]})</div>
                   <div><strong>Échelle :</strong> {identity.ECHELLE}</div>
-                  <div><strong>Échelon :</strong> {identity.ECHELON}</div>
-                  <div><strong>Date Échelon :</strong> {identity.DATE_ECHELON?.split(" ")[0]}</div>
-                  <div><strong>Date Poste :</strong> {identity.DATE_POSITION?.split(" ")[0]}</div>
-                  <div><strong>Classe :</strong> {identity.CLASSE}</div>
-                  <div><strong>Date Classe :</strong> {identity.DATE_CLASSE?.split(" ")[0]}</div>
+                  <div><strong>Échelon :</strong> {identity.ECHELON} ({identity.DATE_ECHELON?.split(" ")[0]})</div>
+                  <div><strong>Classe :</strong> {identity.CLASSE} ({identity.DATE_CLASSE?.split(" ")[0]})</div>
+                  <div><strong>Position :</strong> {identity.POSITION} ({identity.DATE_POSITION?.split(" ")[0]})</div>
+                  <div><strong>Sous-Position :</strong> {identity.SOUS_POSITION} {identity.DATE_SOUS_POSITION && `(${identity.DATE_SOUS_POSITION?.split(" ")[0]})`}</div>
+                  <div><strong>Date Recrutement :</strong> {identity.DATE_RECRUTEMENT?.split(" ")[0]}</div>
+                  <div><strong>Date Titularisation :</strong> {identity.DATE_TITULARISATION?.split(" ")[0]}</div>
+                  <div><strong>Date Fonction :</strong> {identity.DATE_FONCTION?.split(" ")[0]}</div>
                   <div><strong>Régime :</strong> {identity.REGIME}</div>
                   <div><strong>Identifiant Unique :</strong> {identity.IDENTIFIANT_UNIQUE}</div>
                 </div>
               </div>
 
-
-
               {/* Bloc Conjoint */}
-              <div className="bg-white p-6 rounded-2xl shadow-md">
-                <h3 className="text-lg font-bold mb-4 text-[#004571]">Conjoint</h3>
-                <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-700">
-                  <div><strong>Nom :</strong> {identity.CONJOINT.CON_NOM}</div>
-                  <div><strong>Prénom :</strong> {identity.CONJOINT.CON_PRN}</div>
-                  <div><strong>الاسم:</strong> {identity.CONJOINT.CON_NOMAR}</div>
-                  <div><strong>اللقب:</strong> {identity.CONJOINT.CON_PRNAR}</div>
-                  <div><strong>Date de Naissance :</strong> {identity.CONJOINT.CON_DATNAIS?.split(" ")[0]}</div>
+              {identity.CONJOINT && (
+                <div className="bg-white p-6 rounded-2xl shadow-md">
+                  <h3 className="text-lg font-bold mb-4 text-[#004571]">Conjoint</h3>
+                  <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-700">
+                    <div><strong>Nom :</strong> {identity.CONJOINT.CON_NOM} ({identity.CONJOINT.CON_NOMAR})</div>
+                    <div><strong>Prénom :</strong> {identity.CONJOINT.CON_PRN} ({identity.CONJOINT.CON_PRNAR})</div>
+                    <div><strong>Date de Naissance :</strong> {identity.CONJOINT.CON_DATNAIS?.split(" ")[0]}</div>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Bloc Enfants */}
               {identity.ENFANTS_LISTE?.length > 0 && (
@@ -217,7 +222,7 @@ export default function DashboardPage() {
                   <ul className="text-sm text-gray-700 space-y-1">
                     {identity.ENFANTS_LISTE.map((child, idx) => (
                       <li key={idx}>
-                         {child.ENF_PRN} ({child.ENF_PRNAR}) — Né le {child.ENF_DATNAIS.split(" ")[0]} (Rang: {child.ENF_RANG})
+                        👶 {child.ENF_PRN} ({child.ENF_PRNAR}) — Né le {child.ENF_DATNAIS?.split(" ")[0]}
                       </li>
                     ))}
                   </ul>
