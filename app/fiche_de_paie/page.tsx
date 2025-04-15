@@ -50,6 +50,7 @@ type Identity = {
   IDENTIFIANT_UNIQUE: string;
   EMPLOI: string;
   FONCTION: string;
+  UFA: string;
 };
 
 type SalaireData = {
@@ -118,6 +119,7 @@ export default function FicheDePaiePage() {
             IDENTIFIANT_UNIQUE 
             EMPLOI 
             FONCTION 
+            UFA 
           } 
         }`,
         variables: { idt_matag: mat }
@@ -157,7 +159,7 @@ export default function FicheDePaiePage() {
     autoTable(doc, {
       startY: 40,
       head: [['Mat.', 'Nom & Prénom', 'Affectation']],
-      body: [[identity.IDT_MATAG, `${identity.NOM} ${identity.PRENOM}`, identity.SOUS_POSTE]],
+      body: [[identity.IDT_MATAG, `${identity.NOM} ${identity.PRENOM}`, identity.UFA]],
       theme: 'grid'
     });
 
@@ -170,7 +172,7 @@ export default function FicheDePaiePage() {
         identity.DATE_ECHELON.split(' ')[0],
         identity.CLASSE,
         identity.DATE_CLASSE.split(' ')[0],
-        "Titulaire",
+        identity.SOUS_POSTE,
         identity.SEXE,
         identity.NOMBRE_ENFANTS,
         identity.IDENTIFIANT_UNIQUE
