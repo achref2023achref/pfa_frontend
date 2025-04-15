@@ -1,5 +1,4 @@
-"use client";
-
+// "use client";
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -81,22 +80,16 @@ export default function DashboardPage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            query: `
-              query {
-                ficheIdentite(idt_matag: "${session.user.matricule}") {
-                  IDT_MATAG NOM NOMAR PRENOM PRENOMAR SOUS_POSTE BANQUE RIB
-                  CATEGORIE ECHELLE ECHELON DATE_ECHELON DATE_CATEGORIE DATE_POSTE
-                  CLASSE DATE_CLASSE SEXE NOMBRE_ENFANTS IDENTIFIANT_UNIQUE EMPLOI
-                  FONCTION UFA REGIME
-                  CONJOINT {
-                    CON_NOM CON_PRN CON_NOMAR CON_PRNAR CON_DATNAIS
-                  }
-                  ENFANTS_LISTE {
-                    ENF_PRN ENF_PRNAR ENF_DATNAIS ENF_RANG CON_RANG
-                  }
-                }
+            query: `query {
+              ficheIdentite(idt_matag: "${session.user.matricule}") {
+                IDT_MATAG NOM NOMAR PRENOM PRENOMAR SOUS_POSTE BANQUE RIB
+                CATEGORIE ECHELLE ECHELON DATE_ECHELON DATE_CATEGORIE DATE_POSTE
+                CLASSE DATE_CLASSE SEXE NOMBRE_ENFANTS IDENTIFIANT_UNIQUE EMPLOI
+                FONCTION UFA REGIME
+                CONJOINT { CON_NOM CON_PRN CON_NOMAR CON_PRNAR CON_DATNAIS }
+                ENFANTS_LISTE { ENF_PRN ENF_PRNAR ENF_DATNAIS ENF_RANG CON_RANG }
               }
-            `,
+            }`,
           }),
         });
         const result = await res.json();
@@ -114,11 +107,7 @@ export default function DashboardPage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            query: `query {
-              SoldeConge(idt_matag: "${session.user.matricule}") {
-                solde
-              }
-            }`,
+            query: `query { SoldeConge(idt_matag: "${session.user.matricule}") { solde } }`,
           }),
         });
         const result = await res.json();
@@ -152,7 +141,7 @@ export default function DashboardPage() {
         </ul>
       </nav>
 
-      <div className="flex-1 p-6 pt-24">
+      <main className="flex-1 p-6 pt-24">
         <header className="fixed top-0 left-64 right-0 bg-blue-100 p-4 z-10 flex justify-between items-center shadow-md">
           <h1 className="text-2xl font-bold text-[#004571]">Tableau de Bord</h1>
           <div className="flex items-center gap-4">
@@ -164,90 +153,87 @@ export default function DashboardPage() {
           </div>
         </header>
 
-        <div className="bg-white rounded-3xl shadow-2xl p-8">
-          <h2 className="text-2xl font-bold mb-6 text-center text-[#004571]">Bienvenue 👋</h2>
-
+        <div className="space-y-6 mt-6">
           {identity && (
             <>
-              {/* French Info */}
-              <div className="grid md:grid-cols-2 gap-8 mb-6">
-                <div>
-                  <h3 className="font-bold text-[#004571] mb-2">Informations Générales</h3>
-                  <ul className="text-sm text-gray-700 space-y-1">
-                    <li><strong>Matricule :</strong> {identity.IDT_MATAG}</li>
-                    <li><strong>Nom :</strong> {identity.NOM}</li>
-                    <li><strong>Prénom :</strong> {identity.PRENOM}</li>
-                    <li><strong>Sexe :</strong> {identity.SEXE}</li>
-                    <li><strong>Fonction :</strong> {identity.FONCTION}</li>
-                    <li><strong>Emploi :</strong> {identity.EMPLOI}</li>
-                    <li><strong>Département :</strong> {identity.UFA}</li>
-                    <li><strong>Sous-Poste :</strong> {identity.SOUS_POSTE}</li>
-                    <li><strong>Banque :</strong> {identity.BANQUE}</li>
-                    <li><strong>RIB :</strong> {identity.RIB}</li>
-                  </ul>
-                </div>
-
-                <div>
-                  <h3 className="font-bold text-[#004571] mb-2">Carrière & Statut</h3>
-                  <ul className="text-sm text-gray-700 space-y-1">
-                    <li><strong>Catégorie :</strong> {identity.CATEGORIE}</li>
-                    <li><strong>Échelle :</strong> {identity.ECHELLE}</li>
-                    <li><strong>Échelon :</strong> {identity.ECHELON} ({identity.DATE_ECHELON?.split(" ")[0]})</li>
-                    <li><strong>Classe :</strong> {identity.CLASSE} ({identity.DATE_CLASSE?.split(" ")[0]})</li>
-                    <li><strong>Date Poste :</strong> {identity.DATE_POSTE?.split(" ")[0]}</li>
-                    <li><strong>Date Catégorie :</strong> {identity.DATE_CATEGORIE?.split(" ")[0]}</li>
-                    <li><strong>Identifiant Unique :</strong> {identity.IDENTIFIANT_UNIQUE}</li>
-                    <li><strong>Régime :</strong> {identity.REGIME}</li>
-                  </ul>
+              {/* Bloc Infos Générales */}
+              <div className="bg-white p-6 rounded-2xl shadow-md">
+                <h3 className="text-lg font-bold mb-4 text-[#004571]">Informations Générales</h3>
+                <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-700">
+                  <div><strong>Nom :</strong> {identity.NOM}</div>
+                  <div><strong>Prénom :</strong> {identity.PRENOM}</div>
+                  <div><strong>Sexe :</strong> {identity.SEXE}</div>
+                  <div><strong>Matricule :</strong> {identity.IDT_MATAG}</div>
+                  <div><strong>RIB :</strong> {identity.RIB}</div>
+                  <div><strong>Banque :</strong> {identity.BANQUE}</div>
+                  <div><strong>Département :</strong> {identity.UFA}</div>
                 </div>
               </div>
 
-              {/* Arabic Info */}
-              <div className="mb-6">
-                <h3 className="font-bold text-[#004571] mb-2">Données en Arabe</h3>
-                <p className="text-sm text-gray-700"><strong>Nom :</strong> {identity.NOMAR}</p>
-                <p className="text-sm text-gray-700"><strong>Prénom :</strong> {identity.PRENOMAR}</p>
+              {/* Bloc Carrière */}
+              <div className="bg-white p-6 rounded-2xl shadow-md">
+                <h3 className="text-lg font-bold mb-4 text-[#004571]">Carrière & Statut</h3>
+                <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-700">
+                  <div><strong>Emploi :</strong> {identity.EMPLOI}</div>
+                  <div><strong>Fonction :</strong> {identity.FONCTION}</div>
+                  <div><strong>Catégorie :</strong> {identity.CATEGORIE}</div>
+                  <div><strong>Échelle :</strong> {identity.ECHELLE}</div>
+                  <div><strong>Échelon :</strong> {identity.ECHELON}</div>
+                  <div><strong>Date Échelon :</strong> {identity.DATE_ECHELON?.split(" ")[0]}</div>
+                  <div><strong>Date Poste :</strong> {identity.DATE_POSTE?.split(" ")[0]}</div>
+                  <div><strong>Classe :</strong> {identity.CLASSE}</div>
+                  <div><strong>Date Classe :</strong> {identity.DATE_CLASSE?.split(" ")[0]}</div>
+                  <div><strong>Régime :</strong> {identity.REGIME}</div>
+                  <div><strong>Identifiant Unique :</strong> {identity.IDENTIFIANT_UNIQUE}</div>
+                </div>
               </div>
 
-              {/* Conjoint */}
-              {identity.CONJOINT && (
-                <div className="mb-6">
-                  <h3 className="font-bold text-[#004571] mb-2">Conjoint</h3>
-                  <ul className="text-sm text-gray-700 space-y-1">
-                    <li><strong>Nom :</strong> {identity.CONJOINT.CON_NOM}</li>
-                    <li><strong>Prénom :</strong> {identity.CONJOINT.CON_PRN}</li>
-                    <li><strong>Nom Arabe :</strong> {identity.CONJOINT.CON_NOMAR}</li>
-                    <li><strong>Prénom Arabe :</strong> {identity.CONJOINT.CON_PRNAR}</li>
-                    <li><strong>Date de Naissance :</strong> {identity.CONJOINT.CON_DATNAIS?.split(" ")[0]}</li>
-                  </ul>
+              {/* Bloc Données Arabe */}
+              <div className="bg-white p-6 rounded-2xl shadow-md">
+                <h3 className="text-lg font-bold mb-4 text-[#004571]">Informations en Arabe</h3>
+                <div className="text-sm text-gray-700">
+                  <div><strong>الاسم:</strong> {identity.NOMAR}</div>
+                  <div><strong>اللقب:</strong> {identity.PRENOMAR}</div>
                 </div>
-              )}
+              </div>
 
-              {/* Enfants */}
+              {/* Bloc Conjoint */}
+              <div className="bg-white p-6 rounded-2xl shadow-md">
+                <h3 className="text-lg font-bold mb-4 text-[#004571]">Conjoint</h3>
+                <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-700">
+                  <div><strong>Nom :</strong> {identity.CONJOINT.CON_NOM}</div>
+                  <div><strong>Prénom :</strong> {identity.CONJOINT.CON_PRN}</div>
+                  <div><strong>الاسم:</strong> {identity.CONJOINT.CON_NOMAR}</div>
+                  <div><strong>اللقب:</strong> {identity.CONJOINT.CON_PRNAR}</div>
+                  <div><strong>Date de Naissance :</strong> {identity.CONJOINT.CON_DATNAIS?.split(" ")[0]}</div>
+                </div>
+              </div>
+
+              {/* Bloc Enfants */}
               {identity.ENFANTS_LISTE?.length > 0 && (
-                <div>
-                  <h3 className="font-bold text-[#004571] mb-2">Enfants</h3>
+                <div className="bg-white p-6 rounded-2xl shadow-md">
+                  <h3 className="text-lg font-bold mb-4 text-[#004571]">Enfants</h3>
                   <ul className="text-sm text-gray-700 space-y-1">
-                    {identity.ENFANTS_LISTE.map((child, index) => (
-                      <li key={index}>
-                        👶 <strong>{child.ENF_PRN}</strong> ({child.ENF_PRNAR}) - Né le {child.ENF_DATNAIS.split(" ")[0]}, Rang: {child.ENF_RANG}
+                    {identity.ENFANTS_LISTE.map((child, idx) => (
+                      <li key={idx}>
+                        👶 {child.ENF_PRN} ({child.ENF_PRNAR}) — Né le {child.ENF_DATNAIS.split(" ")[0]} (Rang: {child.ENF_RANG})
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
+
+              {/* Bloc Solde Congés */}
+              <div className="bg-white p-6 rounded-2xl shadow-md text-center">
+                <h3 className="text-lg font-bold text-green-700 mb-2">Solde de Congés</h3>
+                <p className="text-4xl font-bold text-green-700">
+                  {userSolde !== null ? `${userSolde} jours` : "Chargement..."}
+                </p>
+              </div>
             </>
           )}
-
-          {/* Solde de Congés */}
-          <div className="mt-10 text-center">
-            <h3 className="text-xl font-bold text-green-700 mb-2">Solde de Congés</h3>
-            <p className="text-4xl text-green-700 font-bold">
-              {userSolde !== null ? `${userSolde} jours` : "Chargement..."}
-            </p>
-          </div>
         </div>
-      </div>
+      </main>
 
       <div className="fixed bottom-4 right-4">
         <Chatbot />
