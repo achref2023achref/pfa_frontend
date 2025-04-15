@@ -17,6 +17,9 @@ export default function DashboardPage() {
     else if (item === 'Fiche de paie') {
       router.push('/fiche_de_paie');
     }
+    else if (item === 'informations personelles') {
+      router.push('/informations_personelles');
+    }
     
     
     // Add more conditions if you want other links to navigate too
@@ -42,7 +45,7 @@ export default function DashboardPage() {
           />
         </div>
         <ul className="p-4 space-y-3">
-          {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
+          {["Dashboard", "Liste des Congés", "Fiche de paie", "informations_personelles"].map((item) => (
             <li key={item}>
               <button
                 onClick={() => handleNavigation(item)}

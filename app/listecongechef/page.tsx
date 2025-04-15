@@ -29,7 +29,8 @@ export default function ListecongechefPage() {
     const routes: { [key: string]: string } = {
       "Dashboard": "/dashboard",
       "Liste des Congés": "/mesconges",
-      "Fiche de paie": "/fiche_de_paie"
+      "Fiche de paie": "/fiche_de_paie",
+       "informations personelles": "/informations_personelles"
     };
     router.push(routes[item] || "/");
   };
@@ -155,7 +156,7 @@ export default function ListecongechefPage() {
           <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
         </div>
         <ul className="p-4">
-  {['Dashboard', 'Liste des Congés', 'Fiche de paie'].map((item) => (
+  {['Dashboard', 'Liste des Congés', 'Fiche de paie', 'informations personelles'].map((item) => (
     <li key={item} className="mb-2">
       <button
         onClick={() => handleNavigation(item)}

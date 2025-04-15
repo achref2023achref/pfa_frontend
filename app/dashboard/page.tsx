@@ -22,6 +22,9 @@ export default function DashboardPage() {
     else if (item === "Congé Maladie") {
       router.push("/conge_maladie");
     }
+    else if (item === "informations personelles") {
+      router.push("/informations_personelles");
+    }
   };
 
   const handleDisconnect = () => {
@@ -66,7 +69,7 @@ export default function DashboardPage() {
           <Image src="/images/oct_logo1.png" alt="Logo OCT" width={180} height={38} priority />
         </div>
         <ul className="p-4 space-y-3">
-          {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
+          {["Dashboard", "Liste des Congés", "Fiche de paie", "informations_personelles"].map((item) => (
             <li key={item}>
               <button
                 onClick={() => handleNavigation(item)}
