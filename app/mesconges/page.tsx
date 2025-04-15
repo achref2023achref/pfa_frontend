@@ -16,6 +16,8 @@ interface Conge {
   etatrh: string;
   type: "conge"; 
   type_label: string;
+  type_label_ar: string;
+
 }
 
 interface MvtConge {
@@ -23,6 +25,8 @@ interface MvtConge {
   mvc_datdeb: string;
   mvc_datfin: string;
   type_label: string;
+  type_label_ar: string;
+
   type: "mvtconge";
 }
 
@@ -59,6 +63,7 @@ export default function CombinedCongesPage() {
                 etatchef
                 etatrh
                 type_label
+                type_label_ar
               }
             }`
             
@@ -75,6 +80,7 @@ export default function CombinedCongesPage() {
                 mvc_datdeb
                 mvc_datfin
                 type_label
+                type_label_ar
               }
             }`
             
@@ -243,12 +249,11 @@ export default function CombinedCongesPage() {
             <table className="min-w-full table-auto">
               <thead>
                 <tr className="bg-blue-100 text-black">
-                  <th className="px-4 py-2">Nom</th>
-                  <th className="px-4 py-2">Prénom</th>
                   <th className="px-4 py-2">Date Début</th>
                   <th className="px-4 py-2">Date Fin</th>
                   <th className="px-4 py-2">Durée (Jours)</th>
                   <th className="px-4 py-2">Type</th>
+                  <th className="px-4 py-2">Type ar</th>
                   <th className="px-4 py-2">Status Chef</th>
                   <th className="px-4 py-2">Status RH</th>
                 </tr>
@@ -256,12 +261,7 @@ export default function CombinedCongesPage() {
               <tbody>
                 {currentConges.map((conge, index) => (
                   <tr key={index} className="text-center border-t text-black">
-                    <td className="px-4 py-2">
-                      {conge.type === "conge" ? conge.nom : session?.user?.nom}
-                    </td>
-                    <td className="px-4 py-2">
-                      {conge.type === "conge" ? conge.prenom : session?.user?.prenom}
-                    </td>
+   
                     <td className="px-4 py-2">
                       {(conge.type === "conge" ? conge.datedebut : conge.mvc_datdeb).split(" ")[0]}
                     </td>
@@ -275,6 +275,9 @@ export default function CombinedCongesPage() {
                     </td>
                     <td className="px-4 py-2">
   {conge.type_label}
+</td>
+<td className="px-4 py-2">
+  {conge.type_label_ar}
 </td>
 
 
