@@ -217,7 +217,7 @@ export default function DashboardPage() {
                   <ul className="text-sm text-gray-700 space-y-1">
                     {identity.ENFANTS_LISTE.map((child, idx) => (
                       <li key={idx}>
-                        👶 {child.ENF_PRN} ({child.ENF_PRNAR}) — Né le {child.ENF_DATNAIS.split(" ")[0]} (Rang: {child.ENF_RANG})
+                         {child.ENF_PRN} ({child.ENF_PRNAR}) — Né le {child.ENF_DATNAIS.split(" ")[0]} (Rang: {child.ENF_RANG})
                       </li>
                     ))}
                   </ul>
