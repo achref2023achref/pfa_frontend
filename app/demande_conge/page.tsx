@@ -133,7 +133,7 @@ export default function DemandecongePage() {
           duree: ${duration.toFixed(1)},
           etatchef: "en attente",
           etatrh: "en attente",
-          typeconge: 0,
+          typeconge: 95,
           certificat: null  // Add file here for testing
         ) {
           id
