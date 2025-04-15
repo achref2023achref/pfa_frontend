@@ -6,16 +6,49 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Chatbot from "../chatbot/Chatbot";
 
+type Child = {
+  ENF_PRN: string;
+  ENF_RANG: string;
+  CON_RANG: string;
+  CON_NOM: string;
+  CON_PRN: string;
+};
+
+type Identity = {
+  IDT_MATAG: string;
+  NOM: string;
+  PRENOM: string;
+  SOUS_POSTE: string;
+  BANQUE: string;
+  RIB: string;
+  CATEGORIE: string;
+  ECHELLE: string;
+  ECHELON: string;
+  DATE_ECHELON: string;
+  DATE_CATEGORIE: string;
+  DATE_POSTE: string;
+  CLASSE: string;
+  DATE_CLASSE: string;
+  SEXE: string;
+  NOMBRE_ENFANTS: number;
+  IDENTIFIANT_UNIQUE: string;
+  EMPLOI: string;
+  FONCTION: string;
+  UFA: string;
+  ENFANTS_LISTE: Child[];
+};
+
 export default function DashboardPage() {
   const { data: session } = useSession();
   const router = useRouter();
+
   const [userSolde, setUserSolde] = useState<number | null>(null);
-  const [fullIdentity, setFullIdentity] = useState<any | null>(null);
+  const [fullIdentity, setFullIdentity] = useState<Identity | null>(null);
 
   const handleNavigation = (item: string) => {
     const paths: Record<string, string> = {
       "Liste des Congés": "/mesconges",
-      "Dashboard": "/dashboard",
+      Dashboard: "/dashboard",
       "Fiche de paie": "/fiche_de_paie",
       "Congé Maladie": "/conge_maladie",
     };
@@ -65,7 +98,7 @@ export default function DashboardPage() {
             }),
           });
           const result = await res.json();
-          setFullIdentity(result.data?.ficheIdentite || null);
+          setFullIdentity(result.data?.ficheIdentite ?? null);
         } catch (error) {
           console.error("Erreur de récupération de l'identité:", error);
         }
@@ -96,8 +129,10 @@ export default function DashboardPage() {
 
           {session?.user?.role === "rh" && (
             <li>
-              <button onClick={() => router.push("/listecongerh")}
-                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white">
+              <button
+                onClick={() => router.push("/listecongerh")}
+                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
+              >
                 Gestion Congés (RH)
               </button>
             </li>
@@ -105,8 +140,10 @@ export default function DashboardPage() {
 
           {session?.user?.role === "chef" && (
             <li>
-              <button onClick={() => router.push("/listecongechef")}
-                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white">
+              <button
+                onClick={() => router.push("/listecongechef")}
+                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
+              >
                 Gestion Congés (Chef)
               </button>
             </li>
@@ -121,8 +158,21 @@ export default function DashboardPage() {
             <span className="text-[#004571] font-semibold">
               {session?.user?.prenom} {session?.user?.nom}
             </span>
-            <Image src="/images/logout.png" alt="Déconnexion" width={30} height={30} className="cursor-pointer hover:scale-110 transition" onClick={handleDisconnect} />
-            <Image src="/images/default_user.png" alt="Photo de Profil" width={40} height={40} className="rounded-full" />
+            <Image
+              src="/images/logout.png"
+              alt="Déconnexion"
+              width={30}
+              height={30}
+              className="cursor-pointer hover:scale-110 transition"
+              onClick={handleDisconnect}
+            />
+            <Image
+              src="/images/default_user.png"
+              alt="Photo de Profil"
+              width={40}
+              height={40}
+              className="rounded-full"
+            />
           </div>
         </header>
 
@@ -152,15 +202,15 @@ export default function DashboardPage() {
                       <li><strong>Échelon :</strong> {fullIdentity.ECHELON} ({fullIdentity.DATE_ECHELON.split(" ")[0]})</li>
                       <li><strong>Classe :</strong> {fullIdentity.CLASSE} ({fullIdentity.DATE_CLASSE.split(" ")[0]})</li>
                       <li><strong>Sexe :</strong> {fullIdentity.SEXE}</li>
-                      <li><strong>Nombre d'enfants :</strong> {fullIdentity.NOMBRE_ENFANTS}</li>
+                      <li><strong>Nombre d&apos;enfants :</strong> {fullIdentity.NOMBRE_ENFANTS}</li>
                       <li><strong>Identifiant Unique :</strong> {fullIdentity.IDENTIFIANT_UNIQUE}</li>
                     </ul>
 
-                    {fullIdentity.ENFANTS_LISTE && fullIdentity.ENFANTS_LISTE.length > 0 && (
+                    {fullIdentity.ENFANTS_LISTE?.length > 0 && (
                       <div className="mt-4">
                         <h4 className="font-bold text-sm text-[#004571] mb-2">Enfants :</h4>
                         <ul className="text-sm space-y-1">
-                          {fullIdentity.ENFANTS_LISTE.map((child: any, index: number) => (
+                          {fullIdentity.ENFANTS_LISTE.map((child, index) => (
                             <li key={index}>
                               👶 {child.ENF_PRN} (Rang: {child.ENF_RANG}) – Parent: {child.CON_NOM} {child.CON_PRN}
                             </li>
