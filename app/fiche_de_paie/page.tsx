@@ -80,7 +80,11 @@ export default function FicheDePaiePage() {
   const [annee, setAnnee] = useState(new Date().getFullYear().toString());
   const [identity, setIdentity] = useState<Identity | null>(null);
   const [salaire, setSalaire] = useState<SalaireData | null>(null);
-
+  const formatDateFr = (dateStr: string) => {
+    if (!dateStr) return "";
+    const [year, month, day] = dateStr.split(" ")[0].split("-");
+    return `${day}/${month}/${year}`;
+  };
   const handleFetchData = async () => {
     if (!session?.user?.matricule) return;
     const mat = session.user.matricule;
@@ -169,9 +173,9 @@ export default function FicheDePaiePage() {
       body: [[
         identity.CATEGORIE,
         identity.ECHELLE,
-        identity.DATE_ECHELON.split(' ')[0],
+        formatDateFr(identity.DATE_ECHELON),
         identity.CLASSE,
-        identity.DATE_CLASSE.split(' ')[0],
+        formatDateFr(identity.DATE_CLASSE),
         identity.SOUS_POSITION,
         identity.SEXE,
         identity.NOMBRE_ENFANTS,
