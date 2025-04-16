@@ -229,17 +229,42 @@ typecongear: ${typeCongeId},
           <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
         </div>
         <ul className="p-4 space-y-3">
-          {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
-            <li key={item}>
-              <button
-                onClick={() => handleNavigation(item)}
-                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
-              >
-                {item}
-              </button>
-            </li>
-          ))}
-        </ul>
+  {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
+    <li key={item}>
+      <button
+        onClick={() => handleNavigation(item)}
+        className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
+      >
+        {item}
+      </button>
+    </li>
+  ))}
+
+  {/* ✅ Show if isValidator is true */}
+  {session?.user?.isValidator && (
+    <li>
+      <button
+        onClick={() => router.push("/listcongesrh")}
+        className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
+      >
+        Liste Congés RH
+      </button>
+    </li>
+  )}
+
+  {/* ✅ Show if role is chef */}
+  {session?.user?.role === "chef" && (
+    <li>
+      <button
+        onClick={() => router.push("/listcongeschef")}
+        className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
+      >
+        Liste Congés Chef
+      </button>
+    </li>
+  )}
+</ul>
+
       </nav>
 
       <div className="flex-1">

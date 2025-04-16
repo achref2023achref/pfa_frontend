@@ -154,41 +154,43 @@ export default function ListecongechefPage() {
         <div className="p-4">
           <Image src="/images/oct_logo1.png" alt="OCT logo" width={180} height={38} priority />
         </div>
-        <ul className="p-4">
-  {['Dashboard', 'Liste des Congés', 'Fiche de paie'].map((item) => (
-    <li key={item} className="mb-2">
+        <ul className="p-4 space-y-3">
+  {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
+    <li key={item}>
       <button
         onClick={() => handleNavigation(item)}
-        className="w-full text-left p-3 text-md font-medium text-gray-700 rounded-lg transition duration-300 ease-in-out hover:bg-[#004571] hover:text-white hover:shadow-lg"
+        className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
       >
         {item}
       </button>
     </li>
   ))}
 
-  {/* Conditionally Render Based on Role */}
-  {session?.user?.role === 'rh' && (
-    <li className="mb-2">
+  {/* ✅ Show if isValidator is true */}
+  {session?.user?.isValidator && (
+    <li>
       <button
-        onClick={() => router.push('/listecongerh')} // If RH ➔ /listecongerh
-        className="w-full text-left p-3 text-md font-medium text-gray-700 rounded-lg transition duration-300 ease-in-out hover:bg-[#004571] hover:text-white hover:shadow-lg"
+        onClick={() => router.push("/listcongesrh")}
+        className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
       >
-        Demandes des Congés
+        Liste Congés RH
       </button>
     </li>
   )}
 
-  {session?.user?.role === 'chef' && (
-    <li className="mb-2">
+  {/* ✅ Show if role is chef */}
+  {session?.user?.role === "chef" && (
+    <li>
       <button
-        onClick={() => router.push('/listecongechef')} // If CHEF ➔ /listecongechef
-        className="w-full text-left p-3 text-md font-medium text-gray-700 rounded-lg transition duration-300 ease-in-out hover:bg-[#004571] hover:text-white hover:shadow-lg"
+        onClick={() => router.push("/listcongeschef")}
+        className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
       >
-        Demandes des Congés
+        Liste Congés Chef
       </button>
     </li>
   )}
 </ul>
+
       </nav>
 
       {/* Main Content */}

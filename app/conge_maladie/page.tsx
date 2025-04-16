@@ -140,40 +140,42 @@ export default function CongeMaladiePage() {
           <Image src="/images/oct_logo1.png" alt="Logo OCT" width={180} height={38} priority />
         </div>
         <ul className="p-4 space-y-3">
-          {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
-            <li key={item}>
-              <button
-                onClick={() => handleNavigation(item)}
-                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
-              >
-                {item}
-              </button>
-            </li>
-          ))}
+  {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
+    <li key={item}>
+      <button
+        onClick={() => handleNavigation(item)}
+        className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
+      >
+        {item}
+      </button>
+    </li>
+  ))}
 
-          {/* Role-based Navigation */}
-          {session?.user?.role === "rh" && (
-            <li>
-              <button
-                onClick={() => router.push("/listecongerh")}
-                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
-              >
-                Gestion Congés (RH)
-              </button>
-            </li>
-          )}
+  {/* ✅ Show if isValidator is true */}
+  {session?.user?.isValidator && (
+    <li>
+      <button
+        onClick={() => router.push("/listcongesrh")}
+        className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
+      >
+        Liste Congés RH
+      </button>
+    </li>
+  )}
 
-          {session?.user?.role === "chef" && (
-            <li>
-              <button
-                onClick={() => router.push("/listecongechef")}
-                className="w-full text-left p-3 text-md font-semibold text-gray-700 rounded-lg transition hover:bg-[#004571] hover:text-white"
-              >
-                Gestion Congés (Chef)
-              </button>
-            </li>
-          )}
-        </ul>
+  {/* ✅ Show if role is chef */}
+  {session?.user?.role === "chef" && (
+    <li>
+      <button
+        onClick={() => router.push("/listcongeschef")}
+        className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
+      >
+        Liste Congés Chef
+      </button>
+    </li>
+  )}
+</ul>
+
       </nav>
 
       {/* Main Content */}
