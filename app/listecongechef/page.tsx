@@ -338,7 +338,9 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
                           Gérer
                         </button>
                       ) : (
-                        <span className="text-green-600 font-semibold">{row.etatchef}</span>
+<span className="text-lg">
+  {row.etatchef === 1 ? "✅" : row.etatchef === 2 ? "❌" : ""}
+</span>
                       )}
                     </td>
                   </tr>
