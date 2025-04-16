@@ -114,20 +114,28 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
 
   const openModal = (conge: Conge) => {
     setSelectedConge(conge);
-    setNewStartDate(conge.datedebut.split("T")[0]);
-    setNewEndDate(conge.datefin.split("T")[0]);
+  
+    const start = conge.datedebut.split("T")[0];
+    const end = conge.datefin.split("T")[0];
+  
+    setNewStartDate(start);
+    setNewEndDate(end);
     setShowModal(true);
   };
+  
 
   const handleUpdateConge = async (etatchef: 1 | 2) => {
     if (!selectedConge) return;
   
-    const replacementName = selectedReplacement ? `${selectedReplacement.nom} ${selectedReplacement.prenom}` : null;
-    const replacementMatricule = selectedReplacement ? selectedReplacement.matricule : null;
+    const replacementName = selectedReplacement
+      ? `${selectedReplacement.nom} ${selectedReplacement.prenom}`
+      : null;
   
-    const mutationBody = `
+    const replacementMatricule = selectedReplacement?.matricule ?? null;
+  
+    const mutation = `
       mutation {
-        updateConge(
+        updateCongeByChef(
           id: ${selectedConge.id},
           datedebut: "${newStartDate} 00:00:00",
           datefin: "${newEndDate} 00:00:00",
@@ -137,10 +145,10 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
           replacementMatricule: ${replacementMatricule ?? 0}
         ) {
           id
-          etatchef
           datedebut
           datefin
           duree
+          etatchef
           replacementName
           replacementMatricule
         }
@@ -148,33 +156,27 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
     `;
   
     try {
-      await fetch("http://172.20.200.10/graphql", {
+      const res = await fetch("http://172.20.200.10/graphql", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: mutationBody }),
+        body: JSON.stringify({ query: mutation }),
       });
   
-      const updatedDuree = calculateDuration(newStartDate, newEndDate);
+      const result = await res.json();
+      const updated = result.data.updateCongeByChef;
   
       setCongeData(prev =>
         prev.map(c =>
-          c.id === selectedConge.id
-            ? {
-                ...c,
-                datedebut: newStartDate,
-                datefin: newEndDate,
-                duree: updatedDuree,
-                etatchef,
-                replacementName: replacementName || '',
-                replacementMatricule: replacementMatricule || 0
-              }
-            : c
+          c.id === updated.id ? {
+            ...c,
+            ...updated,
+          } : c
         )
       );
   
       setShowModal(false);
-    } catch (error) {
-      console.error("Failed to update conge:", error);
+    } catch (err) {
+      console.error("❌ Erreur mise à jour congé:", err);
     }
   };
   
