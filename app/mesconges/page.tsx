@@ -126,7 +126,7 @@ export default function CombinedCongesPage() {
   const sortedConges = [...filteredConges].sort((a, b) => {
     const dateA = new Date(a.type === "conge" ? a.datedebut : a.mvc_datdeb).getTime();
     const dateB = new Date(b.type === "conge" ? b.datedebut : b.mvc_datdeb).getTime();
-    return sortOrder === "desc" ? dateA - dateB : dateB - dateA;
+    return sortOrder === "desc" ? dateB - dateA : dateA - dateB;
   });
 
   // Pagination
