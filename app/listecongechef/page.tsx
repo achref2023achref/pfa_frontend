@@ -114,12 +114,9 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
 
   const openModal = (conge: Conge) => {
     setSelectedConge(conge);
-  
-    const start = conge.datedebut.split("T")[0];
-    const end = conge.datefin.split("T")[0];
-  
-    setNewStartDate(start);
-    setNewEndDate(end);
+    setNewStartDate(conge.datedebut.split("T")[0]);
+    setNewEndDate(conge.datefin.split("T")[0]);
+    setSelectedReplacement(null);
     setShowModal(true);
   };
   
@@ -127,6 +124,44 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
   const handleUpdateConge = async (etatchef: 1 | 2) => {
     if (!selectedConge) return;
   
+    // Si refusé, on envoie seulement l'état
+    if (etatchef === 2) {
+      const mutation = `
+        mutation {
+          updateCongeByChef(
+            id: ${selectedConge.id},
+            etatchef: ${etatchef}
+          ) {
+            id
+            etatchef
+          }
+        }
+      `;
+  
+      try {
+        const res = await fetch("http://172.20.200.10/graphql", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: mutation }),
+        });
+  
+        const result = await res.json();
+        const updated = result.data.updateCongeByChef;
+  
+        setCongeData(prev =>
+          prev.map(c =>
+            c.id === updated.id ? { ...c, ...updated } : c
+          )
+        );
+  
+        setShowModal(false);
+      } catch (err) {
+        console.error("❌ Erreur mise à jour congé:", err);
+      }
+      return;
+    }
+  
+    // Cas accepté : on fait la mutation complète
     const replacementName = selectedReplacement
       ? `${selectedReplacement.nom} ${selectedReplacement.prenom}`
       : null;
@@ -167,10 +202,7 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
   
       setCongeData(prev =>
         prev.map(c =>
-          c.id === updated.id ? {
-            ...c,
-            ...updated,
-          } : c
+          c.id === updated.id ? { ...c, ...updated } : c
         )
       );
   
@@ -179,6 +211,7 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
       console.error("❌ Erreur mise à jour congé:", err);
     }
   };
+  
   
 
   return (
