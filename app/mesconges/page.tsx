@@ -45,7 +45,13 @@ export default function CombinedCongesPage() {
     return `${day}/${month}/${year}`;
   };
   const normalize = (str: string) =>
-    str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+    str
+      .normalize("NFD") // split accents
+      .replace(/[\u0300-\u036f]/g, "") // remove accents
+      .replace(/[’‘`´]/g, "'") // normalize apostrophes/quotes
+      .trim()
+      .toLowerCase();
+  
   
   const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
   const [currentPage, setCurrentPage] = useState(1);
