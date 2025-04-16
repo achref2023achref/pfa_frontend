@@ -77,7 +77,7 @@ export default function ListecongerhPage() {
 
   const handleConfirm = async (etat: 1 | 2) => {
     if (!selectedConge) return;
-
+  
     try {
       await fetch("http://172.20.200.10/graphql", {
         method: "POST",
@@ -85,7 +85,7 @@ export default function ListecongerhPage() {
         body: JSON.stringify({
           query: `
             mutation {
-              updateCongeByRH(id: ${selectedConge.id}, etatrh: "${etat}") {
+              updateCongeByRH(id: ${selectedConge.id}, etatrh: ${etat}) {
                 id
                 etatrh
               }
@@ -93,7 +93,7 @@ export default function ListecongerhPage() {
           `,
         }),
       });
-
+  
       setCongeData(prev =>
         prev.map(conge =>
           conge.id === selectedConge.id
@@ -106,6 +106,7 @@ export default function ListecongerhPage() {
       console.error("Erreur lors de la mise à jour :", error);
     }
   };
+  
 
   const openModal = (conge: Conge) => {
     setSelectedConge(conge);
