@@ -18,6 +18,41 @@ export default function DemandecongePage() {
   const [userSolde, setUserSolde] = useState<number | null>(null);
   const [errorDetails, setErrorDetails] = useState<string | null>(null);  // For detailed error display
   const router = useRouter();
+  const [typeCongeId, setTypeCongeId] = useState<number>(95); // Valeur par défaut
+
+const typeConges = [
+  { id: 1, fr: "conge except", ar: "عطلة إستثنائية" },
+  { id: 3, fr: "AT", ar: "حادث شغل" },
+  { id: 4, fr: "PRENATALE", ar: "عطلة ولادة" },
+  { id: 5, fr: "CM", ar: "عطلة مرضية" },
+  { id: 6, fr: "CPN", ar: "عطلة مراقبة" },
+  { id: 7, fr: "ALLAITEMENT", ar: "عطلة رضاعة" },
+  { id: 8, fr: "MARIAGE", ar: "عطلة زواج" },
+  { id: 9, fr: "DECES FAMILLE", ar: "وفاة قريب" },
+  { id: 10, fr: "PELERINAGE", ar: "حج" },
+  { id: 11, fr: "U.G.T.T.", ar: "رخصة نقابية" },
+  { id: 12, fr: "SPORT", ar: "رخصة رياضية" },
+  { id: 13, fr: "CAS DE FORCE MAJEURE", ar: "حالة طارئة" },
+  { id: 14, fr: "NAISSANCE", ar: "عطلة مولود جديد" },
+  { id: 15, fr: "permission culturel", ar: "رخصة ثقافية" },
+  { id: 18, fr: "CMLD", ar: "مرض مزمن طويل الأمد" },
+  { id: 20, fr: "MI-TEMPS 2/3 SALAIRE", ar: "نظام نصف الوقت مع الإنتفاع بنصف الأجر" },
+  { id: 30, fr: "Congé Annuel", ar: "عطلة سنوية" },
+  { id: 51, fr: "DS", ar: "عطلة مرخصة مع الإنتفاع بنصف الأجر" },
+  { id: 52, fr: "CMLD demi solde", ar: "مرض مزمن طويل الأمد بنصف الأجر" },
+  { id: 62, fr: "CMO", ar: "عطلة مرض عادي" },
+  { id: 70, fr: "Absence irreg", ar: "غياب غير شرعي" },
+  { id: 72, fr: "Congé demi solde", ar: "عطلة بنصف الأجر" },
+  { id: 73, fr: "Congé sans solde", ar: "عطلة بدون أجر" },
+  { id: 74, fr: "CMLD sans solde", ar: "مرض طويل الأمد بدون أجر" },
+  { id: 78, fr: "LD SS", ar: "LD SS" },
+  { id: 79, fr: "Mise a Pied", ar: "Mise a Pied" },
+  { id: 80, fr: "Congé de maladie refusé", ar: "عطلة مرض مرفوضة" },
+  { id: 90, fr: "HSP", ar: "إستشفاء بالمستشفى" },
+  { id: 95, fr: "PRORATA", ar: "PRORATA" },
+  { id: 96, fr: "Régul, absence", ar: "تسوية غياب" },
+];
+
 
   const handleNavigation = (item: string) => {
     if (item === 'Liste des Congés') {
@@ -133,7 +168,7 @@ export default function DemandecongePage() {
           duree: ${duration.toFixed(1)},
           etatchef: "en attente",
           etatrh: "en attente",
-          typeconge: 95,
+typeconge: ${typeCongeId},
           certificat: null
         ) {
           id
@@ -311,6 +346,20 @@ export default function DemandecongePage() {
               {errorMessage && (
                 <div className="mb-4 text-red-500 font-semibold">{errorMessage}</div>
               )}
+        <div className="mb-4 flex flex-col">
+  <label className="block mb-2">Type de congé:</label>
+  <select
+    value={typeCongeId}
+    onChange={(e) => setTypeCongeId(Number(e.target.value))}
+    className="p-2 border rounded bg-white hover:bg-blue-100"
+  >
+    {typeConges.map((type) => (
+      <option key={type.id} value={type.id}>
+        {type.fr} - {type.ar}
+      </option>
+    ))}
+  </select>
+</div>
 
               <div className="flex justify-center">
                 <button
