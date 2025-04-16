@@ -393,7 +393,7 @@ typecongear: ${typeCongeId},
                   disabled={!!errorMessage}
                   className={`p-2 rounded ${errorMessage ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600'} text-white font-semibold`}
                 >
-                  Submit
+                  Enregistrer
                 </button>
               </div>
             </form>
