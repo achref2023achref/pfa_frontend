@@ -42,64 +42,70 @@ const authOptions: NextAuthOptions = {
       async authorize(credentials) {
         const { email, password } = credentials as { email: string; password: string };
       
-        const res = await fetch('http://172.20.200.10/graphql', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            query: `
-              mutation {
-                login(email: "${email}", password: "${password}") {
-                  access_token
-                  token_type
-                  expires_in
-                  user {
-                    id
-                    nom
-                    prenom
-                    email
-                    matricule
-                    role
-                    department
-                    departmentId      // ✅ New
-                    isValidator       // ✅ New
+        try {
+          const res = await fetch("http://172.20.200.10/graphql", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              query: `
+                mutation {
+                  login(email: "${email}", password: "${password}") {
+                    access_token
+                    token_type
+                    expires_in
+                    user {
+                      id
+                      nom
+                      prenom
+                      email
+                      matricule
+                      role
+                      department
+                      departmentId
+                      isValidator
+                    }
                   }
                 }
-              }
-            `,
-          }),
-          
-        });
+              `,
+            }),
+          });
       
-        const data = await res.json();
-        console.log("🔐 GraphQL Login Response:", data);
-                
+          const data = await res.json();
+          console.log("🔐 GraphQL login response:", data);
       
-        if (data.errors) {
-          console.error('Login failed:', data.errors);
+          if (data.errors || !data.data?.login?.user) {
+            console.error("❌ Login error (GraphQL response has errors):", data.errors);
+            return null;
+          }
+      
+          const user = data.data.login.user;
+          const token = data.data.login.access_token;
+      
+          if (!user || !user.email || !token) {
+            console.error("❌ Missing user or token in GraphQL login");
+            return null;
+          }
+      
+          console.log("✅ Authenticated user:", user);
+      
+          return {
+            id: String(user.id),
+            nom: user.nom || "",
+            prenom: user.prenom || "",
+            email: user.email || "",
+            matricule: user.matricule || "",
+            role: user.role || "employe",
+            department: user.department || "",
+            departmentId: user.departmentId ?? "",
+            isValidator: Boolean(user.isValidator), // ✅ safe boolean
+            accessToken: token,
+          };
+        } catch (err) {
+          console.error("❌ Exception in authorize():", err);
           return null;
         }
-      
-        const user = data.data.login.user;
-        const token = data.data.login.access_token;
-        
-        console.log("✅ User:", user);
-        console.log("🪙 Token:", token);
-        
-      
-        return {
-          id: user.id,
-          nom: user.nom,
-          prenom: user.prenom,
-          email: user.email,
-          matricule: user.matricule,
-          role: user.role,
-          department: user.department,
-          departmentId: user.departmentId,      // ✅
-          isValidator: Boolean(user.isValidator),
-          accessToken: token as string | undefined,
-        } as User;
-        
       }
+      
       ,
     }),
   ],
