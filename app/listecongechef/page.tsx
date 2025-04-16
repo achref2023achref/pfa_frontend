@@ -52,7 +52,7 @@ export default function ListecongechefPage() {
             body: JSON.stringify({
               query: `
                 query {
-                  congesByDepartment(department: "${session.user.department}") {
+                  congesByDepartment(departmentId: "${session.user.departmentId}") {
                     id
                     nom
                     prenom
