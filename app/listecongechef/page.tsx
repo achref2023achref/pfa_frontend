@@ -192,7 +192,10 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
           duree: ${calculateDuration(newStartDate, newEndDate)},
           etatchef: ${etatchef},
           replacementName: "${replacementName ?? ''}",
+          chefID: ${session?.user?.matricule},
+          chefName: "${session?.user?.nom} ${session?.user?.prenom}"
           replacementMatricule: ${replacementMatricule ?? 0}
+          
         ) {
           id
           datedebutchef
