@@ -89,7 +89,7 @@ const authOptions: NextAuthOptions = {
           role: user.role,
           department: user.department,
           departmentId: user.departmentId,      // ✅
-          isValidator: user.isValidator,        // ✅
+          isValidator: Boolean(user.isValidator),
           accessToken: token as string | undefined,
         } as User;
         
