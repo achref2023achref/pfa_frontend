@@ -47,6 +47,39 @@ export default function CombinedCongesPage() {
   const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
+  const typeConges = [
+    { fr: "conge except", ar: "عطلة إستثنائية" },
+    { fr: "AT", ar: "حادث شغل" },
+    { fr: "PRENATALE", ar: "عطلة ولادة" },
+    { fr: "CM", ar: "عطلة مرضية" },
+    { fr: "CPN", ar: "عطلة مراقبة" },
+    { fr: "ALLAITEMENT", ar: "عطلة رضاعة" },
+    { fr: "MARIAGE", ar: "عطلة زواج" },
+    { fr: "DECES FAMILLE", ar: "وفاة قريب" },
+    { fr: "PELERINAGE", ar: "حج" },
+    { fr: "U.G.T.T.", ar: "رخصة نقابية" },
+    { fr: "SPORT", ar: "رخصة رياضية" },
+    { fr: "CAS DE FORCE MAJEURE", ar: "حالة طارئة" },
+    { fr: "NAISSANCE", ar: "عطلة مولود جديد" },
+    { fr: "permission culturel", ar: "رخصة ثقافية" },
+    { fr: "CMLD", ar: "مرض مزمن طويل الأمد" },
+    { fr: "MI-TEMPS 2/3 SALAIRE", ar: "نظام نصف الوقت مع الإنتفاع بنصف الأجر" },
+    { fr: "Congé Annuel", ar: "عطلة سنوية" },
+    { fr: "DS", ar: "عطلة مرخصة مع الإنتفاع بنصف الأجر" },
+    { fr: "CMLD demi solde", ar: "مرض مزمن طويل الأمد بنصف الأجر" },
+    { fr: "CMO", ar: "عطلة مرض عادي" },
+    { fr: "Absence irreg", ar: "غياب غير شرعي" },
+    { fr: "Congé demi solde", ar: "عطلة بنصف الأجر" },
+    { fr: "Congé sans solde", ar: "عطلة بدون أجر" },
+    { fr: "CMLD sans solde", ar: "مرض طويل الأمد بدون أجر" },
+    { fr: "LD SS", ar: "LD SS" },
+    { fr: "Mise a Pied", ar: "Mise a Pied" },
+    { fr: "Congé de maladie refusé", ar: "عطلة مرض مرفوضة" },
+    { fr: "HSP", ar: "إستشفاء بالمستشفى" },
+    { fr: "PRORATA", ar: "PRORATA" },
+    { fr: "Régul, absence", ar: "تسوية غياب" },
+  ];
+  
 
   useEffect(() => {
     const fetchData = async () => {
@@ -95,9 +128,16 @@ export default function CombinedCongesPage() {
         const resultConges = await resConges.json();
         const resultMvtConges = await resMvtConges.json();
 
+        const mapTypeLabelAr = (typeFr: string) => {
+          return typeConges.find((t) => t.fr.toLowerCase() === typeFr.toLowerCase())?.ar || "";
+        };
         // Add type to distinguish
-        const congesWithType = (resultConges.data?.congesByMatricule || []).map((c: Conge) => ({ ...c, type: "conge" }));
-        const mvtCongesWithType = (resultMvtConges.data?.mvtconByMatricule || []).map((m: MvtConge) => ({ ...m, type: "mvtconge" }));
+
+        const congesWithType = (resultConges.data?.congesByMatricule || []).map((c: Conge) => ({
+          ...c,
+          type: "conge",
+          type_label_ar: mapTypeLabelAr(c.type_label)
+        }));        const mvtCongesWithType = (resultMvtConges.data?.mvtconByMatricule || []).map((m: MvtConge) => ({ ...m, type: "mvtconge" }));
         
 
         setConges(congesWithType);
