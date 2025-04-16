@@ -17,6 +17,8 @@ export default function LoginPage() {
       email,
       password,
     });
+    console.log("🔁 SignIn Result:", result);
+
 
     if (result?.error) {
       setError('Invalid email or password');

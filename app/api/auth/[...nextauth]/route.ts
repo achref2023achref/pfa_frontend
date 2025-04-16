@@ -71,6 +71,8 @@ const authOptions: NextAuthOptions = {
         });
       
         const data = await res.json();
+        console.log("🔐 GraphQL Login Response:", data);
+                
       
         if (data.errors) {
           console.error('Login failed:', data.errors);
@@ -79,6 +81,10 @@ const authOptions: NextAuthOptions = {
       
         const user = data.data.login.user;
         const token = data.data.login.access_token;
+        
+        console.log("✅ User:", user);
+        console.log("🪙 Token:", token);
+        
       
         return {
           id: user.id,
@@ -106,6 +112,7 @@ const authOptions: NextAuthOptions = {
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
+        console.log("🧠 JWT callback - user:", user);
         return {
           ...token,
           id: user.id,
@@ -115,32 +122,35 @@ const authOptions: NextAuthOptions = {
           matricule: user.matricule,
           role: user.role,
           department: user.department,
-          departmentId: user.departmentId,  // ✅
-          isValidator: user.isValidator,    // ✅
+          departmentId: user.departmentId ?? "",
+          isValidator: Boolean(user.isValidator),
           accessToken: user.accessToken,
         };
       }
+      console.log("🧠 JWT callback - token (no new user):", token);
       return token;
     }
     
+    
     ,
     async session({ session, token }) {
-      if (token) {
-        session.user = {
-          id: token.id as string,
-          nom: token.nom as string,
-          prenom: token.prenom as string,
-          email: token.email as string,
-          matricule: token.matricule as string,
-          role: token.role as string,
-          department: token.department as string,
-          departmentId: token.departmentId as string, // ✅
-          isValidator: token.isValidator as boolean,  // ✅
-          accessToken: token.accessToken as string | undefined,
-        };
-      }
+      console.log("💾 SESSION callback - token:", token);
+      session.user = {
+        id: token.id as string,
+        nom: token.nom as string,
+        prenom: token.prenom as string,
+        email: token.email as string,
+        matricule: token.matricule as string,
+        role: token.role as string,
+        department: token.department as string,
+        departmentId: token.departmentId as string,
+        isValidator: token.isValidator as boolean,
+        accessToken: token.accessToken as string,
+      };
+      console.log("💾 SESSION callback - session.user:", session.user);
       return session;
     }
+    
     
     ,
   },
