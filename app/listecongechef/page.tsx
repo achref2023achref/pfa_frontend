@@ -139,18 +139,19 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
     // Si refusé, on envoie seulement l'état
     if (etatchef === 2) {
       const mutation = `
-        mutation {
-          updateCongeByChef(
-            id: ${selectedConge.id},
-            etatchef: ${etatchef},
-            chefID: "${session?.user?.matricule}",
-            chefName: "${session?.user?.nom} ${session?.user?.prenom}"
-          ) {
-            id
-            etatchef
-          }
+      mutation {
+        updateCongeByChef(
+          id: ${selectedConge.id},
+          etatchef: ${etatchef},
+          chefID: ${session?.user?.matricule},
+          chefName: "${session?.user?.nom} ${session?.user?.prenom}"
+        ) {
+          id
+          etatchef
         }
-      `;
+      }
+    `;
+    
   
       try {
         const res = await fetch("http://172.20.200.10/graphql", {
