@@ -243,7 +243,7 @@ export default function ListecongechefPage() {
                     <td className="border border-gray-300 p-3">{row.datefin.split("T")[0]}</td>
                     <td className="border border-gray-300 p-3">{row.duree} jours</td>
                     <td className="border border-gray-300 p-3 text-center">
-                      {row.etatchef === "en attente" ? (
+                      {row.etatchef === 0 ? (
                         <button
                           className="bg-yellow-400 hover:bg-yellow-500 text-white font-bold py-2 px-4 rounded mr-2"
                           onClick={() => openModal(row)}

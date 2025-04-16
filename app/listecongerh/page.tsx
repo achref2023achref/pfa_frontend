@@ -43,7 +43,7 @@ export default function ListecongerhPage() {
   };
 
   const generatePDF = (conge: Conge) => {
-    if (conge.etatrh === "en attente") {
+    if (conge.etatrh === 0) {
       alert("Le congé n'a pas encore été accepté !");
       return;
     }

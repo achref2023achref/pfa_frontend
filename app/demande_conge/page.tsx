@@ -166,8 +166,8 @@ const typeConges = [
           datedebut: "${formatDate(startDate)}",
           datefin: "${formatDate(endDate)}",
           duree: ${duration.toFixed(1)},
-          etatchef: "en attente",
-          etatrh: "en attente",
+          etatchef: 0,
+          etatrh: 0,
           typeconge: ${typeCongeId},
 typecongear: ${typeCongeId},
           certificat: null
