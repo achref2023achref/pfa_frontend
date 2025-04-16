@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Chatbot from "../chatbot/Chatbot";
+//import Chatbot from "../chatbot/Chatbot";
 
 type Child = {
   ENF_PRN: string;
@@ -247,9 +247,11 @@ export default function DashboardPage() {
         </div>
       </main>
 
-      <div className="fixed bottom-4 right-4">
-        <Chatbot />
-      </div>
+{/* 
+<div className="fixed bottom-4 right-4">
+  <Chatbot />
+</div>
+*/}
     </div>
   );
 }
