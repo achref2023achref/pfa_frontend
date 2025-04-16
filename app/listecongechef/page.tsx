@@ -15,6 +15,8 @@ type Conge = {
   etatchef: number;
   replacementName?: string;
   replacementMatricule?: number;
+  datedebutchef?: string;         // ✅ nouveau
+  datefinchef?: string;           // ✅ nouveau
 };
 
 export default function ListecongechefPage() {
@@ -65,6 +67,8 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
                     datefin
                     duree
                     etatchef
+                    datedebutchef   
+                    datefinchef      
                   }
                 }
               `,
@@ -177,16 +181,16 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
       mutation {
         updateCongeByChef(
           id: ${selectedConge.id},
-          datedebut: "${newStartDate} 00:00:00",
-          datefin: "${newEndDate} 00:00:00",
+          datedebutchef: "${newStartDate} 00:00:00",
+          datefinchef: "${newEndDate} 00:00:00",
           duree: ${calculateDuration(newStartDate, newEndDate)},
           etatchef: ${etatchef},
           replacementName: "${replacementName ?? ''}",
           replacementMatricule: ${replacementMatricule ?? 0}
         ) {
           id
-          datedebut
-          datefin
+          datedebutchef
+          datefinchef
           duree
           etatchef
           replacementName
