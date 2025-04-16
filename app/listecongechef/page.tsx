@@ -28,8 +28,6 @@ export default function ListecongechefPage() {
   const [showModal, setShowModal] = useState(false);
   const [replacements, setReplacements] = useState<{ nom: string; prenom: string; matricule: number }[]>([]);
 const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; prenom: string; matricule: number } | null>(null);
-const [replacementList, setReplacementList] = useState<{ matricule: number; nom: string; prenom: string }[]>([]);
-const [selectedReplacementMatricule, setSelectedReplacementMatricule] = useState<number | null>(null);
 
 
   const handleNavigation = (item: string) => {
@@ -82,30 +80,6 @@ const [selectedReplacementMatricule, setSelectedReplacementMatricule] = useState
       fetchConges();
     }
   }, [session]);
-  const fetchReplacementList = async () => {
-    const res = await fetch("http://172.20.200.10/graphql", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        query: `
-          query {
-            usersByDepartment(departmentId: "${session?.user.departmentId}") {
-              matricule
-              nom
-              prenom
-            }
-          }
-        `,
-      }),
-    });
-  
-    const result = await res.json();
-    setReplacementList(result.data?.usersByDepartment || []);
-  };
-  if (session) {
-    fetchReplacementList();
-  }
-  
 
   const fetchReplacements = async () => {
     try {
@@ -140,43 +114,48 @@ const [selectedReplacementMatricule, setSelectedReplacementMatricule] = useState
 
   const openModal = (conge: Conge) => {
     setSelectedConge(conge);
-    setNewStartDate(conge.datedebut); // directement la valeur
-    setNewEndDate(conge.datefin);     // pareil ici
+    setNewStartDate(conge.datedebut.split("T")[0]);
+    setNewEndDate(conge.datefin.split("T")[0]);
     setShowModal(true);
   };
-  
 
   const handleUpdateConge = async (etatchef: 1 | 2) => {
     if (!selectedConge) return;
   
-    try {
-      const replacement = replacementList.find(u => u.matricule === selectedReplacementMatricule);
-      const mutationBody = `
-        mutation {
-          updateConge(
-            id: ${selectedConge.id},
-            datedebut: "${newStartDate} 00:00:00",
-            datefin: "${newEndDate} 00:00:00",
-            duree: ${calculateDuration(newStartDate, newEndDate)},
-            etatchef: ${etatchef},
-            replacementName: "${replacement?.nom} ${replacement?.prenom}",
-            replacementMatricule: ${replacement?.matricule}
-          ) {
-            id
-          }
-        }
-      `;
+    const replacementName = selectedReplacement ? `${selectedReplacement.nom} ${selectedReplacement.prenom}` : null;
+    const replacementMatricule = selectedReplacement ? selectedReplacement.matricule : null;
   
-      const res = await fetch("http://172.20.200.10/graphql", {
+    const mutationBody = `
+      mutation {
+        updateConge(
+          id: ${selectedConge.id},
+          datedebut: "${newStartDate} 00:00:00",
+          datefin: "${newEndDate} 00:00:00",
+          duree: ${calculateDuration(newStartDate, newEndDate)},
+          etatchef: ${etatchef},
+          replacementName: "${replacementName ?? ''}",
+          replacementMatricule: ${replacementMatricule ?? 0}
+        ) {
+          id
+          etatchef
+          datedebut
+          datefin
+          duree
+          replacementName
+          replacementMatricule
+        }
+      }
+    `;
+  
+    try {
+      await fetch("http://172.20.200.10/graphql", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: mutationBody }),
       });
   
-      const result = await res.json();
-      console.log("✅ Mutation result:", result);
+      const updatedDuree = calculateDuration(newStartDate, newEndDate);
   
-      // Update UI state
       setCongeData(prev =>
         prev.map(c =>
           c.id === selectedConge.id
@@ -184,19 +163,20 @@ const [selectedReplacementMatricule, setSelectedReplacementMatricule] = useState
                 ...c,
                 datedebut: newStartDate,
                 datefin: newEndDate,
-                duree: calculateDuration(newStartDate, newEndDate),
+                duree: updatedDuree,
                 etatchef,
+                replacementName: replacementName || '',
+                replacementMatricule: replacementMatricule || 0
               }
             : c
         )
       );
   
       setShowModal(false);
-    } catch (err) {
-      console.error("❌ Failed to update conge:", err);
+    } catch (error) {
+      console.error("Failed to update conge:", error);
     }
   };
-  
   
 
   return (
@@ -341,18 +321,21 @@ const [selectedReplacementMatricule, setSelectedReplacementMatricule] = useState
               <div>
   <label className="block mb-1 text-gray-700">Remplaçant</label>
   <select
-    onChange={(e) => setSelectedReplacementMatricule(Number(e.target.value))}
     className="border w-full p-2 rounded"
+    onChange={(e) => {
+      const selected = replacements.find(r => r.matricule.toString() === e.target.value);
+      setSelectedReplacement(selected || null);
+    }}
+    defaultValue=""
   >
     <option value="">-- Choisir un remplaçant --</option>
-    {replacementList.map(user => (
-      <option key={user.matricule} value={user.matricule}>
-        {user.nom} {user.prenom}
+    {replacements.map((rep) => (
+      <option key={rep.matricule} value={rep.matricule}>
+        {rep.nom} {rep.prenom}
       </option>
     ))}
   </select>
 </div>
-
 
               <div className="flex justify-between mt-6">
                 <button
