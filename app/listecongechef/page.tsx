@@ -114,8 +114,13 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
 
   const openModal = (conge: Conge) => {
     setSelectedConge(conge);
-    setNewStartDate(conge.datedebut.split("T")[0]);
-    setNewEndDate(conge.datefin.split("T")[0]);
+  
+    const formatDateOnly = (fullDate: string) => {
+      return fullDate.split(" ")[0]; // 👈 coupe à l'espace
+    };
+  
+    setNewStartDate(formatDateOnly(conge.datedebut));
+    setNewEndDate(formatDateOnly(conge.datefin));
     setSelectedReplacement(null);
     setShowModal(true);
   };
