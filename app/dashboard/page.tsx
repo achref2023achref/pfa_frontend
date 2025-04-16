@@ -158,7 +158,7 @@ export default function DashboardPage() {
   {session?.user?.isValidator && (
     <li>
       <button
-        onClick={() => router.push("/listcongesrh")}
+        onClick={() => router.push("/listecongesrh")}
         className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
       >
         Liste Congés RH
