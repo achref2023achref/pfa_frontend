@@ -165,6 +165,8 @@ const typeConges = [
           matricule: "${session.user.matricule}",
           datedebut: "${formatDate(startDate)}",
           datefin: "${formatDate(endDate)}",
+          datedebutchef: "${formatDate(startDate)}",
+          datefinchef: "${formatDate(endDate)}",
           duree: ${duration.toFixed(1)},
           etatchef: 0,
           etatrh: 0,
