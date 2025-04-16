@@ -73,7 +73,7 @@ export default function CombinedCongesPage() {
     { fr: "permission culturel", ar: "رخصة ثقافية" },
     { fr: "CMLD", ar: "مرض مزمن طويل الأمد" },
     { fr: "MI-TEMPS 2/3 SALAIRE", ar: "نظام نصف الوقت مع الإنتفاع بنصف الأجر" },
-    { fr: "Congé Annuel", ar: "عطلة سنوية" },
+    { fr: "Congé َ Annuel", ar: "عطلة سنوية" },
     { fr: "DS", ar: "عطلة مرخصة مع الإنتفاع بنصف الأجر" },
     { fr: "CMLD demi solde", ar: "مرض مزمن طويل الأمد بنصف الأجر" },
     { fr: "CMO", ar: "عطلة مرض عادي" },
