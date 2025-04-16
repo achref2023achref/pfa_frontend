@@ -286,89 +286,86 @@ export default function CombinedCongesPage() {
           </div>
         </header>
 <br></br>
-        <div className="p-6 pt-16">
-          <div className="flex justify-between mb-4">
-            <input
-              type="text"
-              placeholder="Search by date..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="p-2 border rounded bg-white text-black"
-            />
-            <button
-              onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
-              className="p-2 border rounded bg-white hover:bg-blue-100 text-black"
-            >
-              Trier {sortOrder === "asc" ? "↓" : "↑"}
-            </button>
-          </div>
+<div className="p-6 pt-20">
+  <div className="bg-white rounded-lg shadow-lg p-6">
+    <div className="flex justify-between mb-4">
+      <input
+        type="text"
+        placeholder="Search by date..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        className="p-2 border rounded bg-white text-black shadow-sm"
+      />
+      <button
+        onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
+        className="p-2 border rounded bg-white hover:bg-blue-100 text-black shadow-sm"
+      >
+        Trier {sortOrder === "asc" ? "↓" : "↑"}
+      </button>
+    </div>
 
-          {currentConges.length > 0 ? (
-            <table className="min-w-full table-auto">
-              <thead>
-                <tr className="bg-blue-100 text-black">
-                  <th className="px-4 py-2">Date Début</th>
-                  <th className="px-4 py-2">Date Fin</th>
-                  <th className="px-4 py-2">Durée (Jours)</th>
-                  <th className="px-4 py-2">Type</th>
-                  <th className="px-4 py-2">Type ar</th>
-                  <th className="px-4 py-2">Status Chef</th>
-                  <th className="px-4 py-2">Status RH</th>
-                </tr>
-              </thead>
-              <tbody>
-                {currentConges.map((conge, index) => (
-                  <tr key={index} className="text-center border-t text-black">
-   
-                    <td className="px-4 py-2">
-                      {formatDateFr((conge.type === "conge" ? conge.datedebut : conge.mvc_datdeb))}
-                    </td>
-                    <td className="px-4 py-2">
-                      {formatDateFr((conge.type === "conge" ? conge.datefin : conge.mvc_datfin))}
-                    </td>
-                    <td className="px-4 py-2">
-                      {conge.type === "conge"
-                        ? conge.duree
-                        : calculateDuration(conge.mvc_datdeb, conge.mvc_datfin)}
-                    </td>
-                    <td className="px-4 py-2">
-  {conge.type_label}
-</td>
-<td className="px-4 py-2">
-  {conge.type_label_ar}
-</td>
+    {currentConges.length > 0 ? (
+      <table className="min-w-full table-auto text-sm bg-white shadow-md rounded-lg overflow-hidden">
+        <thead>
+          <tr className="bg-gray-800 text-white">
+            <th className="px-4 py-2 border">Date Début</th>
+            <th className="px-4 py-2 border">Date Fin</th>
+            <th className="px-4 py-2 border">Durée (Jours)</th>
+            <th className="px-4 py-2 border">Type</th>
+            <th className="px-4 py-2 border">Type ar</th>
+            <th className="px-4 py-2 border">Status Chef</th>
+            <th className="px-4 py-2 border">Status RH</th>
+          </tr>
+        </thead>
+        <tbody>
+          {currentConges.map((conge, index) => (
+            <tr key={index} className="text-center border text-black bg-white hover:bg-gray-50">
+              <td className="px-4 py-2 border">
+                {formatDateFr((conge.type === "conge" ? conge.datedebut : conge.mvc_datdeb))}
+              </td>
+              <td className="px-4 py-2 border">
+                {formatDateFr((conge.type === "conge" ? conge.datefin : conge.mvc_datfin))}
+              </td>
+              <td className="px-4 py-2 border">
+                {conge.type === "conge"
+                  ? conge.duree
+                  : calculateDuration(conge.mvc_datdeb, conge.mvc_datfin)}
+              </td>
+              <td className="px-4 py-2 border">{conge.type_label}</td>
+              <td className="px-4 py-2 border">{conge.type_label_ar}</td>
+              <td className="px-4 py-2 border">
+                {conge.type === "conge" ? conge.etatchef : "OK"}
+              </td>
+              <td className="px-4 py-2 border">
+                {conge.type === "conge" ? conge.etatrh : "OK"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ) : (
+      <p className="text-black">Aucun congé trouvé.</p>
+    )}
 
+    {/* Pagination */}
+    <div className="flex justify-center mt-6 space-x-1">
+      {Array.from({ length: totalPages }, (_, i) => (
+        <button
+          key={i}
+          onClick={() => setCurrentPage(i + 1)}
+          className={`px-3 py-1 rounded ${
+            currentPage === i + 1
+              ? "bg-blue-500 text-white"
+              : "bg-gray-200 text-black hover:bg-gray-300"
+          }`}
+        >
+          {i + 1}
+        </button>
+      ))}
+    </div>
+  </div>
+</div>
 
-                    <td className="px-4 py-2">
-                      {conge.type === "conge" ? conge.etatchef : "OK"}
-                    </td>
-                    <td className="px-4 py-2">
-                      {conge.type === "conge" ? conge.etatrh : "OK"}
-                    </td>
-                    
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <p className="text-black">Aucun congé trouvé.</p>
-          )}
-
-          {/* Pagination */}
-          <div className="flex justify-center mt-6">
-            {Array.from({ length: totalPages }, (_, i) => (
-              <button
-                key={i}
-                onClick={() => setCurrentPage(i + 1)}
-                className={`mx-1 px-3 py-1 rounded ${
-                  currentPage === i + 1 ? "bg-blue-500 text-white" : "bg-gray-200 text-black"
-                }`}
-              >
-                {i + 1}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
       {/* Floating "Demander un Congé" Button */}
 <div className="fixed bottom-8 right-8 z-50">

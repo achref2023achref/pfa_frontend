@@ -309,50 +309,51 @@ const formatDateFr = (dateStr: string) => {
         </header>
 
         <div className="p-6 pt-20">
-          <div className="bg-white rounded-lg shadow-lg p-6">
-            <h2 className="text-2xl font-bold mb-6 text-gray-800">Demandes de votre département</h2>
-            <table className="w-full border-collapse border border-gray-300 rounded-lg overflow-hidden">
-              <thead>
-                <tr className="bg-gradient-to-r from-blue-500 to-blue-600 text-white">
-                  <th className="border border-gray-300 p-3 text-left">Nom</th>
-                  <th className="border border-gray-300 p-3 text-left">Prénom</th>
-                  <th className="border border-gray-300 p-3 text-left">Date début</th>
-                  <th className="border border-gray-300 p-3 text-left">Date fin</th>
-                  <th className="border border-gray-300 p-3 text-left">Durée (jours)</th>
-                  <th className="border border-gray-300 p-3 text-center">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {congeData.map((row, index) => (
-                  <tr
-                    key={row.id}
-                    className={`${index % 2 === 0 ? "bg-gray-50" : "bg-white"} hover:bg-gray-100 transition duration-200`}
-                  >
-                    <td className="border border-gray-300 p-3">{row.nom}</td>
-                    <td className="border border-gray-300 p-3">{row.prenom}</td>
-                    <td className="border border-gray-300 p-3">{formatDateFr(row.datedebut)}</td>
-                    <td className="border border-gray-300 p-3">{formatDateFr(row.datefin)}</td>
-                    <td className="border border-gray-300 p-3">{row.duree} jours</td>
-                    <td className="border border-gray-300 p-3 text-center">
-                      {row.etatchef === 0 ? (
-                        <button
-                          className="bg-yellow-400 hover:bg-yellow-500 text-white font-bold py-2 px-4 rounded mr-2"
-                          onClick={() => openModal(row)}
-                        >
-                          Gérer
-                        </button>
-                      ) : (
-<span className="text-lg">
-  {row.etatchef === 1 ? "✅" : row.etatchef === 2 ? "❌" : ""}
-</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+  <div className="bg-white rounded-lg shadow-lg p-6">
+    <h2 className="text-2xl font-bold mb-6 text-gray-800">Demandes de votre département</h2>
+    <table className="min-w-full table-auto text-sm bg-white shadow-md rounded-lg overflow-hidden border border-gray-300">
+      <thead>
+        <tr className="bg-gradient-to-r from-blue-500 to-blue-600 text-white">
+          <th className="px-4 py-2 border">Nom</th>
+          <th className="px-4 py-2 border">Prénom</th>
+          <th className="px-4 py-2 border">Date début</th>
+          <th className="px-4 py-2 border">Date fin</th>
+          <th className="px-4 py-2 border">Durée (jours)</th>
+          <th className="px-4 py-2 border text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {congeData.map((row, index) => (
+          <tr
+            key={row.id}
+            className={`${index % 2 === 0 ? "bg-gray-50" : "bg-white"} hover:bg-gray-100 transition duration-200`}
+          >
+            <td className="px-4 py-2 border">{row.nom}</td>
+            <td className="px-4 py-2 border">{row.prenom}</td>
+            <td className="px-4 py-2 border">{formatDateFr(row.datedebut)}</td>
+            <td className="px-4 py-2 border">{formatDateFr(row.datefin)}</td>
+            <td className="px-4 py-2 border">{row.duree} jours</td>
+            <td className="px-4 py-2 border text-center">
+              {row.etatchef === 0 ? (
+                <button
+                  className="bg-yellow-400 hover:bg-yellow-500 text-white font-bold py-2 px-4 rounded mr-2"
+                  onClick={() => openModal(row)}
+                >
+                  Gérer
+                </button>
+              ) : (
+                <span className="text-lg">
+                  {row.etatchef === 1 ? "✅" : row.etatchef === 2 ? "❌" : ""}
+                </span>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
+
       </div>
 
       {/* Modal */}
