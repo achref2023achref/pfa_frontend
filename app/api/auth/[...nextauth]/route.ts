@@ -8,9 +8,11 @@ declare module 'next-auth' {
     prenom: string;
     email: string;
     matricule: string;
-    accessToken?: string; // Optional accessToken property
-    role: string;         // <-- Add this
-    department: string; 
+    accessToken?: string;
+    role: string;
+    department: string;
+    departmentId: string;     // ✅ New
+    isValidator: boolean;     // ✅ New
   }
 
   interface Session {
@@ -20,8 +22,10 @@ declare module 'next-auth' {
       prenom: string;
       email: string;
       matricule: string;
-      role: string;        // <-- Add this
-      department: string;  // <-- And this
+      role: string;
+      department: string;
+      departmentId: string;   // ✅ New
+      isValidator: boolean;   // ✅ New
       accessToken?: string;
     };
   }
@@ -56,11 +60,14 @@ const authOptions: NextAuthOptions = {
                     matricule
                     role
                     department
+                    departmentId      // ✅ New
+                    isValidator       // ✅ New
                   }
                 }
               }
             `,
           }),
+          
         });
       
         const data = await res.json();
@@ -81,8 +88,11 @@ const authOptions: NextAuthOptions = {
           matricule: user.matricule,
           role: user.role,
           department: user.department,
+          departmentId: user.departmentId,      // ✅
+          isValidator: user.isValidator,        // ✅
           accessToken: token as string | undefined,
-        } as User; // 👈 CAST HERE
+        } as User;
+        
       }
       ,
     }),
@@ -103,13 +113,16 @@ const authOptions: NextAuthOptions = {
           prenom: user.prenom,
           email: user.email,
           matricule: user.matricule,
-          role: user.role,           // <-- Add this
-          department: user.department, // <-- And this
+          role: user.role,
+          department: user.department,
+          departmentId: user.departmentId,  // ✅
+          isValidator: user.isValidator,    // ✅
           accessToken: user.accessToken,
         };
       }
       return token;
     }
+    
     ,
     async session({ session, token }) {
       if (token) {
@@ -119,13 +132,16 @@ const authOptions: NextAuthOptions = {
           prenom: token.prenom as string,
           email: token.email as string,
           matricule: token.matricule as string,
-          role: token.role as string,         // <-- Add this
-          department: token.department as string, // <-- And this
+          role: token.role as string,
+          department: token.department as string,
+          departmentId: token.departmentId as string, // ✅
+          isValidator: token.isValidator as boolean,  // ✅
           accessToken: token.accessToken as string | undefined,
         };
       }
       return session;
     }
+    
     ,
   },
   
