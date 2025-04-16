@@ -182,7 +182,7 @@ export default function ListecongechefPage() {
   {session?.user?.role === "chef" && (
     <li>
       <button
-        onClick={() => router.push("/listcongeschef")}
+        onClick={() => router.push("/listecongechef")}
         className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
       >
         Liste Congés Chef
