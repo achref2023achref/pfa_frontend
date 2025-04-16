@@ -9,7 +9,6 @@ type Conge = {
   id: number;
   nom: string;
   prenom: string;
-  typeconge: string;
   datedebut: string;
   datefin: string;
   duree: number;
@@ -70,7 +69,6 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
                     datedebut
                     datefin
                     duree
-                    typeconge
                     etatchef
                     datedebutchef   
                     datefinchef      
@@ -329,8 +327,6 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
                     <td className="border border-gray-300 p-3">{row.datedebut.split("T")[0]}</td>
                     <td className="border border-gray-300 p-3">{row.datefin.split("T")[0]}</td>
                     <td className="border border-gray-300 p-3">{row.duree} jours</td>
-                    <td className="border border-gray-300 p-3">{row.typeconge} Type </td>
-
                     <td className="border border-gray-300 p-3 text-center">
                       {row.etatchef === 0 ? (
                         <button
