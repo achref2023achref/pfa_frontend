@@ -190,6 +190,8 @@ typecongear: ${typeCongeId},
     `;
 
     try {
+      console.log("🔍 Sending GraphQL mutation:\n", query);
+
       const response = await fetch('http://172.20.200.10/graphql', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
