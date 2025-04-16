@@ -44,6 +44,9 @@ export default function CombinedCongesPage() {
     const [year, month, day] = dateStr.split(" ")[0].split("-");
     return `${day}/${month}/${year}`;
   };
+  const normalize = (str: string) =>
+    str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  
   const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
@@ -129,8 +132,10 @@ export default function CombinedCongesPage() {
         const resultMvtConges = await resMvtConges.json();
 
         const mapTypeLabelAr = (typeFr: string) => {
-          return typeConges.find((t) => t.fr.toLowerCase() === typeFr.toLowerCase())?.ar || "";
+          const normalizedTypeFr = normalize(typeFr);
+          return typeConges.find((t) => normalize(t.fr) === normalizedTypeFr)?.ar || "";
         };
+        
         // Add type to distinguish
 
         const congesWithType = (resultConges.data?.congesByMatricule || []).map((c: Conge) => ({
