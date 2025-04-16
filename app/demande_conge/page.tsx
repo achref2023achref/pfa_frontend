@@ -168,7 +168,8 @@ const typeConges = [
           duree: ${duration.toFixed(1)},
           etatchef: "en attente",
           etatrh: "en attente",
-typeconge: ${typeCongeId},
+          typeconge: ${typeCongeId},
+typecongear: ${typeCongeId},
           certificat: null
         ) {
           id
