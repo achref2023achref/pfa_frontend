@@ -183,26 +183,19 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
     const replacementMatricule = selectedReplacement?.matricule ?? null;
   
     const mutation = `
-      mutation {
-        updateCongeByChef(
-          id: ${selectedConge.id},
-          datedebutchef: "${newStartDate} 00:00:00",
-          datefinchef: "${newEndDate} 00:00:00",
-          duree: ${calculateDuration(newStartDate, newEndDate)},
-          etatchef: ${etatchef},
-          replacementName: "${replacementName ?? ''}",
-          replacementMatricule: ${replacementMatricule ?? 0}
-        ) {
-          id
-          datedebutchef
-          datefinchef
-          duree
-          etatchef
-          replacementName
-          replacementMatricule
-        }
+    mutation {
+      updateCongeByChef(
+        id: ${selectedConge.id},
+        etatchef: ${etatchef},
+        chefID: ${session?.user?.matricule},
+        chefName: "${session?.user?.nom} ${session?.user?.prenom}"
+      ) {
+        id
+        etatchef
       }
-    `;
+    }
+  `;
+  
   
     try {
       const res = await fetch("http://172.20.200.10/graphql", {
