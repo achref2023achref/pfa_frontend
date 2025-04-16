@@ -34,7 +34,11 @@ export default function ListecongechefPage() {
   const [replacements, setReplacements] = useState<{ nom: string; prenom: string; matricule: number }[]>([]);
 const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; prenom: string; matricule: number } | null>(null);
 
-
+const formatDateFr = (dateStr: string) => {
+  if (!dateStr) return "";
+  const [year, month, day] = dateStr.split(" ")[0].split("-");
+  return `${day}/${month}/${year}`;
+};
   const handleNavigation = (item: string) => {
     const routes: { [key: string]: string } = {
       "Dashboard": "/dashboard",
@@ -326,8 +330,8 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
                   >
                     <td className="border border-gray-300 p-3">{row.nom}</td>
                     <td className="border border-gray-300 p-3">{row.prenom}</td>
-                    <td className="border border-gray-300 p-3">{row.datedebut.split("T")[0]}</td>
-                    <td className="border border-gray-300 p-3">{row.datefin.split("T")[0]}</td>
+                    <td className="border border-gray-300 p-3">{formatDateFr(row.datedebut)}</td>
+                    <td className="border border-gray-300 p-3">{formatDateFr(row.datefin)}</td>
                     <td className="border border-gray-300 p-3">{row.duree} jours</td>
                     <td className="border border-gray-300 p-3 text-center">
                       {row.etatchef === 0 ? (

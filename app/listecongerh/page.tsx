@@ -41,6 +41,11 @@ export default function ListecongerhPage() {
     const end = new Date(endDate);
     return Math.ceil(Math.abs(end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
   };
+  const formatDateFr = (dateStr: string) => {
+    if (!dateStr) return "";
+    const [year, month, day] = dateStr.split(" ")[0].split("-");
+    return `${day}/${month}/${year}`;
+  };
 
   const generatePDF = (conge: Conge) => {
     if (conge.etatrh === 0) {
@@ -135,6 +140,7 @@ export default function ListecongerhPage() {
                     datefin
                     duree
                     etatrh
+                    etatchef
                   }
                 }
               `,
@@ -231,8 +237,8 @@ export default function ListecongerhPage() {
                   <tr key={conge.id}>
                     <td className="px-4 py-2 border">{conge.nom}</td>
                     <td className="px-4 py-2 border">{conge.prenom}</td>
-                    <td className="px-4 py-2 border">{conge.datedebut.split("T")[0]}</td>
-                    <td className="px-4 py-2 border">{conge.datefin.split("T")[0]}</td>
+                    <td className="px-4 py-2 border">{formatDateFr(conge.datedebut)}</td>
+                    <td className="px-4 py-2 border">{formatDateFr(conge.datefin)}</td>
                     <td className="px-4 py-2 border">{calculateDuration(conge.datedebut, conge.datefin)} jours</td>
                     <td className="px-4 py-2 border space-x-2">
                       <button
