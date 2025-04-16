@@ -13,7 +13,7 @@ type Conge = {
   datedebut: string;
   datefin: string;
   duree: number;
-  etatrh: string;
+  etatrh: number;
 };
 
 export default function ListecongerhPage() {
@@ -70,7 +70,7 @@ export default function ListecongerhPage() {
     doc.save(`Demande_Conge_${conge.nom}_${conge.prenom}.pdf`);
   };
 
-  const handleConfirm = async (etat: "accepté" | "refusé") => {
+  const handleConfirm = async (etat: 1 | 2) => {
     if (!selectedConge) return;
 
     try {
@@ -268,13 +268,13 @@ export default function ListecongerhPage() {
 
             <div className="flex justify-end mt-6 space-x-4">
               <button
-                onClick={() => handleConfirm("accepté")}
+                onClick={() => handleConfirm(1)}
                 className="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded"
               >
                 Accepter
               </button>
               <button
-                onClick={() => handleConfirm("refusé")}
+                onClick={() => handleConfirm(2)}
                 className="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded"
               >
                 Refuser

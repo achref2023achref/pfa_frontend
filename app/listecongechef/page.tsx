@@ -12,7 +12,7 @@ type Conge = {
   datedebut: string;
   datefin: string;
   duree: number;
-  etatchef: string;
+  etatchef: number;
 };
 
 export default function ListecongechefPage() {
@@ -88,10 +88,10 @@ export default function ListecongechefPage() {
     setShowModal(true);
   };
 
-  const handleUpdateConge = async (etatchef: "accepté" | "refusé") => {
+  const handleUpdateConge = async (etatchef: 1 | 2) => {
     if (!selectedConge) return;
     try {
-      const mutationBody = etatchef === "accepté" ? `
+      const mutationBody = etatchef === 1 ? `
         mutation {
           updateCongeByChef(
             id: ${selectedConge.id},
@@ -132,9 +132,9 @@ export default function ListecongechefPage() {
           c.id === selectedConge.id
             ? {
                 ...c,
-                datedebut: etatchef === "accepté" ? newStartDate : c.datedebut,
-                datefin: etatchef === "accepté" ? newEndDate : c.datefin,
-                duree: etatchef === "accepté" ? updatedDuree : c.duree,
+                datedebut: etatchef === 1 ? newStartDate : c.datedebut,
+                datefin: etatchef === 1 ? newEndDate : c.datefin,
+                duree: etatchef === 1 ? updatedDuree : c.duree,
                 etatchef,
               }
             : c
@@ -288,13 +288,13 @@ export default function ListecongechefPage() {
               </div>
               <div className="flex justify-between mt-6">
                 <button
-                  onClick={() => handleUpdateConge("accepté")}
+                  onClick={() => handleUpdateConge(1)}
                   className="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded"
                 >
                   Accepter
                 </button>
                 <button
-                  onClick={() => handleUpdateConge("refusé")}
+                  onClick={() => handleUpdateConge(2)}
                   className="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded"
                 >
                   Refuser

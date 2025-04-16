@@ -80,7 +80,7 @@ export default function CongeMaladiePage() {
       // 2. Then send the GraphQL mutation
       const graphqlQuery = {
         query: `
-          mutation CreateConge($nom: String!, $prenom: String!, $matricule: String!, $datedebut: DateTime!, $datefin: DateTime!, $duree: Float!, $etatchef: String!, $etatrh: String!, $typeconge: Int!, $certificat: String) {
+          mutation CreateConge($nom: String!, $prenom: String!, $matricule: String!, $datedebut: DateTime!, $datefin: DateTime!, $duree: Float!, $etatchef: Int!, $etatrh: Int!, $typeconge: Int!, $certificat: String) {
             createConge(
               nom: $nom,
               prenom: $prenom,
