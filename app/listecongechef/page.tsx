@@ -13,6 +13,8 @@ type Conge = {
   datefin: string;
   duree: number;
   etatchef: number;
+  replacementName?: string;
+  replacementMatricule?: number;
 };
 
 export default function ListecongechefPage() {
@@ -24,6 +26,9 @@ export default function ListecongechefPage() {
   const [newStartDate, setNewStartDate] = useState('');
   const [newEndDate, setNewEndDate] = useState('');
   const [showModal, setShowModal] = useState(false);
+  const [replacements, setReplacements] = useState<{ nom: string; prenom: string; matricule: number }[]>([]);
+const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; prenom: string; matricule: number } | null>(null);
+
 
   const handleNavigation = (item: string) => {
     const routes: { [key: string]: string } = {
@@ -76,6 +81,32 @@ export default function ListecongechefPage() {
     }
   }, [session]);
 
+  const fetchReplacements = async () => {
+    try {
+      const res = await fetch("http://172.20.200.10/graphql", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: `
+            query {
+              usersByDepartment(departmentId: "${session?.user.departmentId}") {
+                matricule
+                nom
+                prenom
+              }
+            }
+          `,
+        }),
+      });
+      const data = await res.json();
+      setReplacements(data.data?.usersByDepartment || []);
+    } catch (err) {
+      console.error("Failed to load replacements:", err);
+    }
+  };
+  fetchReplacements();
+  
+
   const handleDisconnect = () => {
     localStorage.clear();
     signOut({ callbackUrl: "/" });
@@ -90,62 +121,63 @@ export default function ListecongechefPage() {
 
   const handleUpdateConge = async (etatchef: 1 | 2) => {
     if (!selectedConge) return;
+  
+    const replacementName = selectedReplacement ? `${selectedReplacement.nom} ${selectedReplacement.prenom}` : null;
+    const replacementMatricule = selectedReplacement ? selectedReplacement.matricule : null;
+  
+    const mutationBody = `
+      mutation {
+        updateConge(
+          id: ${selectedConge.id},
+          datedebut: "${newStartDate} 00:00:00",
+          datefin: "${newEndDate} 00:00:00",
+          duree: ${calculateDuration(newStartDate, newEndDate)},
+          etatchef: ${etatchef},
+          replacementName: "${replacementName ?? ''}",
+          replacementMatricule: ${replacementMatricule ?? 0}
+        ) {
+          id
+          etatchef
+          datedebut
+          datefin
+          duree
+          replacementName
+          replacementMatricule
+        }
+      }
+    `;
+  
     try {
-      const mutationBody = etatchef === 1 ? `
-        mutation {
-          updateCongeByChef(
-            id: ${selectedConge.id},
-            datedebut: "${newStartDate} 00:00:00",
-            datefin: "${newEndDate} 00:00:00",
-            duree: ${calculateDuration(newStartDate, newEndDate)},
-            etatchef: "${etatchef}"
-          ) {
-            id
-            etatchef
-            datedebut
-            datefin
-            duree
-          }
-        }
-      ` : `
-        mutation {
-          updateCongeByChef(
-            id: ${selectedConge.id},
-            etatchef: "${etatchef}"
-          ) {
-            id
-            etatchef
-          }
-        }
-      `;
-
       await fetch("http://172.20.200.10/graphql", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: mutationBody }),
       });
-
+  
       const updatedDuree = calculateDuration(newStartDate, newEndDate);
-
+  
       setCongeData(prev =>
         prev.map(c =>
           c.id === selectedConge.id
             ? {
                 ...c,
-                datedebut: etatchef === 1 ? newStartDate : c.datedebut,
-                datefin: etatchef === 1 ? newEndDate : c.datefin,
-                duree: etatchef === 1 ? updatedDuree : c.duree,
+                datedebut: newStartDate,
+                datefin: newEndDate,
+                duree: updatedDuree,
                 etatchef,
+                replacementName: replacementName || '',
+                replacementMatricule: replacementMatricule || 0
               }
             : c
         )
       );
-
+  
       setShowModal(false);
     } catch (error) {
-      console.error("Failed to update congé:", error);
+      console.error("Failed to update conge:", error);
     }
   };
+  
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -286,6 +318,25 @@ export default function ListecongechefPage() {
                   className="border w-full p-2 rounded"
                 />
               </div>
+              <div>
+  <label className="block mb-1 text-gray-700">Remplaçant</label>
+  <select
+    className="border w-full p-2 rounded"
+    onChange={(e) => {
+      const selected = replacements.find(r => r.matricule.toString() === e.target.value);
+      setSelectedReplacement(selected || null);
+    }}
+    defaultValue=""
+  >
+    <option value="">-- Choisir un remplaçant --</option>
+    {replacements.map((rep) => (
+      <option key={rep.matricule} value={rep.matricule}>
+        {rep.nom} {rep.prenom}
+      </option>
+    ))}
+  </select>
+</div>
+
               <div className="flex justify-between mt-6">
                 <button
                   onClick={() => handleUpdateConge(1)}
