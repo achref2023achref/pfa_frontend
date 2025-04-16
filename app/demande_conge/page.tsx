@@ -169,7 +169,6 @@ const typeConges = [
           etatchef: "en attente",
           etatrh: "en attente",
           typeconge: ${typeCongeId},
-typecongear: ${typeCongeId},
           certificat: null
         ) {
           id
