@@ -311,9 +311,10 @@ const formatDateFr = (dateStr: string) => {
         <div className="p-6 pt-20">
   <div className="bg-white rounded-lg shadow-lg p-6">
     <h2 className="text-2xl font-bold mb-6 text-gray-800">Demandes de votre département</h2>
-    <table className="min-w-full table-auto text-sm bg-white shadow-md rounded-lg overflow-hidden border border-gray-300">
+
+    <table className="min-w-full table-auto text-sm bg-white shadow-md rounded-lg overflow-hidden">
       <thead>
-        <tr className="bg-gradient-to-r from-blue-500 to-blue-600 text-white">
+        <tr className="bg-gray-800 text-white">
           <th className="px-4 py-2 border">Nom</th>
           <th className="px-4 py-2 border">Prénom</th>
           <th className="px-4 py-2 border">Date début</th>
@@ -326,7 +327,9 @@ const formatDateFr = (dateStr: string) => {
         {congeData.map((row, index) => (
           <tr
             key={row.id}
-            className={`${index % 2 === 0 ? "bg-gray-50" : "bg-white"} hover:bg-gray-100 transition duration-200`}
+            className={`${
+              index % 2 === 0 ? "bg-gray-50" : "bg-white"
+            } hover:bg-gray-100 transition duration-200 text-black`}
           >
             <td className="px-4 py-2 border">{row.nom}</td>
             <td className="px-4 py-2 border">{row.prenom}</td>
@@ -336,7 +339,7 @@ const formatDateFr = (dateStr: string) => {
             <td className="px-4 py-2 border text-center">
               {row.etatchef === 0 ? (
                 <button
-                  className="bg-yellow-400 hover:bg-yellow-500 text-white font-bold py-2 px-4 rounded mr-2"
+                  className="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg mr-2"
                   onClick={() => openModal(row)}
                 >
                   Gérer
@@ -353,6 +356,7 @@ const formatDateFr = (dateStr: string) => {
     </table>
   </div>
 </div>
+
 
       </div>
 
