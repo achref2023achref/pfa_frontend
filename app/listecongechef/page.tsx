@@ -17,6 +17,9 @@ type Conge = {
   replacementMatricule?: number;
   datedebutchef?: string;         // ✅ nouveau
   datefinchef?: string;           // ✅ nouveau
+  chefID?: string;
+  chefName?: string;
+
 };
 
 export default function ListecongechefPage() {
@@ -139,7 +142,9 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
         mutation {
           updateCongeByChef(
             id: ${selectedConge.id},
-            etatchef: ${etatchef}
+            etatchef: ${etatchef},
+            chefID: "${session?.user?.matricule}",
+            chefName: "${session?.user?.nom} ${session?.user?.prenom}"
           ) {
             id
             etatchef
