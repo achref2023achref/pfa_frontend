@@ -18,7 +18,7 @@ export default function DemandecongePage() {
   const [userSolde, setUserSolde] = useState<number | null>(null);
   const [errorDetails, setErrorDetails] = useState<string | null>(null);  // For detailed error display
   const router = useRouter();
-  const [typeCongeId, setTypeCongeId] = useState<number>(95); // Valeur par défaut
+  const [typeCongeId, setTypeCongeId] = useState<number>(1); // Valeur par défaut
 
 const typeConges = [
   { id: 1, fr: "conge except", ar: "عطلة إستثنائية" },
