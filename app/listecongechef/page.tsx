@@ -193,7 +193,7 @@ const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; pr
           etatchef: ${etatchef},
           replacementName: "${replacementName ?? ''}",
           chefID: ${session?.user?.matricule},
-          chefName: "${session?.user?.nom} ${session?.user?.prenom}"
+          chefName: "${session?.user?.nom} ${session?.user?.prenom}",
           replacementMatricule: ${replacementMatricule ?? 0}
           
         ) {
