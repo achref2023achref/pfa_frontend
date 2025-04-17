@@ -320,7 +320,7 @@ export default function CombinedCongesPage() {
             <th className="px-4 py-2 border">Date Fin</th>
             <th className="px-4 py-2 border">Durée (Jours)</th>
             <th className="px-4 py-2 border">Type</th>
-            <th className="px-4 py-2 border">Type ar</th>
+            <th className="px-4 py-2 border">النوع</th>
             <th className="px-4 py-2 border">Status Chef</th>
             <th className="px-4 py-2 border">Status RH</th>
           </tr>
