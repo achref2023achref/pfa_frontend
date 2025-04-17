@@ -38,6 +38,14 @@ export default function CombinedCongesPage() {
   const router = useRouter();
   const [conges, setConges] = useState<Conge[]>([]);
   const [mvtConges, setMvtConges] = useState<MvtConge[]>([]);
+  const renderStatusIcon = (status: string | number | null) => {
+    if (status === null || status === "null") return "✅"; // null → checkmark
+    if (status === 1 || status === "1") return "✅";        // 1 → checkmark
+    if (status === 0 || status === "0") return "⏳";        // 0 → waiting
+    if (status === 2 || status === "2") return "❌";        // 2 → refused
+    return "";                                             // fallback
+  };
+  
   const [searchTerm, setSearchTerm] = useState("");
   const formatDateFr = (dateStr: string) => {
     if (!dateStr) return "";
@@ -334,11 +342,12 @@ export default function CombinedCongesPage() {
               <td className="px-4 py-2 border">{conge.type_label}</td>
               <td className="px-4 py-2 border">{conge.type_label_ar}</td>
               <td className="px-4 py-2 border">
-                {conge.type === "conge" ? conge.etatchef : "OK"}
-              </td>
-              <td className="px-4 py-2 border">
-                {conge.type === "conge" ? conge.etatrh : "OK"}
-              </td>
+  {conge.type === "conge" ? renderStatusIcon(conge.etatchef) : "✅"}
+</td>
+<td className="px-4 py-2 border">
+  {conge.type === "conge" ? renderStatusIcon(conge.etatrh) : "✅"}
+</td>
+
             </tr>
           ))}
         </tbody>
