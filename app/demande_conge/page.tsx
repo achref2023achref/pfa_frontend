@@ -269,6 +269,18 @@ const hasModule = (moduleId: number): boolean => {
   </li>
 )}
 
+{/* ✅ Show if user has module ID 5 (Super Admin) */}
+{hasModule(3) && (
+  <li>
+    <button
+      onClick={() => router.push("/liste_users")}
+      className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
+    >
+      Liste users
+    </button>
+  </li>
+)}
+
 {/* ✅ Show if user has module ID 2 (Chef) */}
 {hasModule(2) && (
   <li>
