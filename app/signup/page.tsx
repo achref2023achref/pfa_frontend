@@ -1,9 +1,10 @@
-'use client'; // Add this directive at the top of the file
+'use client';
 
 import Image from "next/image";
 import { useState } from "react";
+import Link from "next/link";
 
-export default function FichedepaiePage() {
+export default function SignupPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [matricule, setMatricule] = useState('');
@@ -43,93 +44,108 @@ export default function FichedepaiePage() {
       });
   
       if (!res.ok) {
-        const errorText = await res.text(); // Read the error response
-        throw new Error(`Network response was not ok: ${errorText}`);
+        const errorText = await res.text();
+        throw new Error(`Erreur réseau: ${errorText}`);
       }
   
       const data = await res.json();
   
       if (data.errors) {
-        console.error('Sign-up failed:', data.errors);
-        setError('Sign-up failed. Please try again.');
+        console.error('Échec de l\'inscription:', data.errors);
+        setError('Échec de l\'inscription. Veuillez réessayer.');
         return;
       }
   
-
-  
-      window.location.href = '/dashboard'; // Redirect to the dashboard or another page
+      window.location.href = '/dashboard';
     } catch (error) {
-      console.error('Error during sign-up:', error);
-      setError('An error occurred. Please try again.');
+      console.error('Erreur lors de l\'inscription:', error);
+      setError('Une erreur est survenue. Veuillez réessayer.');
     }
   };
 
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)] bg-gradient-to-b from-blue-300 to-blue-600">
-      <main className="flex flex-col gap-8 row-start-2 items-center bg-white rounded-lg shadow-lg p-8">
-        <Image
-          className="mx-auto"
-          src="/images/oct_logo1.png"
-          alt="OCT logo"
-          width={180}
-          height={38}
-          priority
-        />
-        
-        {error && <p className="text-red-500">{error}</p>} {/* Display error message */}
+    <div className="min-h-screen bg-gradient-to-b from-[#004571] to-[#002b4d] flex items-center justify-center p-4">
+      <div className="w-full max-w-sm">
+        <div className="bg-white rounded-xl shadow-2xl p-6">
+          <div className="text-center mb-4">
+            <Image
+              src="/images/oct_logo1.png"
+              alt="Logo OCT"
+              width={150}
+              height={38}
+              className="mx-auto mb-2"
+              priority
+            />
+            <h1 className="text-xl font-bold text-[#004571]">
+              Office de Commerce de la Tunisie
+            </h1>
+            <p className="text-xs text-gray-600">
+              Unité Informatique - Espace agent
+            </p>
+          </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full max-w-sm">
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-600 px-3 py-2 rounded mb-3 text-xs">
+              {error}
+            </div>
+          )}
 
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-black">
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="mt-1 p-2 border border-gray-300 rounded-md text-gray-800"
-              placeholder="you@example.com"
-            />
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors text-sm"
+                placeholder="Email"
+              />
+            </div>
+
+            <div>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors text-sm"
+                placeholder="Mot de passe"
+              />
+            </div>
+
+            <div>
+              <input
+                type="text"
+                value={matricule}
+                onChange={(e) => setMatricule(e.target.value)}
+                required
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors text-sm"
+                placeholder="Matricule"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-[#004571] text-white py-2 px-3 rounded-lg text-sm font-medium hover:bg-[#003a5e] transition-colors"
+            >
+              S&apos;inscrire
+            </button>
+          </form>
+
+          <div className="mt-4 text-center">
+            <p className="text-xs text-gray-600">
+              Vous avez déjà un compte ?{' '}
+              <Link href="/" className="font-medium text-[#004571] hover:text-[#003a5e]">
+                Se connecter
+              </Link>
+            </p>
           </div>
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-black">
-              Password
-            </label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="mt-1 p-2 border border-gray-300 rounded-md text-gray-800"
-              placeholder="********"
-            />
+
+          <div className="mt-4 text-center text-xs text-gray-500">
+            <p>© {new Date().getFullYear()} Office de Commerce de la Tunisie</p>
           </div>
-          <div>
-            <label htmlFor="matricule" className="block text-sm font-medium text-black">
-              Matricule
-            </label>
-            <input
-              type="text"
-              id="matricule"
-              value={matricule}
-              onChange={(e) => setMatricule(e.target.value)}
-              required
-              className="mt-1 p-2 border border-gray-300 rounded-md text-gray-800"
-              placeholder="ABC123"
-            />
-          </div>
-          <button
-            type="submit"
-            className="rounded-full bg-blue-500 text-white h-10 sm:h-12 px-4 transition-colors hover:bg-blue-600"
-          >
-            Sign Up
-          </button>
-        </form>
-      </main>
+        </div>
+      </div>
     </div>
   );
 }
