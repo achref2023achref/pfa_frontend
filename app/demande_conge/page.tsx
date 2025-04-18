@@ -19,6 +19,8 @@ export default function DemandecongePage() {
   const [errorDetails, setErrorDetails] = useState<string | null>(null);  // For detailed error display
   const router = useRouter();
   const [typeCongeId, setTypeCongeId] = useState<number>(30); // Valeur par défaut
+  const [certificatFile, setCertificatFile] = useState<File | null>(null);
+
 
 const typeConges = [
   { id: 1, fr: "conge except", ar: "عطلة إستثنائية" },
@@ -151,75 +153,78 @@ const typeConges = [
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
+  
     if (!session) {
       console.error('No session found');
       return;
     }
-
-    const query = `
-      mutation {
-        createConge(
-          nom: "${session.user.nom}",
-          prenom: "${session.user.prenom}",
-          matricule: "${session.user.matricule}",
-          datedebut: "${formatDate(startDate)}",
-          datefin: "${formatDate(endDate)}",
-          datedebutchef: "${formatDate(startDate)}",
-          datefinchef: "${formatDate(endDate)}",
-          duree: ${duration.toFixed(1)},
-          etatchef: 0,
-          etatrh: 0,
-          typeconge: ${typeCongeId},
-typecongear: ${typeCongeId},
-          certificat: null
-        ) {
-          id
-          nom
-          prenom
-          matricule
-          datedebut
-          datefin
-          duree
-          etatchef
-          etatrh
-          typeconge
-          certificat
+  
+    const formData = new FormData();
+  
+    const operations = JSON.stringify({
+      query: `
+        mutation ($certificat: Upload) {
+          createConge(
+            nom: "${session.user.nom}",
+            prenom: "${session.user.prenom}",
+            matricule: "${session.user.matricule}",
+            datedebut: "${formatDate(startDate)}",
+            datefin: "${formatDate(endDate)}",
+            datedebutchef: "${formatDate(startDate)}",
+            datefinchef: "${formatDate(endDate)}",
+            duree: ${duration.toFixed(1)},
+            etatchef: 0,
+            etatrh: 0,
+            typeconge: ${typeCongeId},
+            typecongear: ${typeCongeId},
+            certificat: $certificat
+          ) {
+            id
+            nom
+            prenom
+            matricule
+            certificat
+          }
         }
+      `,
+      variables: {
+        certificat: null
       }
-    `;
-
+    });
+  
+    const map = JSON.stringify({
+      "0": ["variables.certificat"]
+    });
+  
+    formData.append("operations", operations);
+    formData.append("map", map);
+  
+    if (certificatFile) {
+      formData.append("0", certificatFile); // "0" matches the key in map
+    }
+  
     try {
-      console.log("🔍 Sending GraphQL mutation:\n", query);
-
       const response = await fetch('http://172.20.200.10/graphql', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query }),
+        body: formData,
       });
-
+  
       const result = await response.json();
-
-      console.log('GraphQL Response:', result);
-
+  
       if (result.errors) {
         setErrorDetails(`Error: ${JSON.stringify(result.errors)}`);
         console.error('Error creating conge:', result.errors);
       } else {
         setErrorDetails(null);
-        alert('Demande de congé created successfully!');
+        alert('Demande de congé envoyée avec succès !');
         router.push('/mesconges');
       }
-    } catch (error: unknown) {
-      if (error instanceof Error) {
-        setErrorDetails(`Failed to submit conge: ${error.message}`);
-        console.error('Failed to submit conge:', error);
-      } else {
-        setErrorDetails(`Unknown error: ${String(error)}`);
-        console.error('Unknown error:', error);
-      }
+    } catch (error: any) {
+      setErrorDetails(`Erreur : ${error.message}`);
+      console.error('Erreur soumission congé :', error);
     }
   };
+  
 
   const handleDisconnect = () => {
     localStorage.clear();
@@ -390,6 +395,20 @@ typecongear: ${typeCongeId},
     ))}
   </select>
 </div>
+<div className="mb-4 flex flex-col">
+  <label className="block mb-2">Certificat médical (si nécessaire) :</label>
+  <input
+    type="file"
+    accept=".pdf,.jpg,.jpeg,.png"
+    onChange={(e) => {
+      if (e.target.files && e.target.files[0]) {
+        setCertificatFile(e.target.files[0]);
+      }
+    }}
+    className="p-2 border rounded bg-white hover:bg-blue-100"
+  />
+</div>
+
 
               <div className="flex justify-center">
                 <button
