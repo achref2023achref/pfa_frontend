@@ -14,6 +14,7 @@ type Conge = {
   datefin: string;
   duree: number;
   etatrh: number;
+  certificat_url?: string;
 };
 
 export default function ListecongerhPage() {
@@ -142,6 +143,7 @@ export default function ListecongerhPage() {
                     duree
                     etatrh
                     etatchef
+                    certificat_url
                   }
                 }
               `,
@@ -230,6 +232,7 @@ export default function ListecongerhPage() {
                   <th className="px-4 py-2 border">Date début</th>
                   <th className="px-4 py-2 border">Date fin</th>
                   <th className="px-4 py-2 border">Durée (jours)</th>
+                  <th className="px-4 py-2 border">Certificat</th>
                   <th className="px-4 py-2 border">Actions</th>
                 </tr>
               </thead>
@@ -241,6 +244,28 @@ export default function ListecongerhPage() {
                     <td className="px-4 py-2 border">{formatDateFr(conge.datedebut)}</td>
                     <td className="px-4 py-2 border">{formatDateFr(conge.datefin)}</td>
                     <td className="px-4 py-2 border">{calculateDuration(conge.datedebut, conge.datefin)} jours</td>
+                    <td className="px-4 py-2 border text-center">
+  {conge.certificat_url ? (
+    <div className="flex flex-col items-center space-y-1">
+      <button
+        className="text-blue-600 underline hover:text-blue-800"
+        onClick={() => window.open(conge.certificat_url, "_blank")}
+      >
+        Afficher
+      </button>
+      <a
+        href={conge.certificat_url}
+        download
+        className="text-green-600 underline hover:text-green-800"
+      >
+        Télécharger
+      </a>
+    </div>
+  ) : (
+    <span className="text-gray-500 italic">Aucun certificat</span>
+  )}
+</td>
+
                     <td className="px-4 py-2 border space-x-2">
                       <button
                         className="bg-green-500 text-white py-2 px-4 rounded-lg hover:bg-green-600"
