@@ -13,6 +13,7 @@ type Conge = {
   datefin: string;
   duree: number;
   etatchef: number;
+  certificat_url?: string;
   replacementName?: string;
   replacementMatricule?: number;
   datedebutchef?: string;         // ✅ nouveau
@@ -75,7 +76,8 @@ const formatDateFr = (dateStr: string) => {
                     duree
                     etatchef
                     datedebutchef   
-                    datefinchef      
+                    datefinchef  
+                    certificat_url    
                   }
                 }
               `,
@@ -320,6 +322,7 @@ const formatDateFr = (dateStr: string) => {
           <th className="px-4 py-2 border">Date début</th>
           <th className="px-4 py-2 border">Date fin</th>
           <th className="px-4 py-2 border">Durée (jours)</th>
+          <th className="px-4 py-2 border">Certificat</th>
           <th className="px-4 py-2 border text-center">Actions</th>
         </tr>
       </thead>
@@ -336,6 +339,28 @@ const formatDateFr = (dateStr: string) => {
             <td className="px-4 py-2 border">{formatDateFr(row.datedebut)}</td>
             <td className="px-4 py-2 border">{formatDateFr(row.datefin)}</td>
             <td className="px-4 py-2 border">{row.duree} jours</td>
+            <td className="px-4 py-2 border text-center">
+  {row.certificat_url ? (
+    <div className="flex flex-col items-center space-y-1">
+      <button
+        className="text-blue-600 underline hover:text-blue-800"
+        onClick={() => window.open(row.certificat_url, '_blank')}
+      >
+        Afficher
+      </button>
+      <a
+        href={row.certificat_url}
+        download
+        className="text-green-600 underline hover:text-green-800"
+      >
+        Télécharger
+      </a>
+    </div>
+  ) : (
+    <span className="text-gray-500 italic">Aucun certificat</span>
+  )}
+</td>
+
             <td className="px-4 py-2 border text-center">
               {row.etatchef === 0 ? (
                 <button
