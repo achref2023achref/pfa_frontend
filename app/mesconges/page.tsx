@@ -101,8 +101,13 @@ export default function CombinedCongesPage() {
   useEffect(() => {
     const fetchData = async () => {
       if (!session?.user?.matricule) return;
+  
       try {
-        // Fetch conges
+        // Date limite : il y a 3 ans
+        const threeYearsAgo = new Date();
+        threeYearsAgo.setFullYear(threeYearsAgo.getFullYear() - 3);
+  
+        // Requête pour congés SQL
         const resConges = await fetch("http://172.20.200.10/graphql", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -120,11 +125,10 @@ export default function CombinedCongesPage() {
                 type_label
                 type_label_ar
               }
-            }`
-            
-
+            }`,
           }),
         });
+  
         const resMvtConges = await fetch("http://172.20.200.10/graphql", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -137,37 +141,55 @@ export default function CombinedCongesPage() {
                 type_label
                 type_label_ar
               }
-            }`
-            
+            }`,
           }),
         });
-
-        const resultConges = await resConges.json();
-        const resultMvtConges = await resMvtConges.json();
-
+  
+        type GraphQLCongeResponse = {
+          data: {
+            congesByMatricule: Conge[];
+          };
+        };
+  
+        type GraphQLMvtResponse = {
+          data: {
+            mvtconByMatricule: MvtConge[];
+          };
+        };
+  
+        const resultConges: GraphQLCongeResponse = await resConges.json();
+        const resultMvtConges: GraphQLMvtResponse = await resMvtConges.json();
+  
         const mapTypeLabelAr = (typeFr: string) => {
           const normalizedTypeFr = normalize(typeFr);
           return typeConges.find((t) => normalize(t.fr) === normalizedTypeFr)?.ar || "";
         };
-        
-        // Add type to distinguish
-
-        const congesWithType = (resultConges.data?.congesByMatricule || []).map((c: Conge) => ({
+  
+        const congesWithType: Conge[] = resultConges.data.congesByMatricule.map((c) => ({
           ...c,
           type: "conge",
-          type_label_ar: mapTypeLabelAr(c.type_label)
-        }));        const mvtCongesWithType = (resultMvtConges.data?.mvtconByMatricule || []).map((m: MvtConge) => ({ ...m, type: "mvtconge" }));
-        
-
-        setConges(congesWithType);
-        setMvtConges(mvtCongesWithType);
+          type_label_ar: mapTypeLabelAr(c.type_label),
+        }));
+  
+        const mvtCongesWithType: MvtConge[] = resultMvtConges.data.mvtconByMatricule.map((m) => ({
+          ...m,
+          type: "mvtconge",
+        }));
+  
+        // 🔎 Filtrage sur les 3 dernières années
+        const recentConges = congesWithType.filter((c) => new Date(c.datedebut) >= threeYearsAgo);
+        const recentMvtConges = mvtCongesWithType.filter((m) => new Date(m.mvc_datdeb) >= threeYearsAgo);
+  
+        setConges(recentConges);
+        setMvtConges(recentMvtConges);
       } catch (error) {
-        console.error("Failed to fetch data:", error);
+        console.error("❌ Failed to fetch data:", error);
       }
     };
-
+  
     fetchData();
   }, [session]);
+  
 
   // Combine Conges and MvtConges
   const combinedConges: CombinedConge[] = [...conges, ...mvtConges];
