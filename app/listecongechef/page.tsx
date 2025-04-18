@@ -322,7 +322,7 @@ const formatDateFr = (dateStr: string) => {
           <th className="px-4 py-2 border">Date début</th>
           <th className="px-4 py-2 border">Date fin</th>
           <th className="px-4 py-2 border">Durée (jours)</th>
-          <th className="px-4 py-2 border">Certificat</th>
+          <th className="px-4 py-2 border">Document</th>
           <th className="px-4 py-2 border text-center">Actions</th>
         </tr>
       </thead>
@@ -357,7 +357,7 @@ const formatDateFr = (dateStr: string) => {
       </a>
     </div>
   ) : (
-    <span className="text-gray-500 italic">Aucun certificat</span>
+    <span className="text-gray-500 italic">Aucun Document</span>
   )}
 </td>
 
