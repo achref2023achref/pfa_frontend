@@ -32,7 +32,15 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen relative">
       {/* Fond avec image et overlay */}
-      <div className="absolute inset-0 bg-[url('/images/office-bg.jpg')] bg-cover bg-center">
+      <div 
+        className="absolute inset-0 bg-cover bg-center"
+        style={{ 
+          backgroundImage: "url('/images/bg.jpg')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat"
+        }}
+      >
         <div className="absolute inset-0 bg-[#004571]/90 backdrop-blur-sm"></div>
       </div>
 
