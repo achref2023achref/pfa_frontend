@@ -5,9 +5,33 @@ import { useSession } from "next-auth/react";
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 
+interface Translation {
+  title: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  duration: string;
+  leaveType: string;
+  dayType: string;
+  fullDay: string;
+  halfDay: string;
+  halfDayChoice: string;
+  morning: string;
+  afternoon: string;
+  certificate: string;
+  save: string;
+  error: string;
+}
+
+interface Translations {
+  fr: Translation;
+  ar: Translation;
+}
+
 export default function DemandecongePage() {
   const { data: session } = useSession();
   const router = useRouter();
+  const [language, setLanguage] = useState<"fr" | "ar">("fr");
 
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -52,6 +76,43 @@ export default function DemandecongePage() {
     { id: 95, fr: "PRORATA", ar: "PRORATA" },
     { id: 96, fr: "Régul, absence", ar: "تسوية غياب" },
   ];
+
+  const translations: Translations = {
+    fr: {
+      title: "Demande de Congé",
+      description: "Veuillez remplir les informations ci-dessous pour votre demande de congé",
+      startDate: "Date de début",
+      endDate: "Date de fin",
+      duration: "Durée (jours)",
+      leaveType: "Type de congé",
+      dayType: "Type de jour",
+      fullDay: "Journée complète",
+      halfDay: "Demi-journée",
+      halfDayChoice: "Choix demi-journée",
+      morning: "Matin",
+      afternoon: "Après-midi",
+      certificate: "Certificat (si nécessaire)",
+      save: "Enregistrer",
+      error: "Erreur",
+    },
+    ar: {
+      title: "طلب إجازة",
+      description: "يرجى ملء المعلومات أدناه لطلب الإجازة",
+      startDate: "تاريخ البداية",
+      endDate: "تاريخ النهاية",
+      duration: "المدة (أيام)",
+      leaveType: "نوع الإجازة",
+      dayType: "نوع اليوم",
+      fullDay: "يوم كامل",
+      halfDay: "نصف يوم",
+      halfDayChoice: "اختيار نصف اليوم",
+      morning: "صباحاً",
+      afternoon: "بعد الظهر",
+      certificate: "شهادة (إذا لزم الأمر)",
+      save: "حفظ",
+      error: "خطأ",
+    }
+  };
 
   const solde = userSolde ?? 0;
 
@@ -181,60 +242,85 @@ export default function DemandecongePage() {
   };
 
   return (
-    <Layout title="Demande Congé">
+    <Layout title={translations[language].title}>
       <div className="p-6">
         <div className="bg-white rounded-xl shadow-lg p-6 max-w-2xl mx-auto">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-[#004571] mb-2">Demande de Congé</h2>
-            <p className="text-sm text-gray-600">Veuillez remplir les informations ci-dessous pour votre demande de congé</p>
+          <div className="flex justify-end mb-4">
+            <button
+              onClick={() => setLanguage(language === "fr" ? "ar" : "fr")}
+              className="px-4 py-2 text-sm font-medium text-[#004571] hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              {language === "fr" ? "العربية" : "Français"}
+            </button>
+          </div>
+
+          <div className={`mb-6 ${language === "ar" ? "text-right" : ""}`}>
+            <h2 className={`text-2xl font-bold text-[#004571] mb-2 ${language === "ar" ? "font-arabic" : ""}`}>
+              {translations[language].title}
+            </h2>
+            <p className={`text-sm text-gray-600 ${language === "ar" ? "font-arabic" : ""}`}>
+              {translations[language].description}
+            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">Date de début</label>
+              <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
+                <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
+                  {translations[language].startDate}
+                </label>
                 <input
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
                   required
+                  dir={language === "ar" ? "rtl" : "ltr"}
                 />
               </div>
 
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">Date de fin</label>
+              <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
+                <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
+                  {translations[language].endDate}
+                </label>
                 <input
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
                   required
+                  dir={language === "ar" ? "rtl" : "ltr"}
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">Durée (jours)</label>
+              <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
+                <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
+                  {translations[language].duration}
+                </label>
                 <input
                   type="text"
                   value={duration}
                   readOnly
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700"
+                  dir={language === "ar" ? "rtl" : "ltr"}
                 />
               </div>
 
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">Type de congé</label>
+              <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
+                <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
+                  {translations[language].leaveType}
+                </label>
                 <select
                   value={typeCongeId}
                   onChange={(e) => setTypeCongeId(Number(e.target.value))}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
+                  dir={language === "ar" ? "rtl" : "ltr"}
                 >
                   {typeConges.map((type) => (
                     <option key={type.id} value={type.id}>
-                      {type.fr} - {type.ar}
+                      {language === "ar" ? type.ar : type.fr}
                     </option>
                   ))}
                 </select>
@@ -242,23 +328,28 @@ export default function DemandecongePage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">Type de jour</label>
+              <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
+                <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
+                  {translations[language].dayType}
+                </label>
                 <select
                   value={leaveType}
                   onChange={(e) => setLeaveType(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
+                  dir={language === "ar" ? "rtl" : "ltr"}
                 >
-                  <option value="full day">Journée complète</option>
-                  <option value="half day">Demi-journée</option>
+                  <option value="full day">{translations[language].fullDay}</option>
+                  <option value="half day">{translations[language].halfDay}</option>
                 </select>
               </div>
 
               {leaveType === "half day" && (
-                <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-700">Choix demi-journée</label>
+                <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
+                  <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
+                    {translations[language].halfDayChoice}
+                  </label>
                   <div className="flex gap-4">
-                    <label className="flex items-center space-x-2">
+                    <label className={`flex items-center space-x-2 ${language === "ar" ? "flex-row-reverse" : ""}`}>
                       <input
                         type="radio"
                         value="day"
@@ -266,9 +357,11 @@ export default function DemandecongePage() {
                         onChange={(e) => setHalfDayChoice(e.target.value)}
                         className="text-[#004571] focus:ring-[#004571]"
                       />
-                      <span className="text-sm">Matin</span>
+                      <span className={`text-sm ${language === "ar" ? "font-arabic" : ""}`}>
+                        {translations[language].morning}
+                      </span>
                     </label>
-                    <label className="flex items-center space-x-2">
+                    <label className={`flex items-center space-x-2 ${language === "ar" ? "flex-row-reverse" : ""}`}>
                       <input
                         type="radio"
                         value="night"
@@ -276,15 +369,19 @@ export default function DemandecongePage() {
                         onChange={(e) => setHalfDayChoice(e.target.value)}
                         className="text-[#004571] focus:ring-[#004571]"
                       />
-                      <span className="text-sm">Après-midi</span>
+                      <span className={`text-sm ${language === "ar" ? "font-arabic" : ""}`}>
+                        {translations[language].afternoon}
+                      </span>
                     </label>
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Certificat (si nécessaire)</label>
+            <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
+              <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
+                {translations[language].certificate}
+              </label>
               <input
                 type="file"
                 accept=".pdf,.jpg,.jpeg,.png"
@@ -292,17 +389,18 @@ export default function DemandecongePage() {
                   if (e.target.files?.[0]) setCertificatFile(e.target.files[0]);
                 }}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-[#004571] file:text-white hover:file:bg-[#003a5e]"
+                dir={language === "ar" ? "rtl" : "ltr"}
               />
             </div>
 
             {errorMessage && (
-              <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm">
+              <div className={`bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm ${language === "ar" ? "text-right font-arabic" : ""}`}>
                 {errorMessage}
               </div>
             )}
 
             {errorDetails && (
-              <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm">
+              <div className={`bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm ${language === "ar" ? "text-right font-arabic" : ""}`}>
                 {errorDetails}
               </div>
             )}
@@ -315,9 +413,9 @@ export default function DemandecongePage() {
                   errorMessage 
                     ? "bg-gray-400 cursor-not-allowed" 
                     : "bg-[#004571] hover:bg-[#003a5e]"
-                }`}
+                } ${language === "ar" ? "font-arabic" : ""}`}
               >
-                Enregistrer
+                {translations[language].save}
               </button>
             </div>
           </form>
