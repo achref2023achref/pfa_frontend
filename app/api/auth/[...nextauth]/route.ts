@@ -13,7 +13,10 @@ declare module 'next-auth' {
     department: string;
     departmentId: string;     // ✅ New
     isValidator: boolean;     // ✅ New
+    isSuperAdmin: boolean;     // ✅ New
+
     modules: { id: number; name: string }[];
+    
   }
 
   interface Session {
@@ -27,6 +30,7 @@ declare module 'next-auth' {
       department: string;
       departmentId: string;   // ✅ New
       isValidator: boolean;   // ✅ New
+      isSuperAdmin: boolean;   // ✅ New
       accessToken?: string;
       modules: { id: number; name: string }[];
     };
@@ -64,6 +68,7 @@ const authOptions: NextAuthOptions = {
                           department
                           departmentId
                           isValidator
+                          isSuperAdmin
                           modules {
                             id
                             name
@@ -104,6 +109,7 @@ const authOptions: NextAuthOptions = {
             department: user.department || "",
             departmentId: user.departmentId ?? "",
             isValidator: Boolean(user.isValidator), // ✅ safe boolean
+            isSuperAdmin: Boolean(user.isSuperAdmin), // ✅ safe boolean
             accessToken: token,
             modules: user.modules || [],
 
@@ -138,6 +144,7 @@ const authOptions: NextAuthOptions = {
           department: user.department,
           departmentId: user.departmentId ?? "",
           isValidator: Boolean(user.isValidator),
+          isSuperAdmin: Boolean(user.isSuperAdmin),
           accessToken: user.accessToken,
           modules: user.modules || [],
 
@@ -161,6 +168,7 @@ const authOptions: NextAuthOptions = {
         department: token.department as string,
         departmentId: token.departmentId as string,
         isValidator: token.isValidator as boolean,
+        isSuperAdmin: token.isSuperAdmin as boolean,
         accessToken: token.accessToken as string,
         modules: (token.modules as { id: number; name: string }[]) || [],
 
