@@ -1,11 +1,8 @@
 "use client";
 
 import Layout from "@/components/Layout";
-import { useSession, signOut } from "next-auth/react";
-import Image from "next/image";
 
 export default function DashboardPage() {
-  const { data: session } = useSession();
 
   return (
     <Layout title="Liste des demandes avance sur salaire">

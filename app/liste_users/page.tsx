@@ -1,6 +1,5 @@
 "use client";
 
-import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import Layout from "@/components/Layout";
 
@@ -21,11 +20,14 @@ const allModules = [
 ];
 
 export default function ListeUsersPage() {
-  const { data: session } = useSession();
   const [users, setUsers] = useState<User[]>([]);
+  const [searchName, setSearchName] = useState("");
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [selectedModules, setSelectedModules] = useState<number[]>([]);
   const [showModal, setShowModal] = useState(false);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
 
   const fetchUsers = async () => {
     const res = await fetch("http://172.20.200.10/graphql", {
@@ -42,6 +44,16 @@ export default function ListeUsersPage() {
   useEffect(() => {
     fetchUsers();
   }, []);
+
+  const filteredUsers = users.filter(user =>
+    user.nom.toLowerCase().includes(searchName.toLowerCase())
+  );
+
+  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+  const displayedUsers = filteredUsers.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
 
   const handleModuleChange = async (moduleId: number, checked: boolean) => {
     if (!selectedUser) return;
@@ -73,6 +85,18 @@ export default function ListeUsersPage() {
       <div className="p-6">
         <div className="bg-white rounded-lg shadow-lg p-6">
           <h2 className="text-2xl font-bold mb-6 text-gray-800">Utilisateurs</h2>
+
+          <input
+            type="text"
+            placeholder="Rechercher par nom..."
+            value={searchName}
+            onChange={(e) => {
+              setSearchName(e.target.value);
+              setCurrentPage(1); // reset to page 1 when search changes
+            }}
+            className="mb-4 p-2 border rounded w-full text-black"
+          />
+
           <table className="min-w-full table-auto text-sm bg-white shadow-md rounded-lg overflow-hidden">
             <thead>
               <tr className="bg-gray-800 text-white">
@@ -83,7 +107,7 @@ export default function ListeUsersPage() {
               </tr>
             </thead>
             <tbody>
-              {users.map((user, index) => (
+              {displayedUsers.map((user, index) => (
                 <tr
                   key={user.id}
                   className={`${index % 2 === 0 ? "bg-gray-50" : "bg-white"} hover:bg-gray-100 transition duration-200 text-black`}
@@ -103,6 +127,19 @@ export default function ListeUsersPage() {
               ))}
             </tbody>
           </table>
+
+          {/* Pagination */}
+          <div className="flex justify-center mt-4 space-x-1">
+            {Array.from({ length: totalPages }, (_, i) => (
+              <button
+                key={i}
+                onClick={() => setCurrentPage(i + 1)}
+                className={`px-3 py-1 rounded ${currentPage === i + 1 ? "bg-blue-500 text-white" : "bg-gray-200 text-black hover:bg-gray-300"}`}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

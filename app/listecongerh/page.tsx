@@ -1,8 +1,7 @@
 "use client";
 
-import { useSession, signOut } from "next-auth/react";
+import { useSession,  } from "next-auth/react";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Layout from "@/components/Layout";
 import jsPDF from "jspdf";
 
@@ -22,7 +21,6 @@ type Conge = {
 
 export default function ListecongerhPage() {
   const { data: session } = useSession();
-  const router = useRouter();
   const [congeData, setCongeData] = useState<Conge[]>([]);
   const [selectedConge, setSelectedConge] = useState<Conge | null>(null);
   const [showModal, setShowModal] = useState(false);

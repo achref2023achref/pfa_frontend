@@ -1,8 +1,7 @@
 "use client";
 
-import { useSession, signOut } from "next-auth/react";
+import { useSession,  } from "next-auth/react";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Layout from "@/components/Layout";
 
 type Conge = {
@@ -24,10 +23,9 @@ type Conge = {
 };
 
 export default function ListecongechefPage() {
-  const router = useRouter();
   const { data: session } = useSession();
 
-  const [userName, setUserName] = useState('');
+  const [, setUserName] = useState('');
   const [congeData, setCongeData] = useState<Conge[]>([]);
   const [selectedConge, setSelectedConge] = useState<Conge | null>(null);
   const [newStartDate, setNewStartDate] = useState('');

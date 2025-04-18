@@ -52,11 +52,12 @@ export default function DemandecongePage() {
     { id: 95, fr: "PRORATA", ar: "PRORATA" },
     { id: 96, fr: "Régul, absence", ar: "تسوية غياب" },
   ];
+
   const solde = userSolde ?? 0;
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")} 00:00:00`;
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0") } 00:00:00`;
   };
 
   useEffect(() => {
@@ -184,7 +185,6 @@ export default function DemandecongePage() {
       <div className="p-6 pt-6 text-black">
         <div className="bg-white rounded-lg shadow-lg p-6">
           <form onSubmit={handleSubmit}>
-            {/* Start and End Date */}
             <div className="mb-4 flex flex-col">
               <label className="block mb-2">Start Date:</label>
               <input
@@ -203,7 +203,6 @@ export default function DemandecongePage() {
               />
             </div>
 
-            {/* Duration */}
             <div className="mb-4 flex flex-col">
               <label className="block mb-2">Durée (jours):</label>
               <input
@@ -214,7 +213,6 @@ export default function DemandecongePage() {
               />
             </div>
 
-            {/* Type de congé */}
             <div className="mb-4 flex flex-col">
               <label className="block mb-2">Type de congé:</label>
               <select
@@ -230,7 +228,44 @@ export default function DemandecongePage() {
               </select>
             </div>
 
-            {/* Certificat */}
+            <div className="mb-4 flex flex-col">
+              <label className="block mb-2">Type de jour:</label>
+              <select
+                value={leaveType}
+                onChange={(e) => setLeaveType(e.target.value)}
+                className="p-2 border rounded bg-white hover:bg-blue-100"
+              >
+                <option value="full day">Journée complète</option>
+                <option value="half day">Demi-journée</option>
+              </select>
+            </div>
+
+            {leaveType === "half day" && (
+              <div className="mb-4 flex flex-col">
+                <label className="block mb-2">Choix demi-journée :</label>
+                <div className="flex gap-4">
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      value="day"
+                      checked={halfDayChoice === "day"}
+                      onChange={(e) => setHalfDayChoice(e.target.value)}
+                    />
+                    Matin
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      value="night"
+                      checked={halfDayChoice === "night"}
+                      onChange={(e) => setHalfDayChoice(e.target.value)}
+                    />
+                    Après-midi
+                  </label>
+                </div>
+              </div>
+            )}
+
             <div className="mb-4 flex flex-col">
               <label className="block mb-2">Certificat (si nécessaire):</label>
               <input
@@ -243,11 +278,9 @@ export default function DemandecongePage() {
               />
             </div>
 
-            {/* Error message */}
             {errorMessage && <div className="mb-4 text-red-500 font-semibold">{errorMessage}</div>}
             {errorDetails && <div className="mb-4 text-red-500 font-semibold">{errorDetails}</div>}
 
-            {/* Submit */}
             <div className="flex justify-center">
               <button
                 type="submit"
