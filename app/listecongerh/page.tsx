@@ -245,7 +245,7 @@ export default function ListecongerhPage() {
                     <td className="px-4 py-2 border">{formatDateFr(conge.datefin)}</td>
                     <td className="px-4 py-2 border">{calculateDuration(conge.datedebut, conge.datefin)} jours</td>
                     <td className="px-4 py-2 border text-center">
-  {conge.certificat_url ? (
+                    {conge.certificat_url !== null && conge.certificat_url !== undefined && conge.certificat_url !== "" ? (
     <div className="flex flex-col items-center space-y-1">
       <button
         className="text-blue-600 underline hover:text-blue-800"
