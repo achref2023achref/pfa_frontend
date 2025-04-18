@@ -282,27 +282,38 @@ const typeConges = [
       </nav>
 
       <div className="flex-1">
-        <header className="flex items-center justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10">
-          <h1 className="text-2xl font-bold text-black">Demande Congé</h1>
-          <div className="flex items-center">
-            <span className="text-black font-semibold">{session?.user?.nom} {session?.user?.prenom}</span>
-            <Image
-              src="/images/logout.png"
-              alt="Disconnect"
-              width={30}
-              height={30}
-              className="cursor-pointer hover:scale-110 transition"
-              onClick={handleDisconnect}
-            />
-            <Image
-              src="/images/default_user.png"
-              alt="Profile Picture"
-              width={40}
-              height={40}
-              className="rounded-full mr-2"
-            />
-          </div>
-        </header>
+      <header className="flex items-center justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10">
+  <div className="flex items-center gap-6">
+    {/* 🟢 Solde Badge */}
+    <div className="bg-green-100 text-green-800 font-bold px-4 py-2 rounded-lg shadow">
+      Solde: {userSolde !== null ? userSolde : '...'} jrs
+    </div>
+
+    {/* 🧑‍💼 Nom Prénom */}
+    <span className="text-black font-semibold">
+      {session?.user?.nom} {session?.user?.prenom}
+    </span>
+  </div>
+
+  <div className="flex items-center">
+    <Image
+      src="/images/logout.png"
+      alt="Disconnect"
+      width={30}
+      height={30}
+      className="cursor-pointer hover:scale-110 transition"
+      onClick={handleDisconnect}
+    />
+    <Image
+      src="/images/default_user.png"
+      alt="Profile Picture"
+      width={40}
+      height={40}
+      className="rounded-full ml-2"
+    />
+  </div>
+</header>
+
 
         <div className="p-6 pt-16 text-black">
           <div className="bg-white rounded-lg shadow-lg p-6">
@@ -335,15 +346,6 @@ const typeConges = [
                 />
               </div>
 
-              <div className="mb-4 flex flex-col">
-                <label className="block mb-2">Solde:</label>
-                <input
-                  type="text"
-                  value={userSolde !== null ? userSolde : 'Loading...'}
-                  readOnly
-                  className="p-2 border rounded bg-gray-200"
-                />
-              </div>
 
               <div className="mb-4 flex flex-col">
                 <label className="block mb-2">Leave Type:</label>
