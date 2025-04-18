@@ -16,7 +16,9 @@ export default function LoginPage() {
       redirect: false,
       email,
       password,
+      callbackUrl: '/dashboard', // ✅ Fix here
     });
+    
     console.log("🔁 SignIn Result:", result);
 
 
