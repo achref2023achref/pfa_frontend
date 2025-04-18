@@ -61,89 +61,108 @@ export default function Layout({ children, title }: LayoutProps) {
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-blue-50 to-white">
       {/* Sidebar */}
-      <nav className="w-64 bg-blue-100 border-r shadow-lg min-h-screen">
-        <div className="p-4">
+      <nav className="w-64 bg-white border-r shadow-lg min-h-screen fixed left-0 top-0 z-20">
+        <div className="p-6 border-b border-gray-100">
           <Image src="/images/oct_logo1.png" alt="Logo OCT" width={180} height={38} priority />
         </div>
-        <ul className="p-4 space-y-3">
-          {hasModule(1) &&
-            ["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
-              <li key={item}>
+        <div className="p-4">
+          <div className="mb-6 px-2">
+            <div className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg">
+              <Image
+                src="/images/default_user.png"
+                alt="Profil"
+                width={40}
+                height={40}
+                className="rounded-full"
+              />
+              <div>
+                <p className="font-semibold text-[#004571]">
+                  {session?.user?.prenom} {session?.user?.nom}
+                </p>
+                <p className="text-sm text-gray-500">{session?.user?.matricule}</p>
+              </div>
+            </div>
+          </div>
+
+          <ul className="space-y-1">
+            {hasModule(1) &&
+              ["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
+                <li key={item}>
+                  <button
+                    onClick={() => handleNavigation(item)}
+                    className="w-full text-left p-3 font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-3"
+                  >
+                    <span className="w-6 h-6 flex items-center justify-center">
+                      {item === "Dashboard" && "📊"}
+                      {item === "Liste des Congés" && "📅"}
+                      {item === "Fiche de paie" && "💰"}
+                    </span>
+                    {item}
+                  </button>
+                </li>
+              ))}
+
+            {hasModule(3) && (
+              <li>
                 <button
-                  onClick={() => handleNavigation(item)}
-                  className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
+                  onClick={() => router.push("/listecongerh")}
+                  className="w-full text-left p-3 font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-3"
                 >
-                  {item}
+                  <span className="w-6 h-6 flex items-center justify-center">👥</span>
+                  Liste Congés RH
                 </button>
               </li>
-            ))}
+            )}
 
-          {hasModule(3) && (
-            <li>
-              <button
-                onClick={() => router.push("/listecongerh")}
-                className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
-              >
-                Liste Congés RH
-              </button>
-            </li>
-          )}
+            {session?.user?.isSuperAdmin && (
+              <li>
+                <button
+                  onClick={() => router.push("/liste_users")}
+                  className="w-full text-left p-3 font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-3"
+                >
+                  <span className="w-6 h-6 flex items-center justify-center">👤</span>
+                  Liste users
+                </button>
+              </li>
+            )}
 
-          {session?.user?.isSuperAdmin && (
-            <li>
-              <button
-                onClick={() => router.push("/liste_users")}
-                className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
-              >
-                Liste users
-              </button>
-            </li>
-          )}
+            {hasModule(2) && (
+              <li>
+                <button
+                  onClick={() => router.push("/listecongechef")}
+                  className="w-full text-left p-3 font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-3"
+                >
+                  <span className="w-6 h-6 flex items-center justify-center">👨‍💼</span>
+                  Liste Congés Chef
+                </button>
+              </li>
+            )}
 
-          {hasModule(2) && (
-            <li>
-              <button
-                onClick={() => router.push("/listecongechef")}
-                className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
-              >
-                Liste Congés Chef
-              </button>
-            </li>
-          )}
+            {hasModule(4) && (
+              <li>{/* Future: ListeCongesDMB */}</li>
+            )}
+          </ul>
+        </div>
 
-          {hasModule(4) && (
-            <li>{/* Future: ListeCongesDMB */}</li>
-          )}
-        </ul>
+        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-100">
+          <button
+            onClick={handleDisconnect}
+            className="w-full p-3 font-medium text-gray-600 rounded-lg hover:bg-red-50 hover:text-red-600 transition-colors flex items-center gap-3"
+          >
+            <span className="w-6 h-6 flex items-center justify-center">🚪</span>
+            Déconnexion
+          </button>
+        </div>
       </nav>
 
       {/* Main Content */}
-      <main className="flex-1 p-6 pt-24">
-        <header className="fixed top-0 left-64 right-0 bg-blue-100 p-4 z-10 flex justify-between items-center shadow-md">
+      <main className="flex-1 ml-64">
+        <header className="bg-white p-4 shadow-sm sticky top-0 z-10">
           <h1 className="text-2xl font-bold text-[#004571]">{title ?? "OCT Intranet"}</h1>
-          <div className="flex items-center gap-4">
-            <span className="text-[#004571] font-semibold">
-              {session?.user?.prenom} {session?.user?.nom}
-            </span>
-            <Image
-              src="/images/logout.png"
-              alt="Déconnexion"
-              width={30}
-              height={30}
-              onClick={handleDisconnect}
-              className="cursor-pointer hover:scale-110"
-            />
-            <Image
-              src="/images/default_user.png"
-              alt="Profil"
-              width={40}
-              height={40}
-              className="rounded-full"
-            />
-          </div>
         </header>
-
-        {children}
+        <div className="p-6">
+          {children}
+        </div>
       </main>
     </div>
   );
