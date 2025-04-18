@@ -385,15 +385,7 @@ export default function CombinedCongesPage() {
     Demander un Congé
   </button>
 </div>
-{/* Floating "Demande congé maladie" Button */}
-<div className="fixed bottom-8 left-72 z-50">
-  <button
-    onClick={() => router.push("/conge_maladie")}
-    className="bg-[#004571] hover:bg-[#005f8f] text-white font-bold py-3 px-6 rounded-full shadow-lg transition transform hover:scale-105"
-  >
-    Demande congé maladie
-  </button>
-</div>
+
 
 
     </div>
