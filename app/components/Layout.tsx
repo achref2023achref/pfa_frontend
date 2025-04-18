@@ -59,40 +59,42 @@ export default function Layout({ children, title }: LayoutProps) {
   }, [session, router, hasModule]);
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-blue-50 to-white">
+    <div className="flex min-h-screen bg-gradient-to-br from-[#f8fafc] to-[#f1f5f9]">
       {/* Sidebar */}
-      <nav className="w-64 bg-white border-r shadow-lg min-h-screen fixed left-0 top-0 z-20">
-        <div className="p-6 border-b border-gray-100">
-          <Image src="/images/oct_logo1.png" alt="Logo OCT" width={180} height={38} priority />
+      <nav className="w-56 bg-white border-r border-gray-100 min-h-screen fixed left-0 top-0 z-20">
+        <div className="p-4 border-b border-gray-100">
+          <Image src="/images/oct_logo1.png" alt="Logo OCT" width={140} height={30} priority />
         </div>
-        <div className="p-4">
-          <div className="mb-6 px-2">
-            <div className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg">
-              <Image
-                src="/images/default_user.png"
-                alt="Profil"
-                width={40}
-                height={40}
-                className="rounded-full"
-              />
-              <div>
-                <p className="font-semibold text-[#004571]">
-                  {session?.user?.prenom} {session?.user?.nom}
-                </p>
-                <p className="text-sm text-gray-500">{session?.user?.matricule}</p>
-              </div>
+
+        {/* User Profile Section */}
+        <div className="p-4 border-b border-gray-100 bg-gradient-to-r from-[#004571] to-[#003a5e]">
+          <div className="flex items-center gap-3">
+            <Image
+              src="/images/default_user.png"
+              alt="Profil"
+              width={40}
+              height={40}
+              className="rounded-full border-2 border-white"
+            />
+            <div>
+              <p className="font-semibold text-white text-sm">
+                {session?.user?.prenom} {session?.user?.nom}
+              </p>
+              <p className="text-xs text-blue-100">{session?.user?.matricule}</p>
             </div>
           </div>
+        </div>
 
+        <div className="p-4">
           <ul className="space-y-1">
             {hasModule(1) &&
               ["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
                 <li key={item}>
                   <button
                     onClick={() => handleNavigation(item)}
-                    className="w-full text-left p-3 font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-3"
+                    className="w-full text-left p-2.5 text-sm font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-2"
                   >
-                    <span className="w-6 h-6 flex items-center justify-center">
+                    <span className="w-5 h-5 flex items-center justify-center text-sm">
                       {item === "Dashboard" && "📊"}
                       {item === "Liste des Congés" && "📅"}
                       {item === "Fiche de paie" && "💰"}
@@ -106,9 +108,9 @@ export default function Layout({ children, title }: LayoutProps) {
               <li>
                 <button
                   onClick={() => router.push("/listecongerh")}
-                  className="w-full text-left p-3 font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-3"
+                  className="w-full text-left p-2.5 text-sm font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-2"
                 >
-                  <span className="w-6 h-6 flex items-center justify-center">👥</span>
+                  <span className="w-5 h-5 flex items-center justify-center text-sm">👥</span>
                   Liste Congés RH
                 </button>
               </li>
@@ -118,9 +120,9 @@ export default function Layout({ children, title }: LayoutProps) {
               <li>
                 <button
                   onClick={() => router.push("/liste_users")}
-                  className="w-full text-left p-3 font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-3"
+                  className="w-full text-left p-2.5 text-sm font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-2"
                 >
-                  <span className="w-6 h-6 flex items-center justify-center">👤</span>
+                  <span className="w-5 h-5 flex items-center justify-center text-sm">👤</span>
                   Liste users
                 </button>
               </li>
@@ -130,9 +132,9 @@ export default function Layout({ children, title }: LayoutProps) {
               <li>
                 <button
                   onClick={() => router.push("/listecongechef")}
-                  className="w-full text-left p-3 font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-3"
+                  className="w-full text-left p-2.5 text-sm font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-2"
                 >
-                  <span className="w-6 h-6 flex items-center justify-center">👨‍💼</span>
+                  <span className="w-5 h-5 flex items-center justify-center text-sm">👨‍💼</span>
                   Liste Congés Chef
                 </button>
               </li>
@@ -147,18 +149,18 @@ export default function Layout({ children, title }: LayoutProps) {
         <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-100">
           <button
             onClick={handleDisconnect}
-            className="w-full p-3 font-medium text-gray-600 rounded-lg hover:bg-red-50 hover:text-red-600 transition-colors flex items-center gap-3"
+            className="w-full p-2.5 text-sm font-medium text-gray-600 rounded-lg hover:bg-red-50 hover:text-red-600 transition-colors flex items-center gap-2"
           >
-            <span className="w-6 h-6 flex items-center justify-center">🚪</span>
+            <span className="w-5 h-5 flex items-center justify-center text-sm">🚪</span>
             Déconnexion
           </button>
         </div>
       </nav>
 
       {/* Main Content */}
-      <main className="flex-1 ml-64">
+      <main className="flex-1 ml-56">
         <header className="bg-white p-4 shadow-sm sticky top-0 z-10">
-          <h1 className="text-2xl font-bold text-[#004571]">{title ?? "OCT Intranet"}</h1>
+          <h1 className="text-xl font-bold text-[#004571]">{title ?? "OCT Intranet"}</h1>
         </header>
         <div className="p-6">
           {children}
