@@ -263,21 +263,27 @@ export default function FicheDePaiePage() {
                   <tbody className="font-semibold text-black">
                     {(() => {
                       const rows = [];
-                      const allGains = [...salaire.gains_fixe, ...salaire.gains_variable];
-                      const allRetenues = [...salaire.retenues_fixe, ...salaire.retenues_variable];
-                      const maxLength = Math.max(allGains.length, allRetenues.length);
+                      const maxLength = Math.max(
+                        salaire.gains_fixe.length,
+                        salaire.gains_variable.length,
+                        salaire.retenues_fixe.length,
+                        salaire.retenues_variable.length
+                      );
 
                       for (let i = 0; i < maxLength; i++) {
-                        const gain = allGains[i] || {};
-                        const retenue = allRetenues[i] || {};
+                        const gainFixe = salaire.gains_fixe[i] || {};
+                        const gainVariable = salaire.gains_variable[i] || {};
+                        const retenueFixe = salaire.retenues_fixe[i] || {};
+                        const retenueVariable = salaire.retenues_variable[i] || {};
+
                         rows.push(
                           <tr key={i}>
-                            <td className="p-2 border">{gain.ind_dsg || ""}</td>
-                            <td className="p-2 border">{gain.mvp_mnt?.toFixed(3) || ""}</td>
-                            <td className="p-2 border"></td>
-                            <td className="p-2 border">{retenue.ind_dsg || ""}</td>
-                            <td className="p-2 border">{retenue.mvp_mnt?.toFixed(3) || ""}</td>
-                            <td className="p-2 border"></td>
+                            <td className="p-2 border text-left">{gainFixe.ind_dsg || gainVariable.ind_dsg || ""}</td>
+                            <td className="p-2 border text-right">{gainFixe.mvp_mnt?.toFixed(3) || ""}</td>
+                            <td className="p-2 border text-right">{gainVariable.mvp_mnt?.toFixed(3) || ""}</td>
+                            <td className="p-2 border text-left">{retenueFixe.ind_dsg || retenueVariable.ind_dsg || ""}</td>
+                            <td className="p-2 border text-right">{retenueFixe.mvp_mnt?.toFixed(3) || ""}</td>
+                            <td className="p-2 border text-right">{retenueVariable.mvp_mnt?.toFixed(3) || ""}</td>
                           </tr>
                         );
                       }
