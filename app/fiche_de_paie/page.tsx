@@ -248,19 +248,19 @@ export default function FicheDePaiePage() {
 
           {identity && salaire && (
             <div className="space-y-6">
-              <div className="overflow-x-auto rounded-lg border border-gray-200">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-[#004571]">
+              <div className="overflow-x-auto">
+                <table className="min-w-full border border-gray-300 text-center text-black">
+                  <thead className="bg-teal-500 text-white font-bold">
                     <tr>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-white">GAINS</th>
-                      <th className="px-4 py-3 text-right text-sm font-semibold text-white">Fixe</th>
-                      <th className="px-4 py-3 text-right text-sm font-semibold text-white">Variable</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold text-white">RETENUES</th>
-                      <th className="px-4 py-3 text-right text-sm font-semibold text-white">Fixe</th>
-                      <th className="px-4 py-3 text-right text-sm font-semibold text-white">Variable</th>
+                      <th className="p-2 border">GAINS</th>
+                      <th className="p-2 border">Fixe</th>
+                      <th className="p-2 border">Variable</th>
+                      <th className="p-2 border">RETENUES</th>
+                      <th className="p-2 border">Fixe</th>
+                      <th className="p-2 border">Variable</th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                  <tbody className="font-semibold text-black">
                     {(() => {
                       const rows = [];
                       const allGains = [...salaire.gains_fixe, ...salaire.gains_variable];
@@ -271,13 +271,13 @@ export default function FicheDePaiePage() {
                         const gain = allGains[i] || {};
                         const retenue = allRetenues[i] || {};
                         rows.push(
-                          <tr key={i} className="hover:bg-gray-50">
-                            <td className="px-4 py-3 text-sm text-gray-700">{gain.ind_dsg || ""}</td>
-                            <td className="px-4 py-3 text-sm text-gray-700 text-right">{gain.mvp_mnt?.toFixed(3) || ""}</td>
-                            <td className="px-4 py-3 text-sm text-gray-700 text-right"></td>
-                            <td className="px-4 py-3 text-sm text-gray-700">{retenue.ind_dsg || ""}</td>
-                            <td className="px-4 py-3 text-sm text-gray-700 text-right">{retenue.mvp_mnt?.toFixed(3) || ""}</td>
-                            <td className="px-4 py-3 text-sm text-gray-700 text-right"></td>
+                          <tr key={i}>
+                            <td className="p-2 border">{gain.ind_dsg || ""}</td>
+                            <td className="p-2 border">{gain.mvp_mnt?.toFixed(3) || ""}</td>
+                            <td className="p-2 border"></td>
+                            <td className="p-2 border">{retenue.ind_dsg || ""}</td>
+                            <td className="p-2 border">{retenue.mvp_mnt?.toFixed(3) || ""}</td>
+                            <td className="p-2 border"></td>
                           </tr>
                         );
                       }
