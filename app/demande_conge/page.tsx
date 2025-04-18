@@ -284,10 +284,11 @@ const typeConges = [
       <div className="flex-1">
         <header className="flex items-center justify-between bg-blue-50 p-4 fixed top-0 left-64 right-0 z-10">
           <h1 className="text-2xl font-bold text-black">Demande Congé</h1>
-          <div className="flex items-center">
           <div className="bg-green-100 text-green-800 font-bold px-4 py-2 rounded-lg shadow">
       Solde: {userSolde !== null ? userSolde : '...'} jrs
     </div>
+          <div className="flex items-center">
+          
             <span className="text-black font-semibold">{session?.user?.nom} {session?.user?.prenom}</span>
             <Image
               src="/images/logout.png"
