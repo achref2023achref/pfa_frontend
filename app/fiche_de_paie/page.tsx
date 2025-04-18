@@ -217,9 +217,8 @@ export default function FicheDePaiePage() {
 
   return (
     <Layout title="Fiche de paie">
-      <div className="p-4 sm:p-6 space-y-6">
-        <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
-          <div className="flex flex-col sm:flex-row gap-4 items-center justify-between mb-6">
+      <div className="p-6 pt-20 text-black">
+      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between mb-6">
             <div className="flex gap-4 w-full sm:w-auto">
               <select 
                 value={mois} 
@@ -246,73 +245,57 @@ export default function FicheDePaiePage() {
             </button>
           </div>
 
-          {identity && salaire && (
-            <div className="space-y-6">
-              <div className="overflow-x-auto">
-                <table className="min-w-full border border-gray-300 text-center text-black">
-                  <thead className="bg-teal-500 text-white font-bold">
-                    <tr>
-                      <th className="p-2 border">GAINS</th>
-                      <th className="p-2 border">Fixe</th>
-                      <th className="p-2 border">Variable</th>
-                      <th className="p-2 border">RETENUES</th>
-                      <th className="p-2 border">Fixe</th>
-                      <th className="p-2 border">Variable</th>
-                    </tr>
-                  </thead>
-                  <tbody className="font-semibold text-black">
-                    {(() => {
-                      const rows = [];
-                      const maxLength = Math.max(
-                        salaire.gains_fixe.length,
-                        salaire.gains_variable.length,
-                        salaire.retenues_fixe.length,
-                        salaire.retenues_variable.length
+        {identity && salaire && (
+          <div className="bg-white p-6 rounded-lg shadow space-y-6">
+            <div className="overflow-x-auto">
+              <table className="min-w-full border border-gray-300 text-center text-black">
+                <thead className="bg-teal-500 text-white font-bold">
+                  <tr>
+                    <th className="p-2 border">GAINS</th>
+                    <th className="p-2 border">Fixe</th>
+                    <th className="p-2 border">Variable</th>
+                    <th className="p-2 border">RETENUES</th>
+                    <th className="p-2 border">Fixe</th>
+                    <th className="p-2 border">Variable</th>
+                  </tr>
+                </thead>
+                <tbody className="font-semibold text-black">
+                  {(() => {
+                    const rows = [];
+                    const allGains = [...salaire.gains_fixe, ...salaire.gains_variable];
+                    const allRetenues = [...salaire.retenues_fixe, ...salaire.retenues_variable];
+                    const maxLength = Math.max(allGains.length, allRetenues.length);
+
+                    for (let i = 0; i < maxLength; i++) {
+                      const gain = allGains[i] || {};
+                      const retenue = allRetenues[i] || {};
+                      rows.push(
+                        <tr key={i}>
+                          <td className="p-2 border">{gain.ind_dsg || ""}</td>
+                          <td className="p-2 border">{gain.mvp_mnt?.toFixed(3) || ""}</td>
+                          <td className="p-2 border"></td>
+                          <td className="p-2 border">{retenue.ind_dsg || ""}</td>
+                          <td className="p-2 border">{retenue.mvp_mnt?.toFixed(3) || ""}</td>
+                          <td className="p-2 border"></td>
+                        </tr>
                       );
-
-                      for (let i = 0; i < maxLength; i++) {
-                        const gainFixe = salaire.gains_fixe[i] || {};
-                        const gainVariable = salaire.gains_variable[i] || {};
-                        const retenueFixe = salaire.retenues_fixe[i] || {};
-                        const retenueVariable = salaire.retenues_variable[i] || {};
-
-                        rows.push(
-                          <tr key={i}>
-                            <td className="p-2 border text-left">{gainFixe.ind_dsg || gainVariable.ind_dsg || ""}</td>
-                            <td className="p-2 border text-right">{gainFixe.mvp_mnt?.toFixed(3) || ""}</td>
-                            <td className="p-2 border text-right">{gainVariable.mvp_mnt?.toFixed(3) || ""}</td>
-                            <td className="p-2 border text-left">{retenueFixe.ind_dsg || retenueVariable.ind_dsg || ""}</td>
-                            <td className="p-2 border text-right">{retenueFixe.mvp_mnt?.toFixed(3) || ""}</td>
-                            <td className="p-2 border text-right">{retenueVariable.mvp_mnt?.toFixed(3) || ""}</td>
-                          </tr>
-                        );
-                      }
-                      return rows;
-                    })()}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="flex flex-col sm:flex-row justify-between gap-4 p-4 bg-gray-50 rounded-lg">
-                <div className="text-lg font-bold text-[#004571]">
-                  Salaire Brut : {salaire.salaire_brut.toFixed(3)} TND
-                </div>
-                <div className="text-lg font-bold text-green-600">
-                  Net à Payer : {salaire.net_a_payer.toFixed(3)} TND
-                </div>
-              </div>
-
-              <div className="flex justify-end">
-                <button 
-                  onClick={handleDownloadPDF} 
-                  className="bg-[#004571] text-white px-6 py-2 rounded-lg hover:bg-[#003a5e] transition-colors"
-                >
-                  Télécharger PDF
-                </button>
-              </div>
+                    }
+                    return rows;
+                  })()}
+                </tbody>
+              </table>
             </div>
-          )}
-        </div>
+
+            <div className="flex justify-between mt-4">
+              <div className="text-lg font-bold">Salaire Brut : {salaire.salaire_brut.toFixed(3)} TND</div>
+              <div className="text-lg font-bold">Net à Payer : {salaire.net_a_payer.toFixed(3)} TND</div>
+            </div>
+
+            <button onClick={handleDownloadPDF} className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
+              Télécharger PDF
+            </button>
+          </div>
+        )}
       </div>
     </Layout>
   );

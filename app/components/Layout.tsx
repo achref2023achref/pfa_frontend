@@ -13,7 +13,7 @@ interface LayoutProps {
 export default function Layout({ children, title }: LayoutProps) {
   const { data: session } = useSession();
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname(); 
 
   const hasModule = (moduleId: number): boolean => {
     return session?.user?.modules?.some((m) => m.id === moduleId) ?? false;
