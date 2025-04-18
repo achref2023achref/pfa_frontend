@@ -64,7 +64,6 @@ type SalaireData = {
   net_a_payer: number;
 };
 
-const { data: session } = useSession();
 
 const hasModule = (moduleId: number): boolean => {
   return session?.user?.modules?.some((m) => m.id === moduleId) ?? false;
