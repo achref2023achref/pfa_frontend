@@ -59,30 +59,11 @@ export default function Layout({ children, title }: LayoutProps) {
   }, [session, router, hasModule]);
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-[#f8fafc] to-[#f1f5f9]">
+    <div className="flex min-h-screen bg-gradient-to-br from-[#f0f4f8] to-[#e6edf2]">
       {/* Sidebar */}
-      <nav className="w-56 bg-white border-r border-gray-100 min-h-screen fixed left-0 top-0 z-20">
-        <div className="p-4 border-b border-gray-100">
+      <nav className="w-56 bg-[#f8fafc] border-r border-gray-200 min-h-screen fixed left-0 top-0 z-20">
+        <div className="p-4 border-b border-gray-200">
           <Image src="/images/oct_logo1.png" alt="Logo OCT" width={140} height={30} priority />
-        </div>
-
-        {/* User Profile Section */}
-        <div className="p-4 border-b border-gray-100 bg-gradient-to-r from-[#004571] to-[#003a5e]">
-          <div className="flex items-center gap-3">
-            <Image
-              src="/images/default_user.png"
-              alt="Profil"
-              width={40}
-              height={40}
-              className="rounded-full border-2 border-white"
-            />
-            <div>
-              <p className="font-semibold text-white text-sm">
-                {session?.user?.prenom} {session?.user?.nom}
-              </p>
-              <p className="text-xs text-blue-100">{session?.user?.matricule}</p>
-            </div>
-          </div>
         </div>
 
         <div className="p-4">
@@ -146,7 +127,7 @@ export default function Layout({ children, title }: LayoutProps) {
           </ul>
         </div>
 
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-100">
+        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200">
           <button
             onClick={handleDisconnect}
             className="w-full p-2.5 text-sm font-medium text-gray-600 rounded-lg hover:bg-red-50 hover:text-red-600 transition-colors flex items-center gap-2"
@@ -159,8 +140,25 @@ export default function Layout({ children, title }: LayoutProps) {
 
       {/* Main Content */}
       <main className="flex-1 ml-56">
-        <header className="bg-white p-4 shadow-sm sticky top-0 z-10">
+        <header className="bg-[#f8fafc] p-4 shadow-sm sticky top-0 z-10 flex justify-between items-center">
           <h1 className="text-xl font-bold text-[#004571]">{title ?? "OCT Intranet"}</h1>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg shadow-sm">
+              <Image
+                src="/images/default_user.png"
+                alt="Profil"
+                width={28}
+                height={28}
+                className="rounded-full"
+              />
+              <div className="text-right">
+                <p className="text-sm font-medium text-[#004571]">
+                  {session?.user?.prenom} {session?.user?.nom}
+                </p>
+                <p className="text-xs text-gray-500">{session?.user?.matricule}</p>
+              </div>
+            </div>
+          </div>
         </header>
         <div className="p-6">
           {children}
