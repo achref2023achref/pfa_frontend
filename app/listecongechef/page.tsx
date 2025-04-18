@@ -75,25 +75,31 @@ export default function ListecongechefPage() {
 
   const fetchReplacements = async () => {
     if (!session?.user.departmentId || !selectedConge?.matricule) return;
-
+  
+    const query = `
+      query {
+        usersByDepartment(departmentId: "${session.user.departmentId}", matricule: "${selectedConge.matricule}") {
+          matricule
+          nom
+          prenom
+        }
+      }
+    `;
+  
+    console.log("🧠 Query sent to server:\n", query);
+  
     const response = await fetch("http://172.20.200.10/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        query: `
-          query {
-            usersByDepartment(departmentId: "${session.user.departmentId}", matricule: "${selectedConge.matricule}") {
-              matricule nom prenom
-            }
-          }
-        `,
-      }),
+      body: JSON.stringify({ query }),
     });
+  
     const result = await response.json();
-    setReplacements(result.data?.usersByDepartment || []);
     console.log("✅ Remplaçants récupérés:", result.data?.usersByDepartment);
-
+  
+    setReplacements(result.data?.usersByDepartment || []);
   };
+  
 
   useEffect(() => {
     if (selectedConge) fetchReplacements();
