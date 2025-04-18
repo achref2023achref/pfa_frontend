@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 
 interface LayoutProps {
   children: ReactNode;
@@ -33,6 +33,31 @@ export default function Layout({ children, title }: LayoutProps) {
     signOut({ callbackUrl: "/" });
   };
 
+  // 🔐 Access Control
+  useEffect(() => {
+    if (!session?.user) return;
+
+    const path = window.location.pathname;
+
+    const accessRules: Record<string, () => boolean> = {
+      "/dashboard": () => hasModule(1),
+      "/mesconges": () => hasModule(1),
+      "/fiche_de_paie": () => hasModule(1),
+      "/conge_maladie": () => hasModule(1),
+      "/listecongechef": () => hasModule(2),
+      "/listecongerh": () => hasModule(3),
+      "/liste_users": () => session.user.isSuperAdmin === true,
+    };
+
+    const hasAccess = accessRules[path];
+
+    if (hasAccess && !hasAccess()) {
+      alert("⛔ Accès refusé.");
+      localStorage.clear();
+      router.push("/");
+    }
+  }, [session, router]);
+
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-blue-50 to-white">
       {/* Sidebar */}
@@ -41,16 +66,17 @@ export default function Layout({ children, title }: LayoutProps) {
           <Image src="/images/oct_logo1.png" alt="Logo OCT" width={180} height={38} priority />
         </div>
         <ul className="p-4 space-y-3">
-          {["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
-            <li key={item}>
-              <button
-                onClick={() => handleNavigation(item)}
-                className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
-              >
-                {item}
-              </button>
-            </li>
-          ))}
+          {hasModule(1) &&
+            ["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
+              <li key={item}>
+                <button
+                  onClick={() => handleNavigation(item)}
+                  className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
+                >
+                  {item}
+                </button>
+              </li>
+            ))}
 
           {hasModule(3) && (
             <li>
@@ -63,17 +89,16 @@ export default function Layout({ children, title }: LayoutProps) {
             </li>
           )}
 
-{session?.user?.isSuperAdmin && (
-  <li>
-    <button
-      onClick={() => router.push("/liste_users")}
-      className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
-    >
-      Liste users
-    </button>
-  </li>
-)}
-
+          {session?.user?.isSuperAdmin && (
+            <li>
+              <button
+                onClick={() => router.push("/liste_users")}
+                className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
+              >
+                Liste users
+              </button>
+            </li>
+          )}
 
           {hasModule(2) && (
             <li>
