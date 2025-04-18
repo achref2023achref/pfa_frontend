@@ -122,73 +122,90 @@ export default function DashboardPage() {
     <Layout title="Tableau de Bord">
       {identity && (
         <>
-          <div className="bg-white p-6 rounded-2xl shadow-md">
-            <h3 className="text-lg font-bold mb-4 text-[#004571]">Informations Générales</h3>
-            <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-700">
-              <div><strong>Nom :</strong> {identity.NOM} ({identity.NOMAR})</div>
-              <div><strong>Prénom :</strong> {identity.PRENOM} ({identity.PRENOMAR})</div>
-              <div><strong>Sexe :</strong> {identity.SEXE}</div>
-              <div><strong>Date de Naissance :</strong> {formatDateFr(identity.DATE_NAISSANCE)}</div>
-              <div><strong>CIN :</strong> {identity.CIN}</div>
-              <div><strong>Code Social :</strong> {identity.ADHERENT}</div>
-              <div><strong>Adresse :</strong> {identity.ADRESSE}</div>
-              <div><strong>Matricule :</strong> {identity.IDT_MATAG}</div>
-              <div><strong>Banque :</strong> {identity.BANQUE}</div>
-              <div><strong>RIB :</strong> {identity.RIB}</div>
-              <div><strong>Département :</strong> {identity.AFFECTATION}</div>
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-2xl shadow-md">
-            <h3 className="text-lg font-bold mb-4 text-[#004571]">Carrière & Statut</h3>
-            <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-700">
-              <div><strong>Emploi :</strong> {identity.EMPLOI}</div>
-              <div><strong>Fonction :</strong> {identity.FONCTION}</div>
-              <div><strong>Catégorie :</strong> {identity.CATEGORIE} ({formatDateFr(identity.DATE_CATEGORIE)})</div>
-              <div><strong>Échelle :</strong> {identity.ECHELLE}</div>
-              <div><strong>Échelon :</strong> {identity.ECHELON} ({formatDateFr(identity.DATE_ECHELON)})</div>
-              <div><strong>Classe :</strong> {identity.CLASSE} ({formatDateFr(identity.DATE_CLASSE)})</div>
-              <div><strong>Position :</strong> {identity.POSITION} ({formatDateFr(identity.DATE_POSITION)})</div>
-              <div><strong>Sous-Position :</strong> {identity.SOUS_POSITION} {identity.DATE_SOUS_POSITION && `(${formatDateFr(identity.DATE_SOUS_POSITION)})`}</div>
-              <div><strong>Date Recrutement :</strong> {formatDateFr(identity.DATE_RECRUTEMENT)}</div>
-              <div><strong>Date Titularisation :</strong> {formatDateFr(identity.DATE_TITULARISATION)}</div>
-              <div><strong>Date Fonction :</strong> {formatDateFr(identity.DATE_FONCTION)}</div>
-              <div><strong>Régime :</strong> {identity.REGIME}</div>
-              <div><strong>Identifiant Unique :</strong> {identity.IDENTIFIANT_UNIQUE}</div>
-            </div>
-          </div>
-
-          {identity.CONJOINT && (
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="bg-white p-6 rounded-2xl shadow-md">
-                <h3 className="text-lg font-bold mb-4 text-[#004571]">Conjoint</h3>
-                <div className="grid gap-4 text-sm text-gray-700">
-                  <div><strong>Nom :</strong> {identity.CONJOINT.CON_NOM} ({identity.CONJOINT.CON_NOMAR})</div>
-                  <div><strong>Prénom :</strong> {identity.CONJOINT.CON_PRN} ({identity.CONJOINT.CON_PRNAR})</div>
-                  <div><strong>Date de Naissance :</strong> {formatDateFr(identity.CONJOINT.CON_DATNAIS)}</div>
-                </div>
+          <div className="space-y-6 sm:space-y-8">
+            <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
+              <h3 className="text-lg font-bold mb-4 text-[#004571] flex items-center gap-2">
+                <span className="text-xl">👤</span>
+                Informations Générales
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm text-gray-700">
+                <div><strong>Nom :</strong> {identity.NOM} ({identity.NOMAR})</div>
+                <div><strong>Prénom :</strong> {identity.PRENOM} ({identity.PRENOMAR})</div>
+                <div><strong>Sexe :</strong> {identity.SEXE}</div>
+                <div><strong>Date de Naissance :</strong> {formatDateFr(identity.DATE_NAISSANCE)}</div>
+                <div><strong>CIN :</strong> {identity.CIN}</div>
+                <div><strong>Code Social :</strong> {identity.ADHERENT}</div>
+                <div><strong>Adresse :</strong> {identity.ADRESSE}</div>
+                <div><strong>Matricule :</strong> {identity.IDT_MATAG}</div>
+                <div><strong>Banque :</strong> {identity.BANQUE}</div>
+                <div><strong>RIB :</strong> {identity.RIB}</div>
+                <div><strong>Département :</strong> {identity.AFFECTATION}</div>
               </div>
-
-              {identity.ENFANTS_LISTE?.length > 0 && (
-                <div className="bg-white p-6 rounded-2xl shadow-md">
-                  <h3 className="text-lg font-bold mb-4 text-[#004571]">Enfants</h3>
-                  <ul className="text-sm text-gray-700 space-y-1">
-                    {identity.ENFANTS_LISTE.map((child, idx) => (
-                      <li key={idx}>
-                        {child.ENF_PRN} ({child.ENF_PRNAR}) — Né le {formatDateFr(child.ENF_DATNAIS)}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </div>
-          )}
 
-          <div className="bg-white p-6 rounded-2xl shadow-md text-center">
-            <h3 className="text-lg font-bold text-green-700 mb-2">Solde de Congés</h3>
-            <p className="text-4xl font-bold text-green-700">
-              {userSolde !== null ? `${userSolde} jours` : "Chargement..."}
-            </p>
+            <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
+              <h3 className="text-lg font-bold mb-4 text-[#004571] flex items-center gap-2">
+                <span className="text-xl">💼</span>
+                Carrière & Statut
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm text-gray-700">
+                <div><strong>Emploi :</strong> {identity.EMPLOI}</div>
+                <div><strong>Fonction :</strong> {identity.FONCTION}</div>
+                <div><strong>Catégorie :</strong> {identity.CATEGORIE} ({formatDateFr(identity.DATE_CATEGORIE)})</div>
+                <div><strong>Échelle :</strong> {identity.ECHELLE}</div>
+                <div><strong>Échelon :</strong> {identity.ECHELON} ({formatDateFr(identity.DATE_ECHELON)})</div>
+                <div><strong>Classe :</strong> {identity.CLASSE} ({formatDateFr(identity.DATE_CLASSE)})</div>
+                <div><strong>Position :</strong> {identity.POSITION} ({formatDateFr(identity.DATE_POSITION)})</div>
+                <div><strong>Sous-Position :</strong> {identity.SOUS_POSITION} {identity.DATE_SOUS_POSITION && `(${formatDateFr(identity.DATE_SOUS_POSITION)})`}</div>
+                <div><strong>Date Recrutement :</strong> {formatDateFr(identity.DATE_RECRUTEMENT)}</div>
+                <div><strong>Date Titularisation :</strong> {formatDateFr(identity.DATE_TITULARISATION)}</div>
+                <div><strong>Date Fonction :</strong> {formatDateFr(identity.DATE_FONCTION)}</div>
+                <div><strong>Régime :</strong> {identity.REGIME}</div>
+                <div><strong>Identifiant Unique :</strong> {identity.IDENTIFIANT_UNIQUE}</div>
+              </div>
+            </div>
+
+            {identity.CONJOINT && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8">
+                <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
+                  <h3 className="text-lg font-bold mb-4 text-[#004571] flex items-center gap-2">
+                    <span className="text-xl">💑</span>
+                    Conjoint
+                  </h3>
+                  <div className="grid gap-3 sm:gap-4 text-sm text-gray-700">
+                    <div><strong>Nom :</strong> {identity.CONJOINT.CON_NOM} ({identity.CONJOINT.CON_NOMAR})</div>
+                    <div><strong>Prénom :</strong> {identity.CONJOINT.CON_PRN} ({identity.CONJOINT.CON_PRNAR})</div>
+                    <div><strong>Date de Naissance :</strong> {formatDateFr(identity.CONJOINT.CON_DATNAIS)}</div>
+                  </div>
+                </div>
+
+                {identity.ENFANTS_LISTE?.length > 0 && (
+                  <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
+                    <h3 className="text-lg font-bold mb-4 text-[#004571] flex items-center gap-2">
+                      <span className="text-xl">👨‍👩‍👧‍👦</span>
+                      Enfants
+                    </h3>
+                    <ul className="text-sm text-gray-700 space-y-2">
+                      {identity.ENFANTS_LISTE.map((child, idx) => (
+                        <li key={idx}>
+                          {child.ENF_PRN} ({child.ENF_PRNAR}) — Né le {formatDateFr(child.ENF_DATNAIS)}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md text-center">
+              <h3 className="text-lg font-bold text-green-700 mb-2 flex items-center justify-center gap-2">
+                <span className="text-xl">📅</span>
+                Solde de Congés
+              </h3>
+              <p className="text-3xl sm:text-4xl font-bold text-green-700">
+                {userSolde !== null ? `${userSolde} jours` : "Chargement..."}
+              </p>
+            </div>
           </div>
         </>
       )}
