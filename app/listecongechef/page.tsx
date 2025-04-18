@@ -91,6 +91,8 @@ export default function ListecongechefPage() {
     });
     const result = await response.json();
     setReplacements(result.data?.usersByDepartment || []);
+    console.log("✅ Remplaçants récupérés:", result.data?.usersByDepartment);
+
   };
 
   useEffect(() => {
