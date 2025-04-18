@@ -219,9 +219,14 @@ const typeConges = [
         alert('Demande de congé envoyée avec succès !');
         router.push('/mesconges');
       }
-    } catch (error: any) {
-      setErrorDetails(`Erreur : ${error.message}`);
-      console.error('Erreur soumission congé :', error);
+    } catch (error) {
+      if (error instanceof Error) {
+        setErrorDetails(`Erreur : ${error.message}`);
+        console.error('Erreur soumission congé :', error);
+      } else {
+        setErrorDetails(`Erreur inconnue : ${String(error)}`);
+        console.error('Erreur inconnue :', error);
+      }
     }
   };
   
