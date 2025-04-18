@@ -3,11 +3,13 @@
 import Image from "next/image";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
+import Link from "next/link";
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -17,6 +19,7 @@ export default function LoginPage() {
       email,
       password,
       callbackUrl: '/dashboard',
+      remember: rememberMe,
     });
     
     if (result?.error) {
@@ -87,6 +90,21 @@ export default function LoginPage() {
               />
             </div>
 
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <input
+                  id="remember-me"
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="h-4 w-4 text-[#004571] focus:ring-[#004571] border-gray-300 rounded"
+                />
+                <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-700">
+                  Se souvenir de moi
+                </label>
+              </div>
+            </div>
+
             <button
               type="submit"
               className="w-full bg-[#004571] text-white py-3 px-4 rounded-lg font-medium hover:bg-[#003a5e] transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#004571]"
@@ -94,6 +112,15 @@ export default function LoginPage() {
               Se connecter
             </button>
           </form>
+
+          <div className="mt-6 text-center">
+            <p className="text-sm text-gray-600">
+              Vous n'avez pas de compte ?{' '}
+              <Link href="/signup" className="font-medium text-[#004571] hover:text-[#003a5e]">
+                S'inscrire
+              </Link>
+            </p>
+          </div>
 
           {/* Pied de page */}
           <div className="mt-6 text-center text-sm text-gray-500">
