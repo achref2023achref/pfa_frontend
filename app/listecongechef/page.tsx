@@ -9,6 +9,7 @@ type Conge = {
   id: number;
   nom: string;
   prenom: string;
+  matricule: string;
   datedebut: string;
   datefin: string;
   duree: number;
@@ -106,7 +107,8 @@ const formatDateFr = (dateStr: string) => {
   query {
     usersByDepartment(
       departmentId: "${session?.user.departmentId}", 
-      matricule: "${session?.user.matricule}"
+      matricule: "${selectedConge?.matricule}"
+
     ) {
       matricule
       nom
