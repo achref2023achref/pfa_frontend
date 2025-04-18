@@ -30,87 +30,95 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#004571] to-[#002b4d] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        <div className="bg-white rounded-xl shadow-2xl p-6">
-          <div className="text-center mb-4">
-            <Image
-              src="/images/oct_logo1.png"
-              alt="Logo OCT"
-              width={150}
-              height={38}
-              className="mx-auto mb-2"
-              priority
-            />
-            <h1 className="text-xl font-bold text-[#004571]">
-              Office de Commerce de la Tunisie
-            </h1>
-            <p className="text-xs text-gray-600">
-              Unité Informatique - Espace agent
-            </p>
-          </div>
+    <div className="min-h-screen relative">
+      {/* Fond avec image et overlay */}
+      <div className="absolute inset-0 bg-[url('/images/office-bg.jpg')] bg-cover bg-center">
+        <div className="absolute inset-0 bg-[#004571]/90 backdrop-blur-sm"></div>
+      </div>
 
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-600 px-3 py-2 rounded mb-3 text-xs">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors text-sm"
-                placeholder="Email"
+      {/* Contenu */}
+      <div className="relative z-10 flex items-center justify-center min-h-screen p-4">
+        <div className="w-full max-w-sm">
+          <div className="bg-white/95 backdrop-blur-sm rounded-xl shadow-2xl p-6 border border-white/20">
+            <div className="text-center mb-4">
+              <Image
+                src="/images/oct_logo1.png"
+                alt="Logo OCT"
+                width={150}
+                height={38}
+                className="mx-auto mb-2"
+                priority
               />
+              <h1 className="text-xl font-bold text-[#004571]">
+                Office de Commerce de la Tunisie
+              </h1>
+              <p className="text-xs text-gray-600">
+                Unité Informatique - Espace agent
+              </p>
             </div>
 
-            <div>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors text-sm"
-                placeholder="Mot de passe"
-              />
+            {error && (
+              <div className="bg-red-50 border border-red-200 text-red-600 px-3 py-2 rounded mb-3 text-xs">
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors text-sm bg-white/80"
+                  placeholder="Email"
+                />
+              </div>
+
+              <div>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors text-sm bg-white/80"
+                  placeholder="Mot de passe"
+                />
+              </div>
+
+              <div className="flex items-center">
+                <input
+                  id="remember-me"
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="h-3 w-3 text-[#004571] focus:ring-[#004571] border-gray-300 rounded"
+                />
+                <label htmlFor="remember-me" className="ml-2 block text-xs text-gray-700">
+                  Se souvenir de moi
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-[#004571] text-white py-2 px-3 rounded-lg text-sm font-medium hover:bg-[#003a5e] transition-colors"
+              >
+                Se connecter
+              </button>
+            </form>
+
+            <div className="mt-4 text-center">
+              <p className="text-xs text-gray-600">
+                Vous n&apos;avez pas de compte ?{' '}
+                <Link href="/signup" className="font-medium text-[#004571] hover:text-[#003a5e]">
+                  S&apos;inscrire
+                </Link>
+              </p>
             </div>
 
-            <div className="flex items-center">
-              <input
-                id="remember-me"
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-3 w-3 text-[#004571] focus:ring-[#004571] border-gray-300 rounded"
-              />
-              <label htmlFor="remember-me" className="ml-2 block text-xs text-gray-700">
-                Se souvenir de moi
-              </label>
+            <div className="mt-4 text-center text-xs text-gray-500">
+              <p>© {new Date().getFullYear()} Office de Commerce de la Tunisie</p>
             </div>
-
-            <button
-              type="submit"
-              className="w-full bg-[#004571] text-white py-2 px-3 rounded-lg text-sm font-medium hover:bg-[#003a5e] transition-colors"
-            >
-              Se connecter
-            </button>
-          </form>
-
-          <div className="mt-4 text-center">
-            <p className="text-xs text-gray-600">
-              Vous n&apos;avez pas de compte ?{' '}
-              <Link href="/signup" className="font-medium text-[#004571] hover:text-[#003a5e]">
-                S&apos;inscrire
-              </Link>
-            </p>
-          </div>
-
-          <div className="mt-4 text-center text-xs text-gray-500">
-            <p>© {new Date().getFullYear()} Office de Commerce de la Tunisie</p>
           </div>
         </div>
       </div>
