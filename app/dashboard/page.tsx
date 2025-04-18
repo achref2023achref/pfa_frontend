@@ -159,26 +159,28 @@ export default function DashboardPage() {
           </div>
 
           {identity.CONJOINT && (
-            <div className="bg-white p-6 rounded-2xl shadow-md">
-              <h3 className="text-lg font-bold mb-4 text-[#004571]">Conjoint</h3>
-              <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-700">
-                <div><strong>Nom :</strong> {identity.CONJOINT.CON_NOM} ({identity.CONJOINT.CON_NOMAR})</div>
-                <div><strong>Prénom :</strong> {identity.CONJOINT.CON_PRN} ({identity.CONJOINT.CON_PRNAR})</div>
-                <div><strong>Date de Naissance :</strong> {formatDateFr(identity.CONJOINT.CON_DATNAIS)}</div>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="bg-white p-6 rounded-2xl shadow-md">
+                <h3 className="text-lg font-bold mb-4 text-[#004571]">Conjoint</h3>
+                <div className="grid gap-4 text-sm text-gray-700">
+                  <div><strong>Nom :</strong> {identity.CONJOINT.CON_NOM} ({identity.CONJOINT.CON_NOMAR})</div>
+                  <div><strong>Prénom :</strong> {identity.CONJOINT.CON_PRN} ({identity.CONJOINT.CON_PRNAR})</div>
+                  <div><strong>Date de Naissance :</strong> {formatDateFr(identity.CONJOINT.CON_DATNAIS)}</div>
+                </div>
               </div>
-            </div>
-          )}
 
-          {identity.ENFANTS_LISTE?.length > 0 && (
-            <div className="bg-white p-6 rounded-2xl shadow-md">
-              <h3 className="text-lg font-bold mb-4 text-[#004571]">Enfants</h3>
-              <ul className="text-sm text-gray-700 space-y-1">
-                {identity.ENFANTS_LISTE.map((child, idx) => (
-                  <li key={idx}>
-                    {child.ENF_PRN} ({child.ENF_PRNAR}) — Né le {formatDateFr(child.ENF_DATNAIS)}
-                  </li>
-                ))}
-              </ul>
+              {identity.ENFANTS_LISTE?.length > 0 && (
+                <div className="bg-white p-6 rounded-2xl shadow-md">
+                  <h3 className="text-lg font-bold mb-4 text-[#004571]">Enfants</h3>
+                  <ul className="text-sm text-gray-700 space-y-1">
+                    {identity.ENFANTS_LISTE.map((child, idx) => (
+                      <li key={idx}>
+                        {child.ENF_PRN} ({child.ENF_PRNAR}) — Né le {formatDateFr(child.ENF_DATNAIS)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
 
