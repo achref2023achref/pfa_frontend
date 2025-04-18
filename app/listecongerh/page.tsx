@@ -249,7 +249,7 @@ export default function ListecongerhPage() {
     <div className="flex flex-col items-center space-y-1">
       <button
         className="text-blue-600 underline hover:text-blue-800"
-        onClick={() => window.open(conge.certificat_url, "_blank")}
+        onClick={() => window.open(conge.certificat_url, '_blank')}
       >
         Afficher
       </button>
