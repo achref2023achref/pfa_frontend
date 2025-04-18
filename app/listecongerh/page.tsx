@@ -12,9 +12,14 @@ type Conge = {
   prenom: string;
   datedebut: string;
   datefin: string;
+  datedebutchef: string;
+  datefinchef: string;
   duree: number;
   etatrh: number;
   certificat_url?: string;
+  replacementName: string;
+
+
 };
 
 export default function ListecongerhPage() {
@@ -67,7 +72,10 @@ export default function ListecongerhPage() {
       ["Prénom", conge.prenom],
       ["Date début", conge.datedebut],
       ["Date fin", conge.datefin],
-      ["Durée", `${calculateDuration(conge.datedebut, conge.datefin)} jours`],
+      ["Date début par chef", conge.datedebutchef],
+      ["Date fin par chef", conge.datefinchef],
+      ["Remplacent", conge.replacementName],
+      ["Durée", `${calculateDuration(conge.datedebutchef, conge.datefinchef)} jours`],
     ];
 
     info.forEach(([label, value]) => {
@@ -142,10 +150,13 @@ export default function ListecongerhPage() {
                     prenom
                     datedebut
                     datefin
+                    datedebutchef
+                    datefinchef
                     duree
                     etatrh
                     etatchef
                     certificat_url
+                    replacementName
                   }
                 }
               `,
@@ -252,7 +263,10 @@ export default function ListecongerhPage() {
                   <th className="px-4 py-2 border">Prénom</th>
                   <th className="px-4 py-2 border">Date début</th>
                   <th className="px-4 py-2 border">Date fin</th>
+                  <th className="px-4 py-2 border">Date début par chef</th>
+                  <th className="px-4 py-2 border">Date fin par chef</th>
                   <th className="px-4 py-2 border">Durée (jours)</th>
+                  <th className="px-4 py-2 border">Remplacent</th>
                   <th className="px-4 py-2 border">Document</th>
                   <th className="px-4 py-2 border">Actions</th>
                 </tr>
@@ -264,7 +278,11 @@ export default function ListecongerhPage() {
                     <td className="px-4 py-2 border">{conge.prenom}</td>
                     <td className="px-4 py-2 border">{formatDateFr(conge.datedebut)}</td>
                     <td className="px-4 py-2 border">{formatDateFr(conge.datefin)}</td>
+                    <td className="px-4 py-2 border">{formatDateFr(conge.datedebutchef)}</td>
+                    <td className="px-4 py-2 border">{formatDateFr(conge.datefinchef)}</td>
                     <td className="px-4 py-2 border">{calculateDuration(conge.datedebut, conge.datefin)} jours</td>
+                    <td className="px-4 py-2 border">{conge.replacementName}</td>
+
                     <td className="px-4 py-2 border text-center">
                     {conge.certificat_url !== null && conge.certificat_url !== undefined && conge.certificat_url !== "" ? (
     <div className="flex flex-col items-center space-y-1">
@@ -315,9 +333,10 @@ export default function ListecongerhPage() {
             <h3 className="text-xl font-bold mb-4 text-center">Gérer la demande</h3>
             <p><strong>Nom:</strong> {selectedConge.nom}</p>
             <p><strong>Prénom:</strong> {selectedConge.prenom}</p>
-            <p><strong>Date début:</strong> {selectedConge.datedebut.split("T")[0]}</p>
-            <p><strong>Date fin:</strong> {selectedConge.datefin.split("T")[0]}</p>
-            <p><strong>Durée:</strong> {calculateDuration(selectedConge.datedebut, selectedConge.datefin)} jours</p>
+            <p><strong>Date début:</strong> {selectedConge.datedebutchef.split("T")[0]}</p>
+            <p><strong>Date fin:</strong> {selectedConge.datefinchef.split("T")[0]}</p>
+            <p><strong>Durée:</strong> {calculateDuration(selectedConge.datedebutchef, selectedConge.datefinchef)} jours</p>
+            <p><strong>Remplacent:</strong> {selectedConge.replacementName}</p>
 
             <div className="flex justify-end mt-6 space-x-4">
               <button
