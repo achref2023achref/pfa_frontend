@@ -217,68 +217,96 @@ export default function FicheDePaiePage() {
 
   return (
     <Layout title="Fiche de paie">
-      <div className="p-6 pt-20 text-black">
-        <div className="flex gap-4 mb-6">
-          <select value={mois} onChange={(e) => setMois(e.target.value)} className="border p-2 text-black">
-            {moisOptions.map((m) => <option key={m} value={m}>{m}</option>)}
-          </select>
-          <select value={annee} onChange={(e) => setAnnee(e.target.value)} className="border p-2 text-black">
-            {Array.from({ length: 11 }, (_, i) => (new Date().getFullYear() - i)).map((a) => <option key={a} value={a}>{a}</option>)}
-          </select>
-          <button onClick={handleFetchData} className="bg-blue-600 text-white px-6 py-2 rounded">Afficher</button>
-        </div>
-
-        {identity && salaire && (
-          <div className="bg-white p-6 rounded-lg shadow space-y-6">
-            <div className="overflow-x-auto">
-              <table className="min-w-full border border-gray-300 text-center text-black">
-                <thead className="bg-teal-500 text-white font-bold">
-                  <tr>
-                    <th className="p-2 border">GAINS</th>
-                    <th className="p-2 border">Fixe</th>
-                    <th className="p-2 border">Variable</th>
-                    <th className="p-2 border">RETENUES</th>
-                    <th className="p-2 border">Fixe</th>
-                    <th className="p-2 border">Variable</th>
-                  </tr>
-                </thead>
-                <tbody className="font-semibold text-black">
-                  {(() => {
-                    const rows = [];
-                    const allGains = [...salaire.gains_fixe, ...salaire.gains_variable];
-                    const allRetenues = [...salaire.retenues_fixe, ...salaire.retenues_variable];
-                    const maxLength = Math.max(allGains.length, allRetenues.length);
-
-                    for (let i = 0; i < maxLength; i++) {
-                      const gain = allGains[i] || {};
-                      const retenue = allRetenues[i] || {};
-                      rows.push(
-                        <tr key={i}>
-                          <td className="p-2 border">{gain.ind_dsg || ""}</td>
-                          <td className="p-2 border">{gain.mvp_mnt?.toFixed(3) || ""}</td>
-                          <td className="p-2 border"></td>
-                          <td className="p-2 border">{retenue.ind_dsg || ""}</td>
-                          <td className="p-2 border">{retenue.mvp_mnt?.toFixed(3) || ""}</td>
-                          <td className="p-2 border"></td>
-                        </tr>
-                      );
-                    }
-                    return rows;
-                  })()}
-                </tbody>
-              </table>
+      <div className="p-4 sm:p-6 space-y-6">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
+          <div className="flex flex-col sm:flex-row gap-4 items-center justify-between mb-6">
+            <div className="flex gap-4 w-full sm:w-auto">
+              <select 
+                value={mois} 
+                onChange={(e) => setMois(e.target.value)} 
+                className="border border-gray-300 rounded-lg p-2 text-sm w-full sm:w-auto focus:outline-none focus:ring-2 focus:ring-[#004571]"
+              >
+                {moisOptions.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+              <select 
+                value={annee} 
+                onChange={(e) => setAnnee(e.target.value)} 
+                className="border border-gray-300 rounded-lg p-2 text-sm w-full sm:w-auto focus:outline-none focus:ring-2 focus:ring-[#004571]"
+              >
+                {Array.from({ length: 11 }, (_, i) => (new Date().getFullYear() - i)).map((a) => 
+                  <option key={a} value={a}>{a}</option>
+                )}
+              </select>
             </div>
-
-            <div className="flex justify-between mt-4">
-              <div className="text-lg font-bold">Salaire Brut : {salaire.salaire_brut.toFixed(3)} TND</div>
-              <div className="text-lg font-bold">Net à Payer : {salaire.net_a_payer.toFixed(3)} TND</div>
-            </div>
-
-            <button onClick={handleDownloadPDF} className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
-              Télécharger PDF
+            <button 
+              onClick={handleFetchData} 
+              className="bg-[#004571] text-white px-6 py-2 rounded-lg hover:bg-[#003a5e] transition-colors w-full sm:w-auto"
+            >
+              Afficher
             </button>
           </div>
-        )}
+
+          {identity && salaire && (
+            <div className="space-y-6">
+              <div className="overflow-x-auto rounded-lg border border-gray-200">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-[#004571]">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-sm font-semibold text-white">GAINS</th>
+                      <th className="px-4 py-3 text-right text-sm font-semibold text-white">Fixe</th>
+                      <th className="px-4 py-3 text-right text-sm font-semibold text-white">Variable</th>
+                      <th className="px-4 py-3 text-left text-sm font-semibold text-white">RETENUES</th>
+                      <th className="px-4 py-3 text-right text-sm font-semibold text-white">Fixe</th>
+                      <th className="px-4 py-3 text-right text-sm font-semibold text-white">Variable</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {(() => {
+                      const rows = [];
+                      const allGains = [...salaire.gains_fixe, ...salaire.gains_variable];
+                      const allRetenues = [...salaire.retenues_fixe, ...salaire.retenues_variable];
+                      const maxLength = Math.max(allGains.length, allRetenues.length);
+
+                      for (let i = 0; i < maxLength; i++) {
+                        const gain = allGains[i] || {};
+                        const retenue = allRetenues[i] || {};
+                        rows.push(
+                          <tr key={i} className="hover:bg-gray-50">
+                            <td className="px-4 py-3 text-sm text-gray-700">{gain.ind_dsg || ""}</td>
+                            <td className="px-4 py-3 text-sm text-gray-700 text-right">{gain.mvp_mnt?.toFixed(3) || ""}</td>
+                            <td className="px-4 py-3 text-sm text-gray-700 text-right"></td>
+                            <td className="px-4 py-3 text-sm text-gray-700">{retenue.ind_dsg || ""}</td>
+                            <td className="px-4 py-3 text-sm text-gray-700 text-right">{retenue.mvp_mnt?.toFixed(3) || ""}</td>
+                            <td className="px-4 py-3 text-sm text-gray-700 text-right"></td>
+                          </tr>
+                        );
+                      }
+                      return rows;
+                    })()}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="flex flex-col sm:flex-row justify-between gap-4 p-4 bg-gray-50 rounded-lg">
+                <div className="text-lg font-bold text-[#004571]">
+                  Salaire Brut : {salaire.salaire_brut.toFixed(3)} TND
+                </div>
+                <div className="text-lg font-bold text-green-600">
+                  Net à Payer : {salaire.net_a_payer.toFixed(3)} TND
+                </div>
+              </div>
+
+              <div className="flex justify-end">
+                <button 
+                  onClick={handleDownloadPDF} 
+                  className="bg-[#004571] text-white px-6 py-2 rounded-lg hover:bg-[#003a5e] transition-colors"
+                >
+                  Télécharger PDF
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </Layout>
   );
