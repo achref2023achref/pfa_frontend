@@ -72,19 +72,22 @@ export default function ListecongechefPage() {
 
     fetchConges();
   }, [session]);
+  
 
   const fetchReplacements = async () => {
     if (!session?.user.departmentId || !selectedConge?.matricule) return;
   
-    const query = `
-      query {
-        usersByDepartment(departmentId: "${session.user.departmentId}", matricule: "${selectedConge.matricule}") {
-          matricule
-          nom
-          prenom
-        }
-      }
-    `;
+    const departmentId = String(session.user.departmentId).padStart(6, "0");
+const query = `
+  query {
+    usersByDepartment(departmentId: "${departmentId}", matricule: "${selectedConge.matricule}") {
+      matricule
+      nom
+      prenom
+    }
+  }
+`;
+
   
     console.log("🧠 Query sent to server:\n", query);
   
