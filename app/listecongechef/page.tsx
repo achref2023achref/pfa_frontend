@@ -103,14 +103,18 @@ const formatDateFr = (dateStr: string) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           query: `
-            query {
-              usersByDepartment(departmentId: "${session?.user.departmentId}") {
-                matricule
-                nom
-                prenom
-              }
-            }
-          `,
+  query {
+    usersByDepartment(
+      departmentId: "${session?.user.departmentId}", 
+      matricule: "${session?.user.matricule}"
+    ) {
+      matricule
+      nom
+      prenom
+    }
+  }
+`
+,
         }),
       });
       const data = await res.json();
