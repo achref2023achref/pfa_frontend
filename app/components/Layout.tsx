@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { ReactNode, useEffect } from "react";
 
 interface LayoutProps {
@@ -13,6 +13,7 @@ interface LayoutProps {
 export default function Layout({ children, title }: LayoutProps) {
   const { data: session } = useSession();
   const router = useRouter();
+  const pathname = usePathname();
 
   const hasModule = (moduleId: number): boolean => {
     return session?.user?.modules?.some((m) => m.id === moduleId) ?? false;
@@ -58,6 +59,10 @@ export default function Layout({ children, title }: LayoutProps) {
     }
   }, [session, router, hasModule]);
 
+  const isActive = (path: string) => {
+    return pathname === path;
+  };
+
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-[#f0f4f8] to-[#e6edf2]">
       {/* Sidebar */}
@@ -69,27 +74,40 @@ export default function Layout({ children, title }: LayoutProps) {
         <div className="p-4">
           <ul className="space-y-1">
             {hasModule(1) &&
-              ["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => (
-                <li key={item}>
-                  <button
-                    onClick={() => handleNavigation(item)}
-                    className="w-full text-left p-2.5 text-sm font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-2"
-                  >
-                    <span className="w-5 h-5 flex items-center justify-center text-sm">
-                      {item === "Dashboard" && "📊"}
-                      {item === "Liste des Congés" && "📅"}
-                      {item === "Fiche de paie" && "💰"}
-                    </span>
-                    {item}
-                  </button>
-                </li>
-              ))}
+              ["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => {
+                const path = item === "Dashboard" ? "/dashboard" :
+                           item === "Liste des Congés" ? "/mesconges" :
+                           item === "Fiche de paie" ? "/fiche_de_paie" : "";
+                return (
+                  <li key={item}>
+                    <button
+                      onClick={() => handleNavigation(item)}
+                      className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+                        isActive(path)
+                          ? "bg-[#004571] text-white"
+                          : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                      }`}
+                    >
+                      <span className="w-5 h-5 flex items-center justify-center text-sm">
+                        {item === "Dashboard" && "📊"}
+                        {item === "Liste des Congés" && "📅"}
+                        {item === "Fiche de paie" && "💰"}
+                      </span>
+                      {item}
+                    </button>
+                  </li>
+                );
+              })}
 
             {hasModule(3) && (
               <li>
                 <button
                   onClick={() => router.push("/listecongerh")}
-                  className="w-full text-left p-2.5 text-sm font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-2"
+                  className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+                    isActive("/listecongerh")
+                      ? "bg-[#004571] text-white"
+                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                  }`}
                 >
                   <span className="w-5 h-5 flex items-center justify-center text-sm">👥</span>
                   Liste Congés RH
@@ -101,7 +119,11 @@ export default function Layout({ children, title }: LayoutProps) {
               <li>
                 <button
                   onClick={() => router.push("/liste_users")}
-                  className="w-full text-left p-2.5 text-sm font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-2"
+                  className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+                    isActive("/liste_users")
+                      ? "bg-[#004571] text-white"
+                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                  }`}
                 >
                   <span className="w-5 h-5 flex items-center justify-center text-sm">👤</span>
                   Liste users
@@ -113,7 +135,11 @@ export default function Layout({ children, title }: LayoutProps) {
               <li>
                 <button
                   onClick={() => router.push("/listecongechef")}
-                  className="w-full text-left p-2.5 text-sm font-medium text-gray-600 rounded-lg hover:bg-[#004571] hover:text-white transition-colors flex items-center gap-2"
+                  className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+                    isActive("/listecongechef")
+                      ? "bg-[#004571] text-white"
+                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                  }`}
                 >
                   <span className="w-5 h-5 flex items-center justify-center text-sm">👨‍💼</span>
                   Liste Congés Chef
