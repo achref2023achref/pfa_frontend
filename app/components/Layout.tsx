@@ -56,7 +56,7 @@ export default function Layout({ children, title }: LayoutProps) {
       localStorage.clear();
       router.push("/");
     }
-  }, [session, router]);
+  }, [session, router, hasModule]);
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-blue-50 to-white">

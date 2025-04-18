@@ -106,7 +106,7 @@ const query = `
 
   useEffect(() => {
     if (selectedConge) fetchReplacements();
-  }, [selectedConge]);
+  }, [selectedConge, fetchReplacements]);
 
   const openModal = (conge: Conge) => {
     setSelectedConge(conge);

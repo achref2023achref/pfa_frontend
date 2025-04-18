@@ -144,7 +144,7 @@ export default function CombinedCongesPage() {
     };
 
     fetchData();
-  }, [session]);
+  }, [session, mapTypeLabelAr]);
 
   const filtered = combined.filter((c) => {
     const d1 = c.type === "conge" ? c.datedebut : c.mvc_datdeb;

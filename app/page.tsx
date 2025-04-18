@@ -26,10 +26,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleSignUp = () => {
-    window.location.href = '/signup'; // Redirect to the sign-up page
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#004571] to-[#002b4d] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
