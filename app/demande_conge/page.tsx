@@ -55,6 +55,9 @@ const typeConges = [
   { id: 96, fr: "Régul, absence", ar: "تسوية غياب" },
 ];
 
+const hasModule = (moduleId: number): boolean => {
+  return session?.user?.modules?.some((m) => m.id === moduleId) ?? false;
+};
 
   const handleNavigation = (item: string) => {
     if (item === 'Liste des Congés') {
@@ -254,29 +257,37 @@ const typeConges = [
     </li>
   ))}
 
-  {/* ✅ Show if isValidator is true */}
-  {session?.user?.isValidator && (
-    <li>
-      <button
-        onClick={() => router.push("/listecongerh")}
-        className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
-      >
-        Liste Congés RH
-      </button>
-    </li>
-  )}
+  {/* ✅ Show if user has module ID 3 (Validateur RH) */}
+{hasModule(3) && (
+  <li>
+    <button
+      onClick={() => router.push("/listecongerh")}
+      className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
+    >
+      Liste Congés RH
+    </button>
+  </li>
+)}
 
-  {/* ✅ Show if role is chef */}
-  {session?.user?.role === "chef" && (
-    <li>
-      <button
-        onClick={() => router.push("/listecongechef")}
-        className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
-      >
-        Liste Congés Chef
-      </button>
-    </li>
-  )}
+{/* ✅ Show if user has module ID 2 (Chef) */}
+{hasModule(2) && (
+  <li>
+    <button
+      onClick={() => router.push("/listecongechef")}
+      className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
+    >
+      Liste Congés Chef
+    </button>
+  </li>
+)}
+
+{/* 🔜 Future feature: Module ID 4 (DMB) */}
+{hasModule(4) && (
+  <li>
+    {/* Future: add navigation to ListeCongesDMB or other */}
+  </li>
+)}
+
 </ul>
 
       </nav>

@@ -13,6 +13,7 @@ declare module 'next-auth' {
     department: string;
     departmentId: string;     // ✅ New
     isValidator: boolean;     // ✅ New
+    modules: { id: number; name: string }[];
   }
 
   interface Session {
@@ -27,6 +28,7 @@ declare module 'next-auth' {
       departmentId: string;   // ✅ New
       isValidator: boolean;   // ✅ New
       accessToken?: string;
+      modules: { id: number; name: string }[];
     };
   }
 }
@@ -54,16 +56,20 @@ const authOptions: NextAuthOptions = {
                     token_type
                     expires_in
                     user {
-                      id
-                      nom
-                      prenom
-                      email
-                      matricule
-                      role
-                      department
-                      departmentId
-                      isValidator
-                    }
+                          id
+                          nom
+                          prenom
+                          email
+                          matricule
+                          department
+                          departmentId
+                          isValidator
+                          modules {
+                            id
+                            name
+                              }
+                          }
+
                   }
                 }
               `,
@@ -99,6 +105,8 @@ const authOptions: NextAuthOptions = {
             departmentId: user.departmentId ?? "",
             isValidator: Boolean(user.isValidator), // ✅ safe boolean
             accessToken: token,
+            modules: user.modules || [],
+
           };
         } catch (err) {
           console.error("❌ Exception in authorize():", err);
@@ -131,6 +139,8 @@ const authOptions: NextAuthOptions = {
           departmentId: user.departmentId ?? "",
           isValidator: Boolean(user.isValidator),
           accessToken: user.accessToken,
+          modules: user.modules || [],
+
         };
       }
       console.log("🧠 JWT callback - token (no new user):", token);
@@ -152,6 +162,8 @@ const authOptions: NextAuthOptions = {
         departmentId: token.departmentId as string,
         isValidator: token.isValidator as boolean,
         accessToken: token.accessToken as string,
+        modules: (token.modules as { id: number; name: string }[]) || [],
+
       };
       console.log("💾 SESSION callback - session.user:", session.user);
       return session;
