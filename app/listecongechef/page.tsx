@@ -74,6 +74,7 @@ const formatDateFr = (dateStr: string) => {
                     id
                     nom
                     prenom
+                    matricule
                     datedebut
                     datefin
                     duree
