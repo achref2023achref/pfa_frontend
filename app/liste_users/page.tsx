@@ -116,10 +116,10 @@ export default function ListeUsersPage() {
            {hasModule(5) && (
             <li>
               <button
-                onClick={() => router.push("/listecongerh")}
+                onClick={() => router.push("/liste_users")}
                 className="w-full text-left p-3 font-semibold text-gray-700 rounded-lg hover:bg-[#004571] hover:text-white"
               >
-                Liste Congés RH
+                Liste users
               </button>
             </li>
           )}
