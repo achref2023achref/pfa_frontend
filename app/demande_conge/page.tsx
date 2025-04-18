@@ -182,112 +182,140 @@ export default function DemandecongePage() {
 
   return (
     <Layout title="Demande Congé">
-      <div className="p-6 pt-6 text-black">
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          <form onSubmit={handleSubmit}>
-            <div className="mb-4 flex flex-col">
-              <label className="block mb-2">Start Date:</label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="p-2 border rounded transition bg-white hover:bg-blue-100"
-                required
-              />
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="p-2 border rounded mt-2 transition bg-white hover:bg-blue-100"
-                required
-              />
-            </div>
+      <div className="p-6">
+        <div className="bg-white rounded-xl shadow-lg p-6 max-w-2xl mx-auto">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-[#004571] mb-2">Demande de Congé</h2>
+            <p className="text-sm text-gray-600">Veuillez remplir les informations ci-dessous pour votre demande de congé</p>
+          </div>
 
-            <div className="mb-4 flex flex-col">
-              <label className="block mb-2">Durée (jours):</label>
-              <input
-                type="text"
-                value={duration}
-                readOnly
-                className="p-2 border rounded bg-gray-200"
-              />
-            </div>
-
-            <div className="mb-4 flex flex-col">
-              <label className="block mb-2">Type de congé:</label>
-              <select
-                value={typeCongeId}
-                onChange={(e) => setTypeCongeId(Number(e.target.value))}
-                className="p-2 border rounded bg-white hover:bg-blue-100"
-              >
-                {typeConges.map((type) => (
-                  <option key={type.id} value={type.id}>
-                    {type.fr} - {type.ar}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="mb-4 flex flex-col">
-              <label className="block mb-2">Type de jour:</label>
-              <select
-                value={leaveType}
-                onChange={(e) => setLeaveType(e.target.value)}
-                className="p-2 border rounded bg-white hover:bg-blue-100"
-              >
-                <option value="full day">Journée complète</option>
-                <option value="half day">Demi-journée</option>
-              </select>
-            </div>
-
-            {leaveType === "half day" && (
-              <div className="mb-4 flex flex-col">
-                <label className="block mb-2">Choix demi-journée :</label>
-                <div className="flex gap-4">
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      value="day"
-                      checked={halfDayChoice === "day"}
-                      onChange={(e) => setHalfDayChoice(e.target.value)}
-                    />
-                    Matin
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      value="night"
-                      checked={halfDayChoice === "night"}
-                      onChange={(e) => setHalfDayChoice(e.target.value)}
-                    />
-                    Après-midi
-                  </label>
-                </div>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">Date de début</label>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
+                  required
+                />
               </div>
-            )}
 
-            <div className="mb-4 flex flex-col">
-              <label className="block mb-2">Certificat (si nécessaire):</label>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">Date de fin</label>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">Durée (jours)</label>
+                <input
+                  type="text"
+                  value={duration}
+                  readOnly
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">Type de congé</label>
+                <select
+                  value={typeCongeId}
+                  onChange={(e) => setTypeCongeId(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
+                >
+                  {typeConges.map((type) => (
+                    <option key={type.id} value={type.id}>
+                      {type.fr} - {type.ar}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">Type de jour</label>
+                <select
+                  value={leaveType}
+                  onChange={(e) => setLeaveType(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
+                >
+                  <option value="full day">Journée complète</option>
+                  <option value="half day">Demi-journée</option>
+                </select>
+              </div>
+
+              {leaveType === "half day" && (
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-700">Choix demi-journée</label>
+                  <div className="flex gap-4">
+                    <label className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        value="day"
+                        checked={halfDayChoice === "day"}
+                        onChange={(e) => setHalfDayChoice(e.target.value)}
+                        className="text-[#004571] focus:ring-[#004571]"
+                      />
+                      <span className="text-sm">Matin</span>
+                    </label>
+                    <label className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        value="night"
+                        checked={halfDayChoice === "night"}
+                        onChange={(e) => setHalfDayChoice(e.target.value)}
+                        className="text-[#004571] focus:ring-[#004571]"
+                      />
+                      <span className="text-sm">Après-midi</span>
+                    </label>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">Certificat (si nécessaire)</label>
               <input
                 type="file"
                 accept=".pdf,.jpg,.jpeg,.png"
                 onChange={(e) => {
                   if (e.target.files?.[0]) setCertificatFile(e.target.files[0]);
                 }}
-                className="p-2 border rounded bg-white hover:bg-blue-100"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-[#004571] file:text-white hover:file:bg-[#003a5e]"
               />
             </div>
 
-            {errorMessage && <div className="mb-4 text-red-500 font-semibold">{errorMessage}</div>}
-            {errorDetails && <div className="mb-4 text-red-500 font-semibold">{errorDetails}</div>}
+            {errorMessage && (
+              <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm">
+                {errorMessage}
+              </div>
+            )}
 
-            <div className="flex justify-center">
+            {errorDetails && (
+              <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm">
+                {errorDetails}
+              </div>
+            )}
+
+            <div className="flex justify-end">
               <button
                 type="submit"
                 disabled={!!errorMessage}
-                className={`p-2 rounded ${
-                  errorMessage ? "bg-gray-400 cursor-not-allowed" : "bg-blue-500 hover:bg-blue-600"
-                } text-white font-semibold`}
+                className={`px-6 py-2 rounded-lg font-medium text-white transition-colors ${
+                  errorMessage 
+                    ? "bg-gray-400 cursor-not-allowed" 
+                    : "bg-[#004571] hover:bg-[#003a5e]"
+                }`}
               >
                 Enregistrer
               </button>
