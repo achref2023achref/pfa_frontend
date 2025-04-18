@@ -47,7 +47,7 @@ export default function LoginPage() {
               Office de Commerce de la Tunisie
             </h1>
             <p className="text-sm text-gray-600">
-              Unité Informatique - Système de Gestion des Ressources Humaines
+              Unité Informatique - Espace agent
             </p>
           </div>
 
@@ -115,9 +115,9 @@ export default function LoginPage() {
 
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600">
-              Vous n'avez pas de compte ?{' '}
+              Vous n&apos;avez pas de compte ?{' '}
               <Link href="/signup" className="font-medium text-[#004571] hover:text-[#003a5e]">
-                S'inscrire
+                S&apos;inscrire
               </Link>
             </p>
           </div>
