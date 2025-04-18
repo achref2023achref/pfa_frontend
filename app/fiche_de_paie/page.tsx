@@ -65,9 +65,7 @@ type SalaireData = {
 };
 
 
-const hasModule = (moduleId: number): boolean => {
-  return session?.user?.modules?.some((m) => m.id === moduleId) ?? false;
-};
+
 
 const moisOptions = [
   "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
@@ -89,6 +87,9 @@ export default function FicheDePaiePage() {
     if (!dateStr) return "";
     const [year, month, day] = dateStr.split(" ")[0].split("-");
     return `${day}/${month}/${year}`;
+  };
+  const hasModule = (moduleId: number): boolean => {
+    return session?.user?.modules?.some((m) => m.id === moduleId) ?? false;
   };
   const handleFetchData = async () => {
     if (!session?.user?.matricule) return;
