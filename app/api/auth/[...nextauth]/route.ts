@@ -6,7 +6,6 @@ declare module 'next-auth' {
     id: string;
     nom: string;
     prenom: string;
-    position: string;
     email: string;
     matricule: string;
     accessToken?: string;
@@ -25,7 +24,6 @@ declare module 'next-auth' {
       id: string;
       nom: string;
       prenom: string;
-      position: string;
       email: string;
       matricule: string;
       role: string;
@@ -65,7 +63,7 @@ const authOptions: NextAuthOptions = {
                           id
                           nom
                           prenom
-                          position
+                        
                           email
                           matricule
                           department
@@ -106,7 +104,6 @@ const authOptions: NextAuthOptions = {
             id: String(user.id),
             nom: user.nom || "",
             prenom: user.prenom || "",
-            position: user.position || "",
             email: user.email || "",
             matricule: user.matricule || "",
             role: user.role || "employe",
@@ -142,7 +139,6 @@ const authOptions: NextAuthOptions = {
           id: user.id,
           nom: user.nom,
           prenom: user.prenom,
-          position: user.position,
           email: user.email,
           matricule: user.matricule,
           role: user.role,
@@ -167,7 +163,6 @@ const authOptions: NextAuthOptions = {
         id: token.id as string,
         nom: token.nom as string,
         prenom: token.prenom as string,
-        position: token.position as string,
         email: token.email as string,
         matricule: token.matricule as string,
         role: token.role as string,

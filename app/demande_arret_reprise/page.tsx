@@ -3,16 +3,14 @@
 import Layout from "@/components/Layout";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useState,  } from "react";
+import { useEffect, useState } from "react";
 
 export default function DemandeArretReprisePage() {
   const { data: session } = useSession();
   const router = useRouter();
 
   const [position, setPosition] = useState("");
-  const positionFromSession = session?.user?.position ?? "";
-  const finalPosition = positionFromSession || position;
-    const [reason, setReason] = useState("");
+  const [reason, setReason] = useState("");
   const [dateTime, setDateTime] = useState("");
   const [typeArret, setTypeArret] = useState(0);
   const [file, setFile] = useState<File | null>(null);
@@ -20,6 +18,34 @@ export default function DemandeArretReprisePage() {
   const employeeName = `${session?.user?.prenom ?? ""} ${session?.user?.nom ?? ""}`;
   const department = session?.user?.department ?? "";
   const departmentId = session?.user?.departmentId ?? "";
+
+  // 🆕 Fetch position using ficheIdentite query
+  useEffect(() => {
+    const fetchPosition = async () => {
+      if (!session?.user?.matricule) return;
+
+      try {
+        const res = await fetch("http://172.20.200.10/graphql", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: `query {
+              ficheIdentite(idt_matag: "${session.user.matricule}") {
+                POSITION
+              }
+            }`,
+          }),
+        });
+
+        const result = await res.json();
+        setPosition(result?.data?.ficheIdentite?.POSITION ?? "");
+      } catch (err) {
+        console.error("Erreur de récupération de la position:", err);
+      }
+    };
+
+    fetchPosition();
+  }, [session]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,13 +117,11 @@ export default function DemandeArretReprisePage() {
           <div>
             <label className="block font-medium text-gray-700">Poste</label>
             <input
-  type="text"
-  value={finalPosition}
-  onChange={(e) => setPosition(e.target.value)}
-  className={`w-full border px-3 py-2 rounded ${positionFromSession ? "bg-gray-100" : ""}`}
-  readOnly={!!positionFromSession}
-/>
-
+              type="text"
+              value={position}
+              readOnly
+              className="w-full border px-3 py-2 rounded bg-gray-100"
+            />
           </div>
 
           <div>
