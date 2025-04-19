@@ -46,7 +46,17 @@ export default function DemandeArretReprisePage() {
 
     fetchPosition();
   }, [session]);
-
+  const formatDateTimeForGraphQL = (isoString: string) => {
+    const date = new Date(isoString);
+    const yyyy = date.getFullYear();
+    const mm = String(date.getMonth() + 1).padStart(2, "0");
+    const dd = String(date.getDate()).padStart(2, "0");
+    const hh = String(date.getHours()).padStart(2, "0");
+    const min = String(date.getMinutes()).padStart(2, "0");
+    const ss = "00";
+    return `${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`;
+  };
+  
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!session) return;
@@ -63,7 +73,7 @@ export default function DemandeArretReprisePage() {
             departmentId: "${departmentId}",
             matricule: "${session.user.matricule}",
             reason: "${reason}",
-            date_time: "${dateTime}:00",
+            date_time: "${formatDateTimeForGraphQL(dateTime)}",
             type_arret: ${typeArret},
             document: $document
           ) {
