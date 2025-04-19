@@ -75,23 +75,18 @@ export default function Layout({ children, title }: LayoutProps) {
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-[#f0f4f8] to-[#e6edf2]">
       {/* Sidebar */}
-      <nav className="w-56 bg-[#f8fafc] border-r border-gray-200 min-h-screen fixed left-0 top-0 z-20 overflow-y-auto max-h-screen">
-      <div className="p-4 border-b border-gray-200">
+      <nav className="w-56 bg-[#f8fafc] border-r border-gray-200 min-h-screen fixed left-0 top-0 z-20">
+        <div className="p-4 border-b border-gray-200">
           <Image src="/images/oct_logo1.png" alt="Logo OCT" width={140} height={30} priority />
         </div>
 
         <div className="p-4">
           <ul className="space-y-1">
-          {hasModule(1) &&
-  ["Dashboard", "Liste des Congés", "Fiche de paie", "Liste des Arrêts/Reprises", "Mes Demandes Voiture"].map((item) => {
-    const path =
-      item === "Dashboard" ? "/dashboard" :
-      item === "Liste des Congés" ? "/mesconges" :
-      item === "Fiche de paie" ? "/fiche_de_paie" :
-      item === "Liste des Arrêts/Reprises" ? "/mes_arrets_reprises" :
-      item === "Mes Demandes Voiture" ? "/mes_demandes_voiture" : "";
-
-
+            {hasModule(1) &&
+              ["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => {
+                const path = item === "Dashboard" ? "/dashboard" :
+                           item === "Liste des Congés" ? "/mesconges" :
+                           item === "Fiche de paie" ? "/fiche_de_paie" : "";
                 return (
                   <li key={item}>
                     <button
@@ -102,52 +97,32 @@ export default function Layout({ children, title }: LayoutProps) {
                           : "text-gray-600 hover:bg-[#004571] hover:text-white"
                       }`}
                     >
-<span className="w-5 h-5 flex items-center justify-center text-sm">
-  {item === "Dashboard" && "📊"}
-  {item === "Liste des Congés" && "📅"}
-  {item === "Fiche de paie" && "💰"}
-  {item === "Liste des Arrêts/Reprises" && "🛑"}
-  {item === "Mes Demandes Voiture" && "🚗"}
-
-</span>
-
+                      <span className="w-5 h-5 flex items-center justify-center text-sm">
+                        {item === "Dashboard" && "📊"}
+                        {item === "Liste des Congés" && "📅"}
+                        {item === "Fiche de paie" && "💰"}
+                      </span>
                       {item}
                     </button>
                   </li>
                 );
               })}
 
-{hasModule(3) && (
-  <>
-    <li>
-      <button
-        onClick={() => router.push("/listecongerh")}
-        className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
-          isActive("/listecongerh")
-            ? "bg-[#004571] text-white"
-            : "text-gray-600 hover:bg-[#004571] hover:text-white"
-        }`}
-      >
-        <span className="w-5 h-5 flex items-center justify-center text-sm">👥</span>
-        Liste Congés RH
-      </button>
-    </li>
-    <li>
-      <button
-        onClick={() => router.push("/liste_arret_reprise_rh")}
-        className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
-          isActive("/liste_arret_reprise_rh")
-            ? "bg-[#004571] text-white"
-            : "text-gray-600 hover:bg-[#004571] hover:text-white"
-        }`}
-      >
-        <span className="w-5 h-5 flex items-center justify-center text-sm">📋</span>
-        Liste Arrêts RH
-      </button>
-    </li>
-  </>
-)}
-
+            {hasModule(3) && (
+              <li>
+                <button
+                  onClick={() => router.push("/listecongerh")}
+                  className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+                    isActive("/listecongerh")
+                      ? "bg-[#004571] text-white"
+                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                  }`}
+                >
+                  <span className="w-5 h-5 flex items-center justify-center text-sm">👥</span>
+                  Liste Congés RH
+                </button>
+              </li>
+            )}
 
             {session?.user?.isSuperAdmin && (
               <li>
@@ -165,77 +140,26 @@ export default function Layout({ children, title }: LayoutProps) {
               </li>
             )}
 
-{hasModule(2) && (
-  <>
-    <li>
-      <button
-        onClick={() => router.push("/listecongechef")}
-        className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
-          isActive("/listecongechef")
-            ? "bg-[#004571] text-white"
-            : "text-gray-600 hover:bg-[#004571] hover:text-white"
-        }`}
-      >
-        <span className="w-5 h-5 flex items-center justify-center text-sm">👨‍💼</span>
-        Liste Congés Chef
-      </button>
-    </li>
-    <li>
-  <button
-    onClick={() => router.push("/liste_demandes_voiture_chef")}
-    className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
-      isActive("/liste_demandes_voiture_chef")
-        ? "bg-[#004571] text-white"
-        : "text-gray-600 hover:bg-[#004571] hover:text-white"
-    }`}
-  >
-    <span className="w-5 h-5 flex items-center justify-center text-sm">🚘</span>
-    Liste Demandes Voiture (Chef)
-  </button>
-</li>
-    <li>
-      <button
-        onClick={() => router.push("/liste_arret_reprise_chef")}
-        className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
-          isActive("/liste_arret_reprise_chef")
-            ? "bg-[#004571] text-white"
-            : "text-gray-600 hover:bg-[#004571] hover:text-white"
-        }`}
-      >
-        <span className="w-5 h-5 flex items-center justify-center text-sm">🧾</span>
-        Liste Arrêts Chef
-      </button>
-    </li>
-  </>
-)}
+            {hasModule(2) && (
+              <li>
+                <button
+                  onClick={() => router.push("/listecongechef")}
+                  className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+                    isActive("/listecongechef")
+                      ? "bg-[#004571] text-white"
+                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                  }`}
+                >
+                  <span className="w-5 h-5 flex items-center justify-center text-sm">👨‍💼</span>
+                  Liste Congés Chef
+                </button>
+              </li>
+            )}
 
-{hasModule(4) && (
-  <li>
-    <button
-      onClick={() => router.push("/liste_demandes_voiture_dmb")}
-      className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
-        isActive("/liste_demandes_voiture_dmb")
-          ? "bg-[#004571] text-white"
-          : "text-gray-600 hover:bg-[#004571] hover:text-white"
-      }`}
-    >
-      <span className="w-5 h-5 flex items-center justify-center text-sm">🛻</span>
-      Liste Demandes Voiture (DMB)
-    </button>
-  </li>
-)}
-
+            {hasModule(4) && (
+              <li>{/* Future: ListeCongesDMB */}</li>
+            )}
           </ul>
-        </div>
-
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200">
-          <button
-            onClick={handleDisconnect}
-            className="w-full p-2.5 text-sm font-medium text-gray-600 rounded-lg hover:bg-red-50 hover:text-red-600 transition-colors flex items-center gap-2"
-          >
-            <span className="w-5 h-5 flex items-center justify-center text-sm">🚪</span>
-            Déconnexion
-          </button>
         </div>
       </nav>
 
@@ -259,6 +183,13 @@ export default function Layout({ children, title }: LayoutProps) {
                 <p className="text-xs text-gray-500">{session?.user?.matricule}</p>
               </div>
             </div>
+            <button
+              onClick={handleDisconnect}
+              className="p-2 text-gray-600 hover:text-red-600 transition-colors"
+              title="Déconnexion"
+            >
+              <span className="text-xl">🚪</span>
+            </button>
           </div>
         </header>
         <div className="p-6">
