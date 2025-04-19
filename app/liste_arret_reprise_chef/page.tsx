@@ -103,7 +103,13 @@ export default function ListeArretRepriseRHPage() {
               <tr key={item.id} className="text-black">
                 <td className="px-4 py-2 border">{item.employee_name}</td>
                 <td className="px-4 py-2 border">{item.position}</td>
-                <td className="px-4 py-2 border">{item.type_arret === 0 ? "Arrêt" : "Reprise"}</td>
+                <td className="px-4 py-2 border">
+  {item.type_arret === 0
+    ? "Arrêt"
+    : item.type_arret === 1
+    ? "Reprise"
+    : "Autorisation de Sortir"}
+</td>
                 <td className="px-4 py-2 border">{item.reason}</td>
                 <td className="px-4 py-2 border">{formatDateFr(item.date_time)}</td>
                 <td className="px-4 py-2 border text-center">

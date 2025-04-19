@@ -108,7 +108,13 @@ export default function ListeArretReprisePage() {
               {filtered.map((a, i) => (
                 <tr key={i} className="text-center border text-black bg-white hover:bg-gray-50">
                   <td className="px-4 py-2 border">{formatDateFr(a.date_time)}</td>
-                  <td className="px-4 py-2 border">{a.type_arret === 0 ? "Arrêt" : "Reprise"}</td>
+                  <td className="px-4 py-2 border">
+  {a.type_arret === 0
+    ? "Arrêt"
+    : a.type_arret === 1
+    ? "Reprise"
+    : "Autorisation de Sortir"}
+</td>
                   <td className="px-4 py-2 border">{a.reason}</td>
                   <td className="px-4 py-2 border">{a.status_chef === 1 ? "✅" : "⏳"}</td>
                   <td className="px-4 py-2 border">{a.status_rh === 1 ? "✅" : "⏳"}</td>

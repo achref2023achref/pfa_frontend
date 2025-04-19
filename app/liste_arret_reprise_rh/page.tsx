@@ -88,7 +88,13 @@ export default function ListeArretRepriseRH() {
                 <td className="border px-2 py-1">{a.position}</td>
                 <td className="border px-2 py-1">{a.department}</td>
                 <td className="border px-2 py-1">{formatDate(a.date_time)}</td>
-                <td className="border px-2 py-1">{a.type_arret === 0 ? "Arrêt" : "Reprise"}</td>
+                <td className="border px-2 py-1">
+  {a.type_arret === 0
+    ? "Arrêt"
+    : a.type_arret === 1
+    ? "Reprise"
+    : "Autorisation de Sortir"}
+</td>
                 <td className="border px-2 py-1">{a.reason}</td>
                 <td className="border px-2 py-1 text-center">
   {a.documents && a.documents.length > 0 ? (
