@@ -58,7 +58,7 @@ export default function ListeArretRepriseRH() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        query: `mutation { updateStatusRH(id: ${selected.id}, status_rh: true) { id status_rh } }`,
+        query: `mutation { updateStatusRH(id: ${selected.id}, status_rh: 1) { id status_rh } }`,
       }),
     });
     setArrets(prev => prev.map(a => a.id === selected.id ? { ...a, status_rh: true } : a));

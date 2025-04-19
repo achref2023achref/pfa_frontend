@@ -62,8 +62,8 @@ export default function ListeArretRepriseRHPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           query: `mutation {
-            updateStatusRH(id: ${id}, status_rh: true) {
-              id status_rh
+            updateStatusChef(id: ${id}, status_chef: 1) {
+              id status_chef
             }
           }`,
         }),
