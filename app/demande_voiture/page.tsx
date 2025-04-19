@@ -5,11 +5,18 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+interface UserMinimal {
+  matricule: string;
+  nom: string;
+  prenom: string;
+}
+
 export default function DemandeVoiturePage() {
   const { data: session } = useSession();
   const router = useRouter();
-  const [users, setUsers] = useState<{ matricule: string; nom: string; prenom: string }[]>([]);
 
+  const [users, setUsers] = useState<UserMinimal[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [dateDebut, setDateDebut] = useState("");
   const [dateFin, setDateFin] = useState("");
   const [accompagnant, setAccompagnant] = useState("");
@@ -28,9 +35,10 @@ export default function DemandeVoiturePage() {
     const ss = "00";
     return `${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`;
   };
+
   useEffect(() => {
-    if (!session?.user?.departmentId || !session.user.matricule) return;
-  
+    if (!session?.user?.matricule) return;
+
     const fetchUsers = async () => {
       const res = await fetch("http://172.20.200.10/graphql", {
         method: "POST",
@@ -47,13 +55,14 @@ export default function DemandeVoiturePage() {
           `,
         }),
       });
-  
+
       const result = await res.json();
       setUsers(result?.data?.activeUsers ?? []);
     };
-  
+
     fetchUsers();
   }, [session]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!session) return;
@@ -80,8 +89,6 @@ export default function DemandeVoiturePage() {
     });
 
     const result = await res.json();
-    console.log("🧾 Résultat mutation:", result);
-
     if (result.errors) {
       alert("❌ Erreur lors de la création de la demande.");
       console.error(result.errors);
@@ -90,6 +97,10 @@ export default function DemandeVoiturePage() {
       router.push("/mes_demandes_voiture");
     }
   };
+
+  const filteredUsers = users.filter(user =>
+    `${user.prenom} ${user.nom}`.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <Layout title="Demande de Voiture">
@@ -118,21 +129,27 @@ export default function DemandeVoiturePage() {
           </div>
 
           <div>
-  <label className="block font-medium text-gray-700">Accompagnant (facultatif)</label>
-  <select
-    value={accompagnant}
-    onChange={(e) => setAccompagnant(e.target.value)}
-    className="w-full border px-3 py-2 rounded"
-  >
-    <option value="">-- Aucun --</option>
-    {users.map((user) => (
-      <option key={user.matricule} value={`${user.prenom} ${user.nom}`}>
-        {user.prenom} {user.nom}
-      </option>
-    ))}
-  </select>
-</div>
-
+            <label className="block font-medium text-gray-700">Accompagnant (facultatif)</label>
+            <input
+              type="text"
+              placeholder="Rechercher..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full mb-2 border px-3 py-2 rounded"
+            />
+            <select
+              value={accompagnant}
+              onChange={(e) => setAccompagnant(e.target.value)}
+              className="w-full border px-3 py-2 rounded"
+            >
+              <option value="">-- Aucun --</option>
+              {filteredUsers.map((user) => (
+                <option key={user.matricule} value={`${user.prenom} ${user.nom}`}>
+                  {user.prenom} {user.nom}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <button
             type="submit"
