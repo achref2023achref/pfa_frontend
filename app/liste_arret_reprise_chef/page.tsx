@@ -11,7 +11,7 @@ interface ArretReprise {
   reason: string;
   date_time: string;
   type_arret: number;
-  document: string | null;
+  documents?: string[];
   status_rh: boolean;
 }
 
@@ -42,7 +42,7 @@ export default function ListeArretRepriseRHPage() {
               reason
               status_chef
               status_rh
-              status_rh
+              documents
             }
           }`,
           
@@ -107,19 +107,33 @@ export default function ListeArretRepriseRHPage() {
                 <td className="px-4 py-2 border">{item.reason}</td>
                 <td className="px-4 py-2 border">{formatDateFr(item.date_time)}</td>
                 <td className="px-4 py-2 border text-center">
-                  {item.document ? (
-                    <a
-                      href={item.document}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-600 underline hover:text-blue-800"
-                    >
-                      Afficher
-                    </a>
-                  ) : (
-                    <span className="text-gray-500 italic">Aucun</span>
-                  )}
-                </td>
+  {item.documents && item.documents.length > 0 ? (
+    <div className="flex flex-col items-center space-y-1">
+      {item.documents.map((doc, idx) => (
+        <div key={idx} className="flex gap-2">
+          <button
+            className="text-blue-600 underline hover:text-blue-800"
+            onClick={() =>
+              window.open(`http://172.20.200.10/storage/arret_reprise/${doc}`, "_blank")
+            }
+          >
+            Afficher {idx + 1}
+          </button>
+          <a
+            href={`http://172.20.200.10/storage/arret_reprise/${doc}`}
+            download
+            className="text-green-600 underline hover:text-green-800"
+          >
+            Télécharger
+          </a>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <span className="text-gray-500 italic">Aucun</span>
+  )}
+</td>
+
                 <td className="px-4 py-2 border text-center">
                   {item.status_rh ? (
                     <span className="text-green-600 font-semibold">Accepté</span>
