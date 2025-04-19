@@ -26,6 +26,8 @@ export default function Layout({ children, title }: LayoutProps) {
       "Fiche de paie": "/fiche_de_paie",
       "Congé Maladie": "/conge_maladie",
       "Liste des Arrêts/Reprises": "/mes_arrets_reprises", 
+      "Mes Demandes Voiture": "/mes_demandes_voiture",
+
     };
     
     router.push(paths[item] || "/");
@@ -78,12 +80,14 @@ export default function Layout({ children, title }: LayoutProps) {
         <div className="p-4">
           <ul className="space-y-1">
           {hasModule(1) &&
-  ["Dashboard", "Liste des Congés", "Fiche de paie", "Liste des Arrêts/Reprises"].map((item) => {
+  ["Dashboard", "Liste des Congés", "Fiche de paie", "Liste des Arrêts/Reprises", "Mes Demandes Voiture"].map((item) => {
     const path =
       item === "Dashboard" ? "/dashboard" :
       item === "Liste des Congés" ? "/mesconges" :
       item === "Fiche de paie" ? "/fiche_de_paie" :
-      item === "Liste des Arrêts/Reprises" ? "/mes_arrets_reprises" : "";
+      item === "Liste des Arrêts/Reprises" ? "/mes_arrets_reprises" :
+      item === "Mes Demandes Voiture" ? "/mes_demandes_voiture" : "";
+
 
                 return (
                   <li key={item}>
@@ -100,6 +104,8 @@ export default function Layout({ children, title }: LayoutProps) {
   {item === "Liste des Congés" && "📅"}
   {item === "Fiche de paie" && "💰"}
   {item === "Liste des Arrêts/Reprises" && "🛑"}
+  {item === "Mes Demandes Voiture" && "🚗"}
+
 </span>
 
                       {item}
