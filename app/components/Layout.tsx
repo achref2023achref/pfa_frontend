@@ -76,8 +76,15 @@ export default function Layout({ children, title }: LayoutProps) {
     <div className="flex min-h-screen bg-gradient-to-br from-[#f0f4f8] to-[#e6edf2]">
       {/* Sidebar */}
       <nav className="w-56 bg-[#f8fafc] border-r border-gray-200 min-h-screen fixed left-0 top-0 z-20 overflow-y-auto max-h-screen">
-      <div className="p-4 border-b border-gray-200">
-          <Image src="/images/oct_logo1.png" alt="Logo OCT" width={140} height={30} priority />
+        <div className="p-4 border-b border-gray-200">
+          <Image 
+            src="https://www.oct.gov.tn/sites/default/files/oct-logo.png" 
+            alt="Logo OCT" 
+            width={140} 
+            height={30} 
+            priority 
+            className="object-contain"
+          />
         </div>
 
         <div className="p-4">
