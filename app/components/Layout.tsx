@@ -25,7 +25,9 @@ export default function Layout({ children, title }: LayoutProps) {
       "Liste des Congés": "/mesconges",
       "Fiche de paie": "/fiche_de_paie",
       "Congé Maladie": "/conge_maladie",
+      "Liste des Arrêts/Reprises": "/mes_arrets_reprises", 
     };
+    
     router.push(paths[item] || "/");
   };
 
