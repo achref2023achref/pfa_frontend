@@ -27,7 +27,6 @@ interface Chauffeur {
 }
 
 export default function ListeDemandesVoitureDmbPage() {
-  const { data: session } = useSession();
   const [demandes, setDemandes] = useState<DemandeVoiture[]>([]);
   const [chauffeurs, setChauffeurs] = useState<Chauffeur[]>([]);
   const [selectedDemande, setSelectedDemande] = useState<DemandeVoiture | null>(null);
