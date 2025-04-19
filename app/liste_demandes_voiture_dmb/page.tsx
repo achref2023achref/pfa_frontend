@@ -33,8 +33,30 @@ export default function ListeDemandesVoitureDmbPage() {
   const [chauffeur, setChauffeur] = useState("");
   const [voitureMatricule, setVoitureMatricule] = useState("");
   const [showModal, setShowModal] = useState(false);
+  const [voitures, setVoitures] = useState<{ id: number, matricule: string, marque: string, modele: string }[]>([]);
 
   useEffect(() => {
+    fetch("http://172.20.200.10/graphql", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: `
+          query {
+            voituresDisponibles {
+              id
+              matricule
+              marque
+              modele
+              disponibilite
+            }
+          }
+        `,
+      }),
+    })
+      .then(res => res.json())
+      .then(data => setVoitures(data.data.voituresDisponibles));
+    
+
     fetch("http://172.20.200.10/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -139,7 +161,14 @@ export default function ListeDemandesVoitureDmbPage() {
               </div>
               <div className="my-4">
                 <label className="block font-medium text-gray-700">Matricule Voiture</label>
-                <input type="text" value={voitureMatricule} onChange={e => setVoitureMatricule(e.target.value)} className="w-full border px-3 py-2 rounded" />
+                <select value={voitureMatricule} onChange={e => setVoitureMatricule(e.target.value)} className="w-full border px-3 py-2 rounded">
+  <option value="">-- Choisir une voiture --</option>
+  {voitures.map(v => (
+    <option key={v.id} value={v.matricule}>
+      {v.matricule} - {v.marque} {v.modele}
+    </option>
+  ))}
+</select>
               </div>
               <div className="flex justify-end mt-6 space-x-4">
                 <button onClick={handleConfirm} className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
