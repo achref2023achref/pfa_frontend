@@ -43,6 +43,8 @@ export default function Layout({ children, title }: LayoutProps) {
     const accessRules: Record<string, () => boolean> = {
       "/dashboard": () => hasModule(1),
       "/mesconges": () => hasModule(1),
+      "/mes_arrets_reprises": () => hasModule(1),
+      "/demande_arret_reprise": () => hasModule(1),
       "/fiche_de_paie": () => hasModule(1),
       "/conge_maladie": () => hasModule(1),
       "/listecongechef": () => hasModule(2),
@@ -73,11 +75,14 @@ export default function Layout({ children, title }: LayoutProps) {
 
         <div className="p-4">
           <ul className="space-y-1">
-            {hasModule(1) &&
-              ["Dashboard", "Liste des Congés", "Fiche de paie"].map((item) => {
-                const path = item === "Dashboard" ? "/dashboard" :
-                           item === "Liste des Congés" ? "/mesconges" :
-                           item === "Fiche de paie" ? "/fiche_de_paie" : "";
+          {hasModule(1) &&
+  ["Dashboard", "Liste des Congés", "Fiche de paie", "Liste des Arrêts/Reprises"].map((item) => {
+    const path =
+      item === "Dashboard" ? "/dashboard" :
+      item === "Liste des Congés" ? "/mesconges" :
+      item === "Fiche de paie" ? "/fiche_de_paie" :
+      item === "Liste des Arrêts/Reprises" ? "/mes_arrets_reprises" : "";
+
                 return (
                   <li key={item}>
                     <button
