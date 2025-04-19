@@ -100,7 +100,6 @@ export default function ListeArretReprisePage() {
                 <th className="px-4 py-2 border">Date</th>
                 <th className="px-4 py-2 border">Type</th>
                 <th className="px-4 py-2 border">Raison</th>
-                <th className="px-4 py-2 border">Département</th>
                 <th className="px-4 py-2 border">Status Chef</th>
                 <th className="px-4 py-2 border">Status DMB</th>
               </tr>
@@ -111,7 +110,6 @@ export default function ListeArretReprisePage() {
                   <td className="px-4 py-2 border">{formatDateFr(a.date_time)}</td>
                   <td className="px-4 py-2 border">{a.type_arret === 0 ? "Arrêt" : "Reprise"}</td>
                   <td className="px-4 py-2 border">{a.reason}</td>
-                  <td className="px-4 py-2 border">{a.department}</td>
                   <td className="px-4 py-2 border">{a.status_chef === 1 ? "✅" : "⏳"}</td>
                   <td className="px-4 py-2 border">{a.status_dmb === 1 ? "✅" : "⏳"}</td>
                 </tr>
