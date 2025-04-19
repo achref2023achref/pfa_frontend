@@ -12,14 +12,13 @@ export default function DemandeArretReprisePage() {
   const [position, setPosition] = useState("");
   const [reason, setReason] = useState("");
   const [dateTime, setDateTime] = useState("");
-  const [typeArret, setTypeArret] = useState(0);
+  const [typeArret, setTypeArret] = useState<number>(0);
   const [file, setFile] = useState<File | null>(null);
 
   const employeeName = `${session?.user?.prenom ?? ""} ${session?.user?.nom ?? ""}`;
   const department = session?.user?.department ?? "";
   const departmentId = session?.user?.departmentId?.toString().padStart(6, "0") ?? "";
 
-  // 🆕 Fetch position using ficheIdentite query
   useEffect(() => {
     const fetchPosition = async () => {
       if (!session?.user?.matricule) return;
@@ -46,6 +45,7 @@ export default function DemandeArretReprisePage() {
 
     fetchPosition();
   }, [session]);
+
   const formatDateTimeForGraphQL = (isoString: string) => {
     const date = new Date(isoString);
     const yyyy = date.getFullYear();
@@ -56,7 +56,7 @@ export default function DemandeArretReprisePage() {
     const ss = "00";
     return `${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`;
   };
-  
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!session) return;
@@ -81,13 +81,11 @@ export default function DemandeArretReprisePage() {
           }
         }
       `,
-      variables: { document: null }
-      
+      variables: { document: null },
     });
-    console.log("🚀 Sent GraphQL mutation:", operations); // 🧪 log query
+    console.log("🚀 Sent GraphQL mutation:", operations);
 
     const map = JSON.stringify({ "0": ["variables.document"] });
-
     formData.append("operations", operations);
     formData.append("map", map);
     if (file) formData.append("0", file);
@@ -116,9 +114,6 @@ export default function DemandeArretReprisePage() {
     <Layout title="Demande Arrêt / Reprise">
       <div className="p-6 max-w-2xl mx-auto">
         <form onSubmit={handleSubmit} className="space-y-4 bg-white shadow-lg rounded-lg p-6">
-
-
-
           <div>
             <label className="block font-medium text-gray-700">Raison</label>
             <textarea
@@ -149,6 +144,7 @@ export default function DemandeArretReprisePage() {
             >
               <option value={0}>Arrêt</option>
               <option value={1}>Reprise</option>
+              <option value={2}>Autorisation de Sortir</option>
             </select>
           </div>
 
