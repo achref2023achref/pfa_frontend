@@ -3,11 +3,12 @@
 import Layout from "@/components/Layout";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function DemandeVoiturePage() {
   const { data: session } = useSession();
   const router = useRouter();
+  const [users, setUsers] = useState<{ matricule: string; nom: string; prenom: string }[]>([]);
 
   const [dateDebut, setDateDebut] = useState("");
   const [dateFin, setDateFin] = useState("");
@@ -27,7 +28,32 @@ export default function DemandeVoiturePage() {
     const ss = "00";
     return `${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`;
   };
-
+  useEffect(() => {
+    if (!session?.user?.departmentId || !session.user.matricule) return;
+  
+    const fetchUsers = async () => {
+      const res = await fetch("http://172.20.200.10/graphql", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: `
+            query {
+              usersByDepartment(departmentId: "${departmentId}", matricule: "${matricule}") {
+                matricule
+                nom
+                prenom
+              }
+            }
+          `,
+        }),
+      });
+  
+      const result = await res.json();
+      setUsers(result?.data?.usersByDepartment ?? []);
+    };
+  
+    fetchUsers();
+  }, [session]);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!session) return;
@@ -92,15 +118,21 @@ export default function DemandeVoiturePage() {
           </div>
 
           <div>
-            <label className="block font-medium text-gray-700">Accompagnant (facultatif)</label>
-            <input
-              type="text"
-              value={accompagnant}
-              onChange={(e) => setAccompagnant(e.target.value)}
-              className="w-full border px-3 py-2 rounded"
-              placeholder="Nom de l'accompagnant"
-            />
-          </div>
+  <label className="block font-medium text-gray-700">Accompagnant (facultatif)</label>
+  <select
+    value={accompagnant}
+    onChange={(e) => setAccompagnant(e.target.value)}
+    className="w-full border px-3 py-2 rounded"
+  >
+    <option value="">-- Aucun --</option>
+    {users.map((user) => (
+      <option key={user.matricule} value={`${user.prenom} ${user.nom}`}>
+        {user.prenom} {user.nom}
+      </option>
+    ))}
+  </select>
+</div>
+
 
           <button
             type="submit"
