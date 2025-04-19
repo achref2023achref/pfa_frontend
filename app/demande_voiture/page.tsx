@@ -38,7 +38,7 @@ export default function DemandeVoiturePage() {
         body: JSON.stringify({
           query: `
             query {
-              usersByDepartment(departmentId: "${departmentId}", matricule: "${matricule}") {
+              activeUsers {
                 matricule
                 nom
                 prenom
@@ -49,7 +49,7 @@ export default function DemandeVoiturePage() {
       });
   
       const result = await res.json();
-      setUsers(result?.data?.usersByDepartment ?? []);
+      setUsers(result?.data?.activeUsers ?? []);
     };
   
     fetchUsers();
