@@ -60,9 +60,15 @@ export default function DemandeArretReprisePage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!session) return;
-
+  
     const formData = new FormData();
-
+  
+    // 🧪 LOGS - Données de base
+    console.log("🧾 Nom complet:", employeeName);
+    console.log("📍 Département:", department, "| ID:", departmentId);
+    console.log("🕒 Date/Heure:", dateTime);
+    console.log("📂 Fichiers sélectionnés:", files);
+  
     const operations = JSON.stringify({
       query: `
         mutation ($documents: [Upload!]) {
@@ -83,41 +89,48 @@ export default function DemandeArretReprisePage() {
       `,
       variables: { documents: new Array(files?.length ?? 0).fill(null) },
     });
-
+  
+    console.log("📡 Operation payload:", operations);
+  
     const map: Record<string, string[]> = {};
     if (files) {
       for (let i = 0; i < files.length; i++) {
         map[i] = [`variables.documents.${i}`];
       }
     }
-
+  
+    console.log("🗺️ Fichier → Variable mapping:", map);
+  
     formData.append("operations", operations);
     formData.append("map", JSON.stringify(map));
     if (files) {
       for (let i = 0; i < files.length; i++) {
         formData.append(i.toString(), files[i]);
+        console.log(`📎 Ajout du fichier ${i}:`, files[i].name);
       }
     }
-
+  
     try {
       const res = await fetch("http://172.20.200.10/graphql", {
         method: "POST",
         body: formData,
       });
-
+  
       const result = await res.json();
-
+      console.log("📬 Résultat brut:", result);
+  
       if (result.errors) {
-        console.error("Erreur GraphQL:", result.errors);
+        console.error("❌ Erreur GraphQL:", result.errors);
         alert("Erreur lors de l'envoi de la demande.");
       } else {
-        alert("Demande envoyée avec succès !");
+        alert("✅ Demande envoyée avec succès !");
         router.push("/mes_arrets_reprises");
       }
     } catch (error) {
-      console.error("Erreur réseau:", error);
+      console.error("🌐 Erreur réseau:", error);
     }
   };
+  
 
   return (
     <Layout title="Demande Arrêt / Reprise">
