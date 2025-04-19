@@ -13,7 +13,7 @@ export default function DemandeArretReprisePage() {
   const [reason, setReason] = useState("");
   const [dateTime, setDateTime] = useState("");
   const [typeArret, setTypeArret] = useState<number>(0);
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<FileList | null>(null);
 
   const employeeName = `${session?.user?.prenom ?? ""} ${session?.user?.nom ?? ""}`;
   const department = session?.user?.department ?? "";
@@ -65,7 +65,7 @@ export default function DemandeArretReprisePage() {
 
     const operations = JSON.stringify({
       query: `
-        mutation ($document: Upload) {
+        mutation ($documents: [Upload!]) {
           createArretReprise(
             employee_name: "${employeeName}",
             position: "${position}",
@@ -75,20 +75,29 @@ export default function DemandeArretReprisePage() {
             reason: "${reason}",
             date_time: "${formatDateTimeForGraphQL(dateTime)}",
             type_arret: ${typeArret},
-            document: $document
+            documents: $documents
           ) {
             id
           }
         }
       `,
-      variables: { document: null },
+      variables: { documents: new Array(files?.length ?? 0).fill(null) },
     });
-    console.log("🚀 Sent GraphQL mutation:", operations);
 
-    const map = JSON.stringify({ "0": ["variables.document"] });
+    const map: Record<string, string[]> = {};
+    if (files) {
+      for (let i = 0; i < files.length; i++) {
+        map[i] = [`variables.documents.${i}`];
+      }
+    }
+
     formData.append("operations", operations);
-    formData.append("map", map);
-    if (file) formData.append("0", file);
+    formData.append("map", JSON.stringify(map));
+    if (files) {
+      for (let i = 0; i < files.length; i++) {
+        formData.append(i.toString(), files[i]);
+      }
+    }
 
     try {
       const res = await fetch("http://172.20.200.10/graphql", {
@@ -149,11 +158,12 @@ export default function DemandeArretReprisePage() {
           </div>
 
           <div>
-            <label className="block font-medium text-gray-700">Document</label>
+            <label className="block font-medium text-gray-700">Documents</label>
             <input
               type="file"
+              multiple
               onChange={(e) => {
-                if (e.target.files?.[0]) setFile(e.target.files[0]);
+                if (e.target.files) setFiles(e.target.files);
               }}
               className="w-full"
             />
