@@ -72,7 +72,9 @@ export default function DemandeArretReprisePage() {
         }
       `,
       variables: { document: null }
+      
     });
+    console.log("🚀 Sent GraphQL mutation:", operations); // 🧪 log query
 
     const map = JSON.stringify({ "0": ["variables.document"] });
 
@@ -104,35 +106,8 @@ export default function DemandeArretReprisePage() {
     <Layout title="Demande Arrêt / Reprise">
       <div className="p-6 max-w-2xl mx-auto">
         <form onSubmit={handleSubmit} className="space-y-4 bg-white shadow-lg rounded-lg p-6">
-          <div>
-            <label className="block font-medium text-gray-700">Nom Employé</label>
-            <input
-              type="text"
-              value={employeeName}
-              readOnly
-              className="w-full border px-3 py-2 rounded bg-gray-100"
-            />
-          </div>
 
-          <div>
-            <label className="block font-medium text-gray-700">Poste</label>
-            <input
-              type="text"
-              value={position}
-              readOnly
-              className="w-full border px-3 py-2 rounded bg-gray-100"
-            />
-          </div>
 
-          <div>
-            <label className="block font-medium text-gray-700">Département</label>
-            <input
-              type="text"
-              value={department}
-              readOnly
-              className="w-full border px-3 py-2 rounded bg-gray-100"
-            />
-          </div>
 
           <div>
             <label className="block font-medium text-gray-700">Raison</label>
