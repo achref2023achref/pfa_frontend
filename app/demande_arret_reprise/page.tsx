@@ -17,7 +17,7 @@ export default function DemandeArretReprisePage() {
 
   const employeeName = `${session?.user?.prenom ?? ""} ${session?.user?.nom ?? ""}`;
   const department = session?.user?.department ?? "";
-  const departmentId = session?.user?.departmentId ?? "";
+  const departmentId = session?.user?.departmentId?.toString().padStart(6, "0") ?? "";
 
   // 🆕 Fetch position using ficheIdentite query
   useEffect(() => {
