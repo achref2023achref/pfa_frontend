@@ -1,12 +1,24 @@
 "use client";
 
-import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import Layout from "@/components/Layout";
 
+interface ArretReprise {
+  id: number;
+  employee_name: string;
+  position: string;
+  department: string;
+  date_time: string;
+  type_arret: number;
+  reason: string;
+  status_chef: boolean;
+  status_dmb: boolean;
+  status_rh?: boolean;
+}
+
 export default function ListeArretRepriseRH() {
-  const [arrets, setArrets] = useState<any[]>([]);
-  const [selected, setSelected] = useState<any | null>(null);
+  const [arrets, setArrets] = useState<ArretReprise[]>([]);
+  const [selected, setSelected] = useState<ArretReprise | null>(null);
   const [showModal, setShowModal] = useState(false);
 
   const formatDate = (str: string) => str?.split("T")[0];
@@ -17,7 +29,7 @@ export default function ListeArretRepriseRH() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          query: `query { arretRepriseRh { id employee_name position department date_time type_arret reason status_chef status_dmb } }`,
+          query: `query { arretRepriseRh { id employee_name position department date_time type_arret reason status_chef status_dmb status_rh } }`,
         }),
       });
       const json = await res.json();
@@ -64,7 +76,16 @@ export default function ListeArretRepriseRH() {
                 <td className="border px-2 py-1">{a.type_arret === 0 ? "Arrêt" : "Reprise"}</td>
                 <td className="border px-2 py-1">{a.reason}</td>
                 <td className="border px-2 py-1 space-x-2">
-                  <button onClick={() => { setSelected(a); setShowModal(true); }} className="bg-blue-500 text-white px-3 py-1 rounded">Gérer</button>
+                  {a.status_rh ? (
+                    <span className="text-green-600 font-semibold">Validé</span>
+                  ) : (
+                    <button
+                      onClick={() => { setSelected(a); setShowModal(true); }}
+                      className="bg-blue-500 text-white px-3 py-1 rounded"
+                    >
+                      Gérer
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}
