@@ -13,6 +13,7 @@ interface ArretReprise {
   reason: string;
   status_chef: boolean;
   status_rh: boolean;
+  documents?: string[];
 }
 
 export default function ListeArretRepriseRH() {
@@ -39,7 +40,7 @@ export default function ListeArretRepriseRH() {
     reason
     status_chef
     status_rh
-    status_rh
+    documents
   }
 }`,
         }),
@@ -76,6 +77,7 @@ export default function ListeArretRepriseRH() {
               <th className="px-4 py-2">Date</th>
               <th className="px-4 py-2">Type</th>
               <th className="px-4 py-2">Raison</th>
+              <th className="px-4 py-2">Documents</th>
               <th className="px-4 py-2">Actions</th>
             </tr>
           </thead>
@@ -88,6 +90,34 @@ export default function ListeArretRepriseRH() {
                 <td className="border px-2 py-1">{formatDate(a.date_time)}</td>
                 <td className="border px-2 py-1">{a.type_arret === 0 ? "Arrêt" : "Reprise"}</td>
                 <td className="border px-2 py-1">{a.reason}</td>
+                <td className="border px-2 py-1 text-center">
+  {a.documents && a.documents.length > 0 ? (
+    <div className="flex flex-col items-center space-y-1">
+      {a.documents.map((doc, idx) => (
+        <div key={idx} className="flex gap-2">
+          <button
+            className="text-blue-600 underline hover:text-blue-800"
+            onClick={() =>
+              window.open(`http://172.20.200.10/storage/arret_reprise/${doc}`, "_blank")
+            }
+          >
+            Afficher {idx + 1}
+          </button>
+          <a
+            href={`http://172.20.200.10/storage/arret_reprise/${doc}`}
+            download
+            className="text-green-600 underline hover:text-green-800"
+          >
+            Télécharger
+          </a>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <span className="text-gray-500 italic">Aucun</span>
+  )}
+</td>
+
                 <td className="border px-2 py-1 space-x-2">
                   {a.status_rh ? (
                     <span className="text-green-600 font-semibold">Validé</span>
