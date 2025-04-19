@@ -3,19 +3,23 @@
 import Layout from "@/components/Layout";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState,  } from "react";
 
 export default function DemandeArretReprisePage() {
   const { data: session } = useSession();
   const router = useRouter();
 
-  const [employeeName, setEmployeeName] = useState("");
   const [position, setPosition] = useState("");
-  const [department, setDepartment] = useState("");
-  const [reason, setReason] = useState("");
+  const positionFromSession = session?.user?.position ?? "";
+  const finalPosition = positionFromSession || position;
+    const [reason, setReason] = useState("");
   const [dateTime, setDateTime] = useState("");
   const [typeArret, setTypeArret] = useState(0);
   const [file, setFile] = useState<File | null>(null);
+
+  const employeeName = `${session?.user?.prenom ?? ""} ${session?.user?.nom ?? ""}`;
+  const department = session?.user?.department ?? "";
+  const departmentId = session?.user?.departmentId ?? "";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +34,7 @@ export default function DemandeArretReprisePage() {
             employee_name: "${employeeName}",
             position: "${position}",
             department: "${department}",
-            departmentId: "${session.user.departmentId}",
+            departmentId: "${departmentId}",
             matricule: "${session.user.matricule}",
             reason: "${reason}",
             date_time: "${dateTime}:00",
@@ -63,7 +67,7 @@ export default function DemandeArretReprisePage() {
         alert("Erreur lors de l'envoi de la demande.");
       } else {
         alert("Demande envoyée avec succès !");
-        router.push("/liste_arret_reprise");
+        router.push("/mes_arrets_reprises");
       }
     } catch (error) {
       console.error("Erreur réseau:", error);
@@ -79,21 +83,21 @@ export default function DemandeArretReprisePage() {
             <input
               type="text"
               value={employeeName}
-              onChange={(e) => setEmployeeName(e.target.value)}
-              required
-              className="w-full border px-3 py-2 rounded"
+              readOnly
+              className="w-full border px-3 py-2 rounded bg-gray-100"
             />
           </div>
 
           <div>
             <label className="block font-medium text-gray-700">Poste</label>
             <input
-              type="text"
-              value={position}
-              onChange={(e) => setPosition(e.target.value)}
-              required
-              className="w-full border px-3 py-2 rounded"
-            />
+  type="text"
+  value={finalPosition}
+  onChange={(e) => setPosition(e.target.value)}
+  className={`w-full border px-3 py-2 rounded ${positionFromSession ? "bg-gray-100" : ""}`}
+  readOnly={!!positionFromSession}
+/>
+
           </div>
 
           <div>
@@ -101,9 +105,8 @@ export default function DemandeArretReprisePage() {
             <input
               type="text"
               value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-              required
-              className="w-full border px-3 py-2 rounded"
+              readOnly
+              className="w-full border px-3 py-2 rounded bg-gray-100"
             />
           </div>
 
