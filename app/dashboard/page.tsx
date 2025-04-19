@@ -131,7 +131,7 @@ export default function DashboardPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm text-gray-700">
                 <div><strong>Nom :</strong> {identity.NOM} ({identity.NOMAR})</div>
                 <div><strong>Prénom :</strong> {identity.PRENOM} ({identity.PRENOMAR})</div>
-                <div><strong>Sexe :</strong> {identity.SEXE}</div>
+                {/*<div><strong>Sexe :</strong> {identity.SEXE}</div>*/}
                 <div><strong>Date de Naissance :</strong> {formatDateFr(identity.DATE_NAISSANCE)}</div>
                 <div><strong>CIN :</strong> {identity.CIN}</div>
                 <div><strong>Code Social :</strong> {identity.ADHERENT}</div>
