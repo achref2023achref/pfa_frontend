@@ -108,21 +108,37 @@ export default function Layout({ children, title }: LayoutProps) {
                 );
               })}
 
-            {hasModule(3) && (
-              <li>
-                <button
-                  onClick={() => router.push("/listecongerh")}
-                  className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
-                    isActive("/listecongerh")
-                      ? "bg-[#004571] text-white"
-                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
-                  }`}
-                >
-                  <span className="w-5 h-5 flex items-center justify-center text-sm">👥</span>
-                  Liste Congés RH
-                </button>
-              </li>
-            )}
+{hasModule(3) && (
+  <>
+    <li>
+      <button
+        onClick={() => router.push("/listecongerh")}
+        className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+          isActive("/listecongerh")
+            ? "bg-[#004571] text-white"
+            : "text-gray-600 hover:bg-[#004571] hover:text-white"
+        }`}
+      >
+        <span className="w-5 h-5 flex items-center justify-center text-sm">👥</span>
+        Liste Congés RH
+      </button>
+    </li>
+    <li>
+      <button
+        onClick={() => router.push("/liste_arret_reprise_rh")}
+        className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+          isActive("/liste_arret_reprise_rh")
+            ? "bg-[#004571] text-white"
+            : "text-gray-600 hover:bg-[#004571] hover:text-white"
+        }`}
+      >
+        <span className="w-5 h-5 flex items-center justify-center text-sm">📋</span>
+        Liste Arrêts RH
+      </button>
+    </li>
+  </>
+)}
+
 
             {session?.user?.isSuperAdmin && (
               <li>
@@ -140,21 +156,36 @@ export default function Layout({ children, title }: LayoutProps) {
               </li>
             )}
 
-            {hasModule(2) && (
-              <li>
-                <button
-                  onClick={() => router.push("/listecongechef")}
-                  className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
-                    isActive("/listecongechef")
-                      ? "bg-[#004571] text-white"
-                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
-                  }`}
-                >
-                  <span className="w-5 h-5 flex items-center justify-center text-sm">👨‍💼</span>
-                  Liste Congés Chef
-                </button>
-              </li>
-            )}
+{hasModule(2) && (
+  <>
+    <li>
+      <button
+        onClick={() => router.push("/listecongechef")}
+        className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+          isActive("/listecongechef")
+            ? "bg-[#004571] text-white"
+            : "text-gray-600 hover:bg-[#004571] hover:text-white"
+        }`}
+      >
+        <span className="w-5 h-5 flex items-center justify-center text-sm">👨‍💼</span>
+        Liste Congés Chef
+      </button>
+    </li>
+    <li>
+      <button
+        onClick={() => router.push("/liste_arret_reprise_chef")}
+        className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+          isActive("/liste_arret_reprise_chef")
+            ? "bg-[#004571] text-white"
+            : "text-gray-600 hover:bg-[#004571] hover:text-white"
+        }`}
+      >
+        <span className="w-5 h-5 flex items-center justify-center text-sm">🧾</span>
+        Liste Arrêts Chef
+      </button>
+    </li>
+  </>
+)}
 
             {hasModule(4) && (
               <li>{/* Future: ListeCongesDMB */}</li>
