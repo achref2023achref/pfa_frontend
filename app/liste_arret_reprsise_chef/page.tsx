@@ -75,8 +75,8 @@ export default function ListeArretRepriseRHPage() {
   return (
     <Layout title="Liste Arrêts / Reprises - RH">
       <div className="p-6">
-        <h2 className="text-xl font-bold mb-6">Demandes d'Arrêts / Reprises</h2>
-        <table className="min-w-full table-auto bg-white shadow-md rounded-lg">
+      <h2 className="text-xl font-bold mb-6">Demandes d&rsquo;Arrêts / Reprises</h2>
+      <table className="min-w-full table-auto bg-white shadow-md rounded-lg">
           <thead className="bg-gray-800 text-white">
             <tr>
               <th className="px-4 py-2 border">Nom</th>

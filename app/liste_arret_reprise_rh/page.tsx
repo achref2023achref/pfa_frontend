@@ -95,8 +95,8 @@ export default function ListeArretRepriseRH() {
         {showModal && selected && (
           <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
             <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-lg">
-              <h3 className="text-lg font-bold mb-4 text-center">Valider l'arrêt/reprise</h3>
-              <p><strong>Nom:</strong> {selected.employee_name}</p>
+            <h3 className="text-lg font-bold mb-4 text-center">Valider l&rsquo;arrêt/reprise</h3>
+            <p><strong>Nom:</strong> {selected.employee_name}</p>
               <p><strong>Poste:</strong> {selected.position}</p>
               <p><strong>Département:</strong> {selected.department}</p>
               <p><strong>Date:</strong> {formatDate(selected.date_time)}</p>
