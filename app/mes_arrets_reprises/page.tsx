@@ -15,7 +15,7 @@ interface ArretReprise {
   type_arret: number;
   document_url: string;
   status_chef: number;
-  status_dmb: number;
+  status_rh: number;
 }
 
 export default function ListeArretReprisePage() {
@@ -45,7 +45,7 @@ export default function ListeArretReprisePage() {
                 type_arret
                 document_url
                 status_chef
-                status_dmb
+                status_rh
               }
             }`,
           }),
@@ -111,7 +111,7 @@ export default function ListeArretReprisePage() {
                   <td className="px-4 py-2 border">{a.type_arret === 0 ? "Arrêt" : "Reprise"}</td>
                   <td className="px-4 py-2 border">{a.reason}</td>
                   <td className="px-4 py-2 border">{a.status_chef === 1 ? "✅" : "⏳"}</td>
-                  <td className="px-4 py-2 border">{a.status_dmb === 1 ? "✅" : "⏳"}</td>
+                  <td className="px-4 py-2 border">{a.status_rh === 1 ? "✅" : "⏳"}</td>
                 </tr>
               ))}
             </tbody>

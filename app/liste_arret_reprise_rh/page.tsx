@@ -12,8 +12,7 @@ interface ArretReprise {
   type_arret: number;
   reason: string;
   status_chef: boolean;
-  status_dmb: boolean;
-  status_rh?: boolean;
+  status_rh: boolean;
 }
 
 export default function ListeArretRepriseRH() {
@@ -29,11 +28,25 @@ export default function ListeArretRepriseRH() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          query: `query { arretRepriseRh { id employee_name position department date_time type_arret reason status_chef status_dmb status_rh } }`,
+          query: `query {
+  acceptedArretsByChef {
+    id
+    employee_name
+    position
+    department
+    date_time
+    type_arret
+    reason
+    status_chef
+    status_rh
+    status_rh
+  }
+}`,
         }),
       });
+      
       const json = await res.json();
-      setArrets(json.data?.arretRepriseRh || []);
+      setArrets(json.data?.acceptedArretsByChef || []);
     };
     fetchData();
   }, []);

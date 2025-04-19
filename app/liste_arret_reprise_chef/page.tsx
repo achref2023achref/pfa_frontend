@@ -32,14 +32,24 @@ export default function ListeArretRepriseRHPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           query: `query {
-            allArretReprise {
-              id employee_name position reason date_time type_arret document status_rh
+            arretsByDepartment(departmentId: "${session?.user?.departmentId}") {
+              id
+              employee_name
+              position
+              department
+              date_time
+              type_arret
+              reason
+              status_chef
+              status_rh
+              status_rh
             }
           }`,
+          
         }),
       });
       const result = await response.json();
-      setArrets(result.data?.allArretReprise || []);
+      setArrets(result.data?.arretsByDepartment || []);
     } catch (err) {
       console.error("Erreur fetch RH:", err);
     }
