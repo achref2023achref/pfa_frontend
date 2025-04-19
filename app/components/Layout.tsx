@@ -55,6 +55,8 @@ export default function Layout({ children, title }: LayoutProps) {
       "/listecongerh": () => hasModule(3),
       "/liste_demandes_voiture_chef": () => hasModule(2),
       "/liste_users": () => session.user.isSuperAdmin === true,
+      "/liste_demandes_voiture_dmb": () => hasModule(4),
+
     };
 
     const hasAccess = accessRules[path];
@@ -73,8 +75,8 @@ export default function Layout({ children, title }: LayoutProps) {
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-[#f0f4f8] to-[#e6edf2]">
       {/* Sidebar */}
-      <nav className="w-56 bg-[#f8fafc] border-r border-gray-200 min-h-screen fixed left-0 top-0 z-20">
-        <div className="p-4 border-b border-gray-200">
+      <nav className="w-56 bg-[#f8fafc] border-r border-gray-200 min-h-screen fixed left-0 top-0 z-20 overflow-y-auto max-h-screen">
+      <div className="p-4 border-b border-gray-200">
           <Image src="/images/oct_logo1.png" alt="Logo OCT" width={140} height={30} priority />
         </div>
 
@@ -207,9 +209,22 @@ export default function Layout({ children, title }: LayoutProps) {
   </>
 )}
 
-            {hasModule(4) && (
-              <li>{/* Future: ListeCongesDMB */}</li>
-            )}
+{hasModule(4) && (
+  <li>
+    <button
+      onClick={() => router.push("/liste_demandes_voiture_dmb")}
+      className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+        isActive("/liste_demandes_voiture_dmb")
+          ? "bg-[#004571] text-white"
+          : "text-gray-600 hover:bg-[#004571] hover:text-white"
+      }`}
+    >
+      <span className="w-5 h-5 flex items-center justify-center text-sm">🛻</span>
+      Liste Demandes Voiture (DMB)
+    </button>
+  </li>
+)}
+
           </ul>
         </div>
 
