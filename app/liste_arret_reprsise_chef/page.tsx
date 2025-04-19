@@ -4,9 +4,20 @@ import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import Layout from "@/components/Layout";
 
-export default function ListeArretRepriseChefPage() {
+interface ArretReprise {
+  id: number;
+  employee_name: string;
+  position: string;
+  reason: string;
+  date_time: string;
+  type_arret: number;
+  document: string | null;
+  status_rh: boolean;
+}
+
+export default function ListeArretRepriseRHPage() {
   const { data: session } = useSession();
-  const [arrets, setArrets] = useState<any[]>([]);
+  const [arrets, setArrets] = useState<ArretReprise[]>([]);
 
   const formatDateFr = (dateStr: string) => {
     if (!dateStr) return "";
@@ -21,16 +32,16 @@ export default function ListeArretRepriseChefPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           query: `query {
-            arretRepriseByDepartment(departmentId: "${session?.user?.departmentId}") {
-              id employee_name position reason date_time type_arret document status_chef
+            allArretReprise {
+              id employee_name position reason date_time type_arret document status_rh
             }
           }`,
         }),
       });
       const result = await response.json();
-      setArrets(result.data?.arretRepriseByDepartment || []);
+      setArrets(result.data?.allArretReprise || []);
     } catch (err) {
-      console.error("Erreur fetch chef:", err);
+      console.error("Erreur fetch RH:", err);
     }
   };
 
@@ -41,15 +52,15 @@ export default function ListeArretRepriseChefPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           query: `mutation {
-            updateStatusChef(id: ${id}, status_chef: true) {
-              id status_chef
+            updateStatusRH(id: ${id}, status_rh: true) {
+              id status_rh
             }
           }`,
         }),
       });
       setArrets(prev =>
         prev.map(arret =>
-          arret.id === id ? { ...arret, status_chef: true } : arret
+          arret.id === id ? { ...arret, status_rh: true } : arret
         )
       );
     } catch (error) {
@@ -62,7 +73,7 @@ export default function ListeArretRepriseChefPage() {
   }, [session]);
 
   return (
-    <Layout title="Liste Arrêts / Reprises - Chef">
+    <Layout title="Liste Arrêts / Reprises - RH">
       <div className="p-6">
         <h2 className="text-xl font-bold mb-6">Demandes d'Arrêts / Reprises</h2>
         <table className="min-w-full table-auto bg-white shadow-md rounded-lg">
@@ -100,7 +111,7 @@ export default function ListeArretRepriseChefPage() {
                   )}
                 </td>
                 <td className="px-4 py-2 border text-center">
-                  {item.status_chef ? (
+                  {item.status_rh ? (
                     <span className="text-green-600 font-semibold">Accepté</span>
                   ) : (
                     <button

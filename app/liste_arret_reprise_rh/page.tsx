@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import Layout from "@/components/Layout";
 
 export default function ListeArretRepriseRH() {
-  const { data: session } = useSession();
   const [arrets, setArrets] = useState<any[]>([]);
   const [selected, setSelected] = useState<any | null>(null);
   const [showModal, setShowModal] = useState(false);
