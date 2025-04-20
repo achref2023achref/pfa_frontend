@@ -2,13 +2,15 @@
 
 import Layout from "@/components/Layout";
 import { useSession } from "next-auth/react";
-import {  useState } from "react";
+import { useState } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
 declare module "jspdf" {
   interface jsPDF {
-    lastAutoTable?: { finalY: number };
+    lastAutoTable?: {
+      finalY: number;
+    };
   }
 }
 
@@ -19,32 +21,11 @@ type SalaireItem = {
   sens: number;
 };
 
-type Identity = {
-  IDT_MATAG: string;
-  NOM: string;
-  PRENOM: string;
-  AFFECTATION: string;
-  CATEGORIE: string;
-  ECHELLE: string;
-  ECHELON: string;
-  DATE_ECHELON: string;
-  CLASSE: string;
-  DATE_CLASSE: string;
-  POSITION: string;
-  SEXE: string;
-  NOMBRE_ENFANTS: number;
-  IDENTIFIANT_UNIQUE: string;
-  EMPLOI: string;
-  RIB: string;
-};
-
 type SalaireData = {
   gains_fixe: SalaireItem[];
   gains_variable: SalaireItem[];
   retenues_fixe: SalaireItem[];
   retenues_variable: SalaireItem[];
-  salaire_de_base: SalaireItem | null;
-  prc: SalaireItem | null;
   salaire_brut: number;
   net_a_payer: number;
 };
@@ -61,33 +42,13 @@ export default function FicheDePaiePage() {
   const { data: session } = useSession();
   const [mois, setMois] = useState("Janvier");
   const [annee, setAnnee] = useState(new Date().getFullYear().toString());
-  const [identity, setIdentity] = useState<Identity | null>(null);
   const [salaire, setSalaire] = useState<SalaireData | null>(null);
-
-  const formatDateFr = (dateStr: string) => {
-    if (!dateStr) return "";
-    const [year, month, day] = dateStr.split(" ")[0].split("-");
-    return `${day}/${month}/${year}`;
-  };
 
   const handleFetchData = async () => {
     if (!session?.user?.matricule) return;
     const mat = session.user.matricule;
     const monthNum = moisToNumber(mois);
     const yearNum = parseInt(annee);
-
-    const resIdentity = await fetch("http://172.20.200.10/graphql", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        query: `query($idt_matag: String!) {
-          ficheIdentite(idt_matag: $idt_matag) {
-            IDT_MATAG NOM PRENOM AFFECTATION CATEGORIE ECHELLE ECHELON DATE_ECHELON CLASSE DATE_CLASSE POSITION SEXE NOMBRE_ENFANTS IDENTIFIANT_UNIQUE EMPLOI RIB
-          }
-        }`,
-        variables: { idt_matag: mat }
-      }),
-    }).then(res => res.json());
 
     const resSalaire = await fetch("http://172.20.200.10/graphql", {
       method: "POST",
@@ -99,100 +60,56 @@ export default function FicheDePaiePage() {
             gains_variable { ind_code ind_dsg mvp_mnt sens }
             retenues_fixe { ind_code ind_dsg mvp_mnt sens }
             retenues_variable { ind_code ind_dsg mvp_mnt sens }
-            salaire_de_base { ind_code ind_dsg mvp_mnt sens }
-            prc { ind_code ind_dsg mvp_mnt sens }
-            salaire_brut net_a_payer
+            salaire_brut
+            net_a_payer
           }
         }`,
         variables: { idt_matag: mat, mois: monthNum, annee: yearNum }
-      }),
+      })
     }).then(res => res.json());
 
-    setIdentity(resIdentity.data?.ficheIdentite || null);
     setSalaire(resSalaire.data?.ficheSalaire || null);
   };
 
   const handleDownloadPDF = () => {
-    if (!identity || !salaire) return;
+    if (!salaire) return;
     const doc = new jsPDF();
-
     doc.setFontSize(16);
-    doc.text("OFFICE DU COMMERCE", 15, 10);
-    doc.text("DE LA TUNISIE", 15, 16);
-    doc.setFontSize(14);
-    doc.setTextColor(255, 0, 0);
-    doc.text("Bulletin de paie", 15, 30);
-    doc.setTextColor(0, 0, 255);
-    doc.text(`Mois : ${mois}.${annee}`, 150, 30);
-    doc.setTextColor(0, 0, 0);
+    doc.text("Fiche de paie", 15, 10);
+    doc.setFontSize(12);
+    doc.text(`Mois : ${mois} ${annee}`, 15, 20);
 
-    autoTable(doc, {
-      startY: 40,
-      head: [['Mat.', 'Nom & Prénom', 'Affectation']],
-      body: [[identity.IDT_MATAG, `${identity.NOM} ${identity.PRENOM}`, identity.AFFECTATION]],
-      theme: 'grid'
-    });
-
-    autoTable(doc, {
-      startY: doc.lastAutoTable!.finalY + 2,
-      head: [['Catégorie', 'Echel.', 'Echel. Date', 'Classe', 'Classe Date', 'Position', 'S.F', 'Enfants', 'IU']],
-      body: [[
-        identity.CATEGORIE, identity.ECHELLE, formatDateFr(identity.DATE_ECHELON),
-        identity.CLASSE, formatDateFr(identity.DATE_CLASSE), identity.POSITION,
-        identity.SEXE, identity.NOMBRE_ENFANTS, identity.IDENTIFIANT_UNIQUE
-      ]],
-      theme: 'grid'
-    });
-
-    autoTable(doc, {
-      startY: doc.lastAutoTable!.finalY + 2,
-      head: [['Emploi', identity.EMPLOI]],
-      body: [],
-      theme: 'grid'
-    });
-
-    autoTable(doc, {
-      startY: doc.lastAutoTable!.finalY + 2,
-      head: [['RIB', identity.RIB]],
-      body: [],
-      theme: 'grid'
-    });
-
-    const rows: string[][] = [];
-    const maxLength = Math.max(
-      salaire.gains_fixe.length, salaire.gains_variable.length,
-      salaire.retenues_fixe.length, salaire.retenues_variable.length
+    const maxRows = Math.max(
+      salaire.gains_fixe.length,
+      salaire.gains_variable.length,
+      salaire.retenues_fixe.length,
+      salaire.retenues_variable.length
     );
 
-    for (let i = 0; i < maxLength; i++) {
+    const rows: string[][] = [];
+    for (let i = 0; i < maxRows; i++) {
       rows.push([
-        salaire.gains_fixe[i]?.ind_dsg || "", salaire.gains_fixe[i]?.mvp_mnt.toFixed(3) || "",
-        salaire.gains_variable[i]?.ind_dsg || "", salaire.gains_variable[i]?.mvp_mnt.toFixed(3) || "",
-        salaire.retenues_fixe[i]?.ind_dsg || "", salaire.retenues_fixe[i]?.mvp_mnt.toFixed(3) || "",
-        salaire.retenues_variable[i]?.ind_dsg || "", salaire.retenues_variable[i]?.mvp_mnt.toFixed(3) || ""
+        salaire.gains_fixe[i]?.ind_dsg || "",
+        salaire.gains_fixe[i]?.mvp_mnt?.toFixed(3) || "",
+        salaire.gains_variable[i]?.ind_dsg || "",
+        salaire.gains_variable[i]?.mvp_mnt?.toFixed(3) || "",
+        salaire.retenues_fixe[i]?.ind_dsg || "",
+        salaire.retenues_fixe[i]?.mvp_mnt?.toFixed(3) || "",
+        salaire.retenues_variable[i]?.ind_dsg || "",
+        salaire.retenues_variable[i]?.mvp_mnt?.toFixed(3) || "",
       ]);
     }
 
     autoTable(doc, {
-      startY: doc.lastAutoTable!.finalY + 10,
-      head: [['Gain Fixe', 'Montant', 'Gain Var.', 'Montant', 'Retenue Fixe', 'Montant', 'Retenue Var.', 'Montant']],
+      startY: 30,
+      head: [["Gains Fixe", "Montant", "Gains Variable", "Montant", "Retenues Fixe", "Montant", "Retenues Variable", "Montant"]],
       body: rows,
-      theme: 'grid',
-      headStyles: {
-        fillColor: [26, 188, 156],
-        textColor: 255,
-        halign: 'center'
-      },
-      styles: {
-        fontSize: 8
-      }
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [0, 102, 204], textColor: 255 }
     });
 
-    doc.setFontSize(12);
-    doc.setTextColor(0, 0, 255);
     doc.text(`Salaire Brut : ${salaire.salaire_brut.toFixed(3)} TND`, 15, doc.lastAutoTable!.finalY + 10);
-    doc.setTextColor(255, 0, 0);
-    doc.text(`Net à Payer : ${salaire.net_a_payer.toFixed(3)} TND`, 150, doc.lastAutoTable!.finalY + 10);
+    doc.text(`Net à Payer : ${salaire.net_a_payer.toFixed(3)} TND`, 15, doc.lastAutoTable!.finalY + 20);
 
     doc.save("fiche_de_paie.pdf");
   };
@@ -200,79 +117,61 @@ export default function FicheDePaiePage() {
   return (
     <Layout title="Fiche de paie">
       <div className="p-6 pt-20 text-black">
-        <div className="flex flex-col sm:flex-row gap-4 items-center justify-between mb-6">
-          <div className="flex gap-4 w-full sm:w-auto">
-            <select
-              value={mois}
-              onChange={(e) => setMois(e.target.value)}
-              className="border border-gray-300 rounded-lg p-2 text-sm w-full sm:w-auto focus:outline-none"
-            >
-              {moisOptions.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-            <select
-              value={annee}
-              onChange={(e) => setAnnee(e.target.value)}
-              className="border border-gray-300 rounded-lg p-2 text-sm w-full sm:w-auto focus:outline-none"
-            >
-              {Array.from({ length: 11 }, (_, i) => (new Date().getFullYear() - i)).map((a) =>
-                <option key={a} value={a}>{a}</option>
-              )}
-            </select>
-          </div>
-          <button
-            onClick={handleFetchData}
-            className="bg-[#004571] text-white px-6 py-2 rounded-lg hover:bg-[#003a5e]"
-          >
-            Afficher
-          </button>
+        <div className="flex gap-4 mb-4">
+          <select value={mois} onChange={(e) => setMois(e.target.value)} className="border rounded px-3 py-2">
+            {moisOptions.map((m) => <option key={m}>{m}</option>)}
+          </select>
+          <select value={annee} onChange={(e) => setAnnee(e.target.value)} className="border rounded px-3 py-2">
+            {Array.from({ length: 11 }, (_, i) => (new Date().getFullYear() - i)).map(y => (
+              <option key={y}>{y}</option>
+            ))}
+          </select>
+          <button onClick={handleFetchData} className="bg-[#004571] text-white px-6 py-2 rounded">Afficher</button>
         </div>
 
-        {identity && salaire && (
-          <div className="bg-white p-6 rounded-lg shadow space-y-6">
-            <div className="overflow-x-auto">
-              <table className="min-w-full border border-gray-300 text-center text-black">
-                <thead className="bg-teal-500 text-white font-bold">
-                  <tr>
-                    <th className="p-2 border">Gain Fixe</th>
-                    <th className="p-2 border">Montant</th>
-                    <th className="p-2 border">Gain Variable</th>
-                    <th className="p-2 border">Montant</th>
-                    <th className="p-2 border">Retenue Fixe</th>
-                    <th className="p-2 border">Montant</th>
-                    <th className="p-2 border">Retenue Variable</th>
-                    <th className="p-2 border">Montant</th>
+        {salaire && (
+          <div className="overflow-x-auto bg-white p-6 rounded-lg shadow">
+            <table className="min-w-full text-sm text-center">
+              <thead className="bg-blue-100">
+                <tr>
+                  <th colSpan={2}>Gains Fixe</th>
+                  <th colSpan={2}>Gains Variable</th>
+                  <th colSpan={2}>Retenues Fixe</th>
+                  <th colSpan={2}>Retenues Variable</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Array.from({
+                  length: Math.max(
+                    salaire.gains_fixe.length,
+                    salaire.gains_variable.length,
+                    salaire.retenues_fixe.length,
+                    salaire.retenues_variable.length
+                  )
+                }).map((_, i) => (
+                  <tr key={i}>
+                    <td>{salaire.gains_fixe[i]?.ind_dsg || ""}</td>
+                    <td>{salaire.gains_fixe[i]?.mvp_mnt?.toFixed(3) || ""}</td>
+                    <td>{salaire.gains_variable[i]?.ind_dsg || ""}</td>
+                    <td>{salaire.gains_variable[i]?.mvp_mnt?.toFixed(3) || ""}</td>
+                    <td>{salaire.retenues_fixe[i]?.ind_dsg || ""}</td>
+                    <td>{salaire.retenues_fixe[i]?.mvp_mnt?.toFixed(3) || ""}</td>
+                    <td>{salaire.retenues_variable[i]?.ind_dsg || ""}</td>
+                    <td>{salaire.retenues_variable[i]?.mvp_mnt?.toFixed(3) || ""}</td>
                   </tr>
-                </thead>
-                <tbody className="font-semibold text-black">
-                  {Array.from({
-                    length: Math.max(
-                      salaire.gains_fixe.length,
-                      salaire.gains_variable.length,
-                      salaire.retenues_fixe.length,
-                      salaire.retenues_variable.length
-                    )
-                  }, (_, i) => (
-                    <tr key={i}>
-                      <td className="p-2 border">{salaire.gains_fixe[i]?.ind_dsg || ""}</td>
-                      <td className="p-2 border">{salaire.gains_fixe[i]?.mvp_mnt.toFixed(3) || ""}</td>
-                      <td className="p-2 border">{salaire.gains_variable[i]?.ind_dsg || ""}</td>
-                      <td className="p-2 border">{salaire.gains_variable[i]?.mvp_mnt.toFixed(3) || ""}</td>
-                      <td className="p-2 border">{salaire.retenues_fixe[i]?.ind_dsg || ""}</td>
-                      <td className="p-2 border">{salaire.retenues_fixe[i]?.mvp_mnt.toFixed(3) || ""}</td>
-                      <td className="p-2 border">{salaire.retenues_variable[i]?.ind_dsg || ""}</td>
-                      <td className="p-2 border">{salaire.retenues_variable[i]?.mvp_mnt.toFixed(3) || ""}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                ))}
+              </tbody>
+            </table>
+
+            <div className="flex justify-between mt-6 font-bold">
+              <span>Salaire Brut : {salaire.salaire_brut.toFixed(3)} TND</span>
+              <span>Net à Payer : {salaire.net_a_payer.toFixed(3)} TND</span>
             </div>
 
-            <div className="flex justify-between mt-4">
-              <div className="text-lg font-bold">Salaire Brut : {salaire.salaire_brut.toFixed(3)} TND</div>
-              <div className="text-lg font-bold">Net à Payer : {salaire.net_a_payer.toFixed(3)} TND</div>
-            </div>
-
-            <button onClick={handleDownloadPDF} className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">
+            <button
+              onClick={handleDownloadPDF}
+              className="mt-4 bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700"
+            >
               Télécharger PDF
             </button>
           </div>
