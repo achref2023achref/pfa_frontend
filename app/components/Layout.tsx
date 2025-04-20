@@ -3,17 +3,54 @@
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useState } from "react";
 
 interface LayoutProps {
   children: ReactNode;
   title?: string;
 }
 
+const translations = {
+  ar: {
+    alerts: {
+      chef: {
+        title: "تنبيه للمدير",
+        message: "لديك طلبات تحتاج إلى مراجعة",
+        button: "عرض الطلبات"
+      },
+      rh: {
+        title: "تنبيه لموارد بشرية",
+        message: "لديك طلبات تحتاج إلى معالجة",
+        button: "عرض الطلبات"
+      }
+    }
+  },
+  fr: {
+    alerts: {
+      chef: {
+        title: "Alerte Chef",
+        message: "Vous avez des demandes à examiner",
+        button: "Voir les demandes"
+      },
+      rh: {
+        title: "Alerte RH",
+        message: "Vous avez des demandes à traiter",
+        button: "Voir les demandes"
+      }
+    }
+  }
+};
+
 export default function Layout({ children, title }: LayoutProps) {
   const { data: session } = useSession();
   const router = useRouter();
   const pathname = usePathname();
+  const [lang, setLang] = useState<'ar' | 'fr'>('ar');
+  const t = translations[lang];
+  const [alerts, setAlerts] = useState<{
+    chef: boolean;
+    rh: boolean;
+  }>({ chef: false, rh: false });
 
   const hasModule = (moduleId: number): boolean => {
     return session?.user?.modules?.some((m) => m.id === moduleId) ?? false;
@@ -67,6 +104,55 @@ export default function Layout({ children, title }: LayoutProps) {
       router.push("/");
     }
   }, [session, router, hasModule]);
+
+  useEffect(() => {
+    const checkPendingRequests = async () => {
+      if (!session?.user?.matricule) return;
+
+      try {
+        // Vérifier les demandes en attente pour le chef
+        if (hasModule(2)) {
+          const resChef = await fetch("http://172.20.200.10/graphql", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              query: `query {
+                pendingRequestsForChef(matricule: "${session.user.matricule}") {
+                  count
+                }
+              }`,
+            }),
+          });
+          const resultChef = await resChef.json();
+          setAlerts(prev => ({ ...prev, chef: resultChef?.data?.pendingRequestsForChef?.count > 0 }));
+        }
+
+        // Vérifier les demandes en attente pour les RH
+        if (hasModule(3)) {
+          const resRH = await fetch("http://172.20.200.10/graphql", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              query: `query {
+                pendingRequestsForRH {
+                  count
+                }
+              }`,
+            }),
+          });
+          const resultRH = await resRH.json();
+          setAlerts(prev => ({ ...prev, rh: resultRH?.data?.pendingRequestsForRH?.count > 0 }));
+        }
+      } catch (error) {
+        console.error("Erreur lors de la vérification des demandes:", error);
+      }
+    };
+
+    checkPendingRequests();
+    // Vérifier toutes les 5 minutes
+    const interval = setInterval(checkPendingRequests, 300000);
+    return () => clearInterval(interval);
+  }, [session]);
 
   const isActive = (path: string) => {
     return pathname === path;
@@ -254,6 +340,53 @@ export default function Layout({ children, title }: LayoutProps) {
           </div>
         </header>
         <div className="p-6">
+          {/* Alertes */}
+          {alerts.chef && hasModule(2) && (
+            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+              <div className="flex">
+                <div className="flex-shrink-0">
+                  <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="ml-3">
+                  <p className="text-sm text-yellow-700">
+                    {t.alerts.chef.message}
+                  </p>
+                  <button
+                    onClick={() => router.push("/listecongechef")}
+                    className="mt-1 text-sm font-medium text-yellow-700 hover:text-yellow-600"
+                  >
+                    {t.alerts.chef.button} →
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {alerts.rh && hasModule(3) && (
+            <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mb-4">
+              <div className="flex">
+                <div className="flex-shrink-0">
+                  <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="ml-3">
+                  <p className="text-sm text-blue-700">
+                    {t.alerts.rh.message}
+                  </p>
+                  <button
+                    onClick={() => router.push("/listecongerh")}
+                    className="mt-1 text-sm font-medium text-blue-700 hover:text-blue-600"
+                  >
+                    {t.alerts.rh.button} →
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {children}
         </div>
       </main>
