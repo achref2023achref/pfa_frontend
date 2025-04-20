@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useState, useCallback } from "react";
 
 interface LayoutProps {
   children: ReactNode;
@@ -45,16 +45,16 @@ export default function Layout({ children, title }: LayoutProps) {
   const { data: session } = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  const [lang, setLang] = useState<'ar' | 'fr'>('ar');
+  const [lang] = useState<'ar' | 'fr'>('ar');
   const t = translations[lang];
   const [alerts, setAlerts] = useState<{
     chef: boolean;
     rh: boolean;
   }>({ chef: false, rh: false });
 
-  const hasModule = (moduleId: number): boolean => {
+  const hasModule = useCallback((moduleId: number): boolean => {
     return session?.user?.modules?.some((m) => m.id === moduleId) ?? false;
-  };
+  }, [session?.user?.modules]);
 
   const handleNavigation = (item: string) => {
     const paths: Record<string, string> = {
@@ -152,7 +152,7 @@ export default function Layout({ children, title }: LayoutProps) {
     // Vérifier toutes les 5 minutes
     const interval = setInterval(checkPendingRequests, 300000);
     return () => clearInterval(interval);
-  }, [session]);
+  }, [session, hasModule]);
 
   const isActive = (path: string) => {
     return pathname === path;
