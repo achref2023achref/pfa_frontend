@@ -1,4 +1,5 @@
 "use client";
+export const dynamic = "force-dynamic"; // ⬅️ This line is the fix
 
 import Layout from "@/components/Layout";
 import { useSession } from "next-auth/react";
