@@ -1,12 +1,9 @@
 "use client";
 
 export const dynamic = "force-dynamic";
-import { useSession } from "next-auth/react";
 import Layout from "@/components/Layout";
 
 export default function GATPage() {
-  const { data: session } = useSession();
-
   return (
     <Layout title="GAT - Assurance">
       <div className="h-[calc(100vh-4rem)]">
