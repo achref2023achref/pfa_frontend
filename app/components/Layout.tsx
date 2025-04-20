@@ -95,9 +95,9 @@ export default function Layout({ children, title }: LayoutProps) {
       "/liste_demandes_voiture_chef": () => hasModule(2),
       "/liste_users": () => session.user.isSuperAdmin === true,
       "/liste_demandes_voiture_dmb": () => hasModule(4),
-     // "/liste_voitures": () => hasModule(4),
-     // "/create_voiture": () => hasModule(4),
-      //"/update_voiture": () => hasModule(4),
+      "/liste_voitures": () => hasModule(4),
+      "/create_voiture": () => hasModule(4),
+      "/update_voiture": () => hasModule(4),
 
 
     };

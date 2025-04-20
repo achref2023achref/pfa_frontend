@@ -1,8 +1,7 @@
 "use client";
 
-import { useSession } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
 
 const translations = {
   ar: {
@@ -34,7 +33,6 @@ const translations = {
 };
 
 export default function UpdateForm() {
-  const { data: session } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
   const id = searchParams.get("id");
@@ -45,13 +43,6 @@ export default function UpdateForm() {
   const [marque, setMarque] = useState("");
   const [modele, setModele] = useState("");
   const [disponibilite, setDisponibilite] = useState(1);
-
-  useEffect(() => {
-    if (!session?.user || !session.user.modules?.some((m) => m.id === 4)) {
-      alert("⛔ Accès refusé.");
-      router.push("/");
-    }
-  }, [session, router]);
 
   useEffect(() => {
     const fetchVoiture = async () => {

@@ -43,21 +43,14 @@ const translations = {
 };
 
 export default function ListeVoituresPage() {
-  const { data: session } = useSession();
   const router = useRouter();
   const [lang, setLang] = useState<"ar" | "fr">("ar");
   const t = translations[lang];
   const [voitures, setVoitures] = useState<Voiture[]>([]);
 
   useEffect(() => {
-    if (!session?.user || !session.user.modules?.some(m => m.id === 4)) {
-      alert("⛔ Accès refusé.");
-      router.push("/");
-      return;
-    }
-
     fetchVoitures();
-  }, [session, router]);
+  }, []);
 
   const fetchVoitures = async () => {
     try {

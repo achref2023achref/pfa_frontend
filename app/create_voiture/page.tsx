@@ -1,9 +1,8 @@
 "use client";
 
 import Layout from "@/components/Layout";
-import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const translations = {
   ar: {
@@ -33,7 +32,6 @@ const translations = {
 };
 
 export default function CreateVoiturePage() {
-  const { data: session } = useSession();
   const router = useRouter();
   const [lang, setLang] = useState<"ar" | "fr">("ar");
   const t = translations[lang];
@@ -42,13 +40,6 @@ export default function CreateVoiturePage() {
   const [marque, setMarque] = useState("");
   const [modele, setModele] = useState("");
   const [disponibilite, setDisponibilite] = useState(1);
-
-  useEffect(() => {
-    if (!session?.user || !session.user.modules?.some((m) => m.id === 4)) {
-      alert("⛔ Accès refusé.");
-      router.push("/");
-    }
-  }, [session, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
