@@ -150,7 +150,7 @@ export default function DashboardPage() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm text-gray-700">
                 <div><strong>Emploi :</strong> {identity.EMPLOI}</div>
-                <div><strong>Fonction :</strong> {identity.FONCTION}</div>
+                <div><strong>Fonction :</strong> {identity.FONCTION} ({formatDateFr(identity.DATE_FONCTION)})</div>
                 <div><strong>Catégorie :</strong> {identity.CATEGORIE} ({formatDateFr(identity.DATE_CATEGORIE)})</div>
                 <div><strong>Échelle :</strong> {identity.ECHELLE}</div>
                 <div><strong>Échelon :</strong> {identity.ECHELON} ({formatDateFr(identity.DATE_ECHELON)})</div>
@@ -159,7 +159,6 @@ export default function DashboardPage() {
                 <div><strong>Sous-Position :</strong> {identity.SOUS_POSITION} {identity.DATE_SOUS_POSITION && `(${formatDateFr(identity.DATE_SOUS_POSITION)})`}</div>
                 <div><strong>Date Recrutement :</strong> {formatDateFr(identity.DATE_RECRUTEMENT)}</div>
                 <div><strong>Date Titularisation :</strong> {formatDateFr(identity.DATE_TITULARISATION)}</div>
-                <div><strong>Date Fonction :</strong> {formatDateFr(identity.DATE_FONCTION)}</div>
                 <div><strong>Régime :</strong> {identity.REGIME}</div>
                 <div><strong>Identifiant Unique :</strong> {identity.IDENTIFIANT_UNIQUE}</div>
               </div>
