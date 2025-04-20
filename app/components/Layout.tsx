@@ -127,7 +127,7 @@ export default function Layout({ children, title }: LayoutProps) {
                       }`}
                   >
                     <span className="w-5 h-5 flex items-center justify-center text-sm">👥</span>
-                    Liste Congés RH
+                    Congés RH
                   </button>
                 </li>
                 <li>
@@ -156,7 +156,7 @@ export default function Layout({ children, title }: LayoutProps) {
                     }`}
                 >
                   <span className="w-5 h-5 flex items-center justify-center text-sm">👤</span>
-                  Liste users
+                  Comptes 
                 </button>
               </li>
             )}
@@ -172,7 +172,7 @@ export default function Layout({ children, title }: LayoutProps) {
                       }`}
                   >
                     <span className="w-5 h-5 flex items-center justify-center text-sm">👨‍💼</span>
-                    Liste Congés Chef
+                    Congés Chef
                   </button>
                 </li>
                 <li>
@@ -184,7 +184,7 @@ export default function Layout({ children, title }: LayoutProps) {
                       }`}
                   >
                     <span className="w-5 h-5 flex items-center justify-center text-sm">🚘</span>
-                    Liste Demandes Voiture (Chef)
+                    Voiture service (Chef)
                   </button>
                 </li>
                 <li>
@@ -196,7 +196,7 @@ export default function Layout({ children, title }: LayoutProps) {
                       }`}
                   >
                     <span className="w-5 h-5 flex items-center justify-center text-sm">🧾</span>
-                    Liste Arrêts Chef
+                    Arrêts/Reprise Chef
                   </button>
                 </li>
               </>
@@ -212,7 +212,7 @@ export default function Layout({ children, title }: LayoutProps) {
                     }`}
                 >
                   <span className="w-5 h-5 flex items-center justify-center text-sm">🛻</span>
-                  Liste Demandes Voiture (DMB)
+                  Voiture de service (DMB)
                 </button>
               </li>
             )}

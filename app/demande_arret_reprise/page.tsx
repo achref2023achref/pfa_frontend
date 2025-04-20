@@ -9,6 +9,7 @@ const translations = {
   ar: {
     title: "طلب توقف / استئناف",
     type: "النوع",
+    selectType: "اختر نوع الطلب",
     typeOptions: {
       stop: "توقف",
       resume: "استئناف",
@@ -30,6 +31,7 @@ const translations = {
   fr: {
     title: "Demande Arrêt / Reprise",
     type: "Type",
+    selectType: "Sélectionnez un type",
     typeOptions: {
       stop: "Arrêt",
       resume: "Reprise",
@@ -59,7 +61,7 @@ export default function DemandeArretReprisePage() {
   const [position, setPosition] = useState("");
   const [reason, setReason] = useState("");
   const [dateTime, setDateTime] = useState("");
-  const [typeArret, setTypeArret] = useState<number>(0);
+  const [typeArret, setTypeArret] = useState<number | null>(null);
   const [files, setFiles] = useState<FileList | null>(null);
 
   const employeeName = `${session?.user?.prenom ?? ""} ${session?.user?.nom ?? ""}`;
@@ -181,12 +183,16 @@ export default function DemandeArretReprisePage() {
 
         <form onSubmit={handleSubmit} className="space-y-6 bg-white shadow-lg rounded-lg p-6">
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700 text-right">{t.type}</label>
+            <label className="block text-sm font-medium text-gray-700 text-right">
+              {t.type} <span className="text-red-500">*</span>
+            </label>
             <select
-              value={typeArret}
-              onChange={(e) => setTypeArret(Number(e.target.value))}
+              value={typeArret ?? ""}
+              onChange={(e) => setTypeArret(e.target.value ? Number(e.target.value) : null)}
+              required
               className="w-full border px-3 py-2 rounded text-right"
             >
+              <option value="">{t.selectType}</option>
               <option value={0}>{t.typeOptions.stop}</option>
               <option value={1}>{t.typeOptions.resume}</option>
               <option value={2}>{t.typeOptions.permission}</option>
