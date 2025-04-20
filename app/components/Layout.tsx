@@ -51,6 +51,8 @@ export default function Layout({ children, title }: LayoutProps) {
     chef: boolean;
     rh: boolean;
   }>({ chef: false, rh: false });
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [notificationCount, setNotificationCount] = useState(0);
 
   const hasModule = useCallback((moduleId: number): boolean => {
     return session?.user?.modules?.some((m) => m.id === moduleId) ?? false;
@@ -159,6 +161,11 @@ export default function Layout({ children, title }: LayoutProps) {
     const interval = setInterval(checkPendingRequests, 300000);
     return () => clearInterval(interval);
   }, [session, hasModule]);
+
+  useEffect(() => {
+    const count = (alerts.chef ? 1 : 0) + (alerts.rh ? 1 : 0);
+    setNotificationCount(count);
+  }, [alerts.chef, alerts.rh]);
 
   const isActive = (path: string) => {
     return pathname === path;
@@ -316,83 +323,171 @@ export default function Layout({ children, title }: LayoutProps) {
 
       {/* Main Content */}
       <main className="flex-1 ml-56">
-        <header className="bg-[#f8fafc] p-4 shadow-sm sticky top-0 z-10 flex justify-between items-center">
-          <h1 className="text-xl font-bold text-[#004571]">{title ?? "OCT Intranet"}</h1>
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg shadow-sm">
-              <Image
-                src="/images/default_user.png"
-                alt="Profil"
-                width={28}
-                height={28}
-                className="rounded-full"
-              />
-              <div className="text-right">
-                <p className="text-sm font-medium text-[#004571]">
-                  {session?.user?.prenom} {session?.user?.nom}
-                </p>
-                <p className="text-xs text-gray-500">{session?.user?.matricule}</p>
-              </div>
+        <header className="bg-[#f8fafc] p-4 shadow-sm sticky top-0 z-10">
+          <div className="flex justify-between items-center">
+            <h1 className="text-xl font-bold text-[#004571]">{title ?? "OCT Intranet"}</h1>
+            <div className="flex items-center gap-3">
+              {/* Bouton de notification */}
               <button
-                onClick={handleDisconnect}
-                className="ml-2 p-2 text-gray-500 hover:text-red-600 transition-colors rounded-full hover:bg-red-50"
-                title="Déconnexion"
+                onClick={() => setShowNotifications(!showNotifications)}
+                className="relative p-2 text-gray-600 hover:text-[#004571] transition-colors"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clipRule="evenodd" />
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                 </svg>
+                {notificationCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                    {notificationCount}
+                  </span>
+                )}
               </button>
+
+              <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg shadow-sm">
+                <Image
+                  src="/images/default_user.png"
+                  alt="Profil"
+                  width={28}
+                  height={28}
+                  className="rounded-full"
+                />
+                <div className="text-right">
+                  <p className="text-sm font-medium text-[#004571]">
+                    {session?.user?.prenom} {session?.user?.nom}
+                  </p>
+                  <p className="text-xs text-gray-500">{session?.user?.matricule}</p>
+                </div>
+                <button
+                  onClick={handleDisconnect}
+                  className="ml-2 p-2 text-gray-500 hover:text-red-600 transition-colors rounded-full hover:bg-red-50"
+                  title="Déconnexion"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clipRule="evenodd" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
-        </header>
-        <div className="p-6">
+
           {/* Alertes */}
-          {alerts.chef && hasModule(2) && (
-            <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
-              <div className="flex">
-                <div className="flex-shrink-0">
-                  <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                  </svg>
-                </div>
-                <div className="ml-3">
-                  <p className="text-sm text-yellow-700">
-                    {t.alerts.chef.message}
-                  </p>
-                  <button
-                    onClick={() => router.push("/listecongechef")}
-                    className="mt-1 text-sm font-medium text-yellow-700 hover:text-yellow-600"
-                  >
-                    {t.alerts.chef.button} →
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {alerts.rh && hasModule(3) && (
-            <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mb-4">
-              <div className="flex">
-                <div className="flex-shrink-0">
-                  <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                  </svg>
-                </div>
-                <div className="ml-3">
-                  <p className="text-sm text-blue-700">
-                    {t.alerts.rh.message}
-                  </p>
-                  <button
-                    onClick={() => router.push("/listecongerh")}
-                    className="mt-1 text-sm font-medium text-blue-700 hover:text-blue-600"
-                  >
-                    {t.alerts.rh.button} →
-                  </button>
+          <div className="flex gap-2">
+            {alerts.chef && hasModule(2) && (
+              <div className="animate-pulse bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded-r-lg flex-1">
+                <div className="flex items-center">
+                  <div className="flex-shrink-0">
+                    <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <div className="ml-3">
+                    <p className="text-sm text-yellow-700">
+                      {t.alerts.chef.message}
+                    </p>
+                    <button
+                      onClick={() => router.push("/listecongechef")}
+                      className="mt-1 text-sm font-medium text-yellow-700 hover:text-yellow-600"
+                    >
+                      {t.alerts.chef.button} →
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
+            {alerts.rh && hasModule(3) && (
+              <div className="animate-pulse bg-blue-50 border-l-4 border-blue-400 p-3 rounded-r-lg flex-1">
+                <div className="flex items-center">
+                  <div className="flex-shrink-0">
+                    <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <div className="ml-3">
+                    <p className="text-sm text-blue-700">
+                      {t.alerts.rh.message}
+                    </p>
+                    <button
+                      onClick={() => router.push("/listecongerh")}
+                      className="mt-1 text-sm font-medium text-blue-700 hover:text-blue-600"
+                    >
+                      {t.alerts.rh.button} →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </header>
+
+        {/* Panneau de notifications */}
+        <div className={`fixed top-0 right-0 w-80 h-full bg-white shadow-lg transform transition-transform duration-300 ease-in-out z-50 ${showNotifications ? 'translate-x-0' : 'translate-x-full'}`}>
+          <div className="p-4 border-b border-gray-200 flex justify-between items-center">
+            <h2 className="text-lg font-semibold text-[#004571]">Notifications</h2>
+            <button
+              onClick={() => setShowNotifications(false)}
+              className="text-gray-500 hover:text-gray-700"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div className="p-4 space-y-4">
+            {alerts.chef && hasModule(2) && (
+              <div className="bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded-r-lg">
+                <div className="flex items-center">
+                  <div className="flex-shrink-0">
+                    <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <div className="ml-3">
+                    <p className="text-sm text-yellow-700">
+                      {t.alerts.chef.message}
+                    </p>
+                    <button
+                      onClick={() => {
+                        router.push("/listecongechef");
+                        setShowNotifications(false);
+                      }}
+                      className="mt-1 text-sm font-medium text-yellow-700 hover:text-yellow-600"
+                    >
+                      {t.alerts.chef.button} →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {alerts.rh && hasModule(3) && (
+              <div className="bg-blue-50 border-l-4 border-blue-400 p-3 rounded-r-lg">
+                <div className="flex items-center">
+                  <div className="flex-shrink-0">
+                    <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <div className="ml-3">
+                    <p className="text-sm text-blue-700">
+                      {t.alerts.rh.message}
+                    </p>
+                    <button
+                      onClick={() => {
+                        router.push("/listecongerh");
+                        setShowNotifications(false);
+                      }}
+                      className="mt-1 text-sm font-medium text-blue-700 hover:text-blue-600"
+                    >
+                      {t.alerts.rh.button} →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="p-6">
           {children}
         </div>
       </main>
