@@ -5,9 +5,56 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+const translations = {
+  ar: {
+    title: "طلب توقف / استئناف",
+    type: "النوع",
+    typeOptions: {
+      stop: "توقف",
+      resume: "استئناف",
+      permission: "إذن بالخروج"
+    },
+    fullName: "الاسم الكامل",
+    department: "القسم",
+    position: "المنصب",
+    registrationNumber: "رقم التسجيل",
+    reason: "السبب",
+    reasonPlaceholder: "أدخل سبب التوقف أو الاستئناف",
+    dateTime: "التاريخ والوقت",
+    documents: "المستندات",
+    submit: "إرسال الطلب",
+    success: "تم إرسال الطلب بنجاح",
+    error: "خطأ في إرسال الطلب",
+    networkError: "خطأ في الشبكة"
+  },
+  fr: {
+    title: "Demande Arrêt / Reprise",
+    type: "Type",
+    typeOptions: {
+      stop: "Arrêt",
+      resume: "Reprise",
+      permission: "Autorisation de Sortir"
+    },
+    fullName: "Nom Complet",
+    department: "Département",
+    position: "Poste",
+    registrationNumber: "Numéro d'Enregistrement",
+    reason: "Raison",
+    reasonPlaceholder: "Entrez la raison de l'arrêt ou de la reprise",
+    dateTime: "Date & Heure",
+    documents: "Documents",
+    submit: "Envoyer la demande",
+    success: "Demande envoyée avec succès",
+    error: "Erreur lors de l'envoi de la demande",
+    networkError: "Erreur réseau"
+  }
+};
+
 export default function DemandeArretReprisePage() {
   const { data: session } = useSession();
   const router = useRouter();
+  const [lang, setLang] = useState<'ar' | 'fr'>('ar');
+  const t = translations[lang];
 
   const [position, setPosition] = useState("");
   const [reason, setReason] = useState("");
@@ -108,89 +155,68 @@ export default function DemandeArretReprisePage() {
       const result = await res.json();
   
       if (result.errors) {
-        alert("خطأ في إرسال الطلب");
+        alert(t.error);
       } else {
-        alert("تم إرسال الطلب بنجاح");
+        alert(t.success);
         router.push("/mes_arrets_reprises");
       }
     } catch (error) {
-      console.error("خطأ في الشبكة:", error);
+      console.error(t.networkError, error);
     }
   };
 
   return (
-    <Layout title="طلب توقف / استئناف">
+    <Layout title={t.title}>
       <div className="p-6 max-w-2xl mx-auto">
+        <div className="flex justify-end mb-4">
+          <select
+            value={lang}
+            onChange={(e) => setLang(e.target.value as 'ar' | 'fr')}
+            className="border px-3 py-1 rounded text-sm"
+          >
+            <option value="ar">العربية</option>
+            <option value="fr">Français</option>
+          </select>
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-6 bg-white shadow-lg rounded-lg p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 text-right">الاسم الكامل</label>
-              <div className="p-2 bg-gray-50 rounded-lg text-right">
-                {employeeName}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 text-right">القسم</label>
-              <div className="p-2 bg-gray-50 rounded-lg text-right">
-                {department}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 text-right">المنصب</label>
-              <div className="p-2 bg-gray-50 rounded-lg text-right">
-                {position}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 text-right">رقم التسجيل</label>
-              <div className="p-2 bg-gray-50 rounded-lg text-right">
-                {departmentId}
-              </div>
-            </div>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-gray-700 text-right">{t.type}</label>
+            <select
+              value={typeArret}
+              onChange={(e) => setTypeArret(Number(e.target.value))}
+              className="w-full border px-3 py-2 rounded text-right"
+            >
+              <option value={0}>{t.typeOptions.stop}</option>
+              <option value={1}>{t.typeOptions.resume}</option>
+              <option value={2}>{t.typeOptions.permission}</option>
+            </select>
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700 text-right">السبب</label>
+            <label className="block text-sm font-medium text-gray-700 text-right">{t.reason}</label>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               required
               className="w-full border px-3 py-2 rounded text-right"
-              placeholder="أدخل سبب التوقف أو الاستئناف"
+              placeholder={t.reasonPlaceholder}
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 text-right">التاريخ والوقت</label>
-              <input
-                type="datetime-local"
-                value={dateTime}
-                onChange={(e) => setDateTime(e.target.value)}
-                required
-                className="w-full border px-3 py-2 rounded text-right"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 text-right">النوع</label>
-              <select
-                value={typeArret}
-                onChange={(e) => setTypeArret(Number(e.target.value))}
-                className="w-full border px-3 py-2 rounded text-right"
-              >
-                <option value={0}>توقف</option>
-                <option value={1}>استئناف</option>
-                <option value={2}>إذن بالخروج</option>
-              </select>
-            </div>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-gray-700 text-right">{t.dateTime}</label>
+            <input
+              type="datetime-local"
+              value={dateTime}
+              onChange={(e) => setDateTime(e.target.value)}
+              required
+              className="w-full border px-3 py-2 rounded text-right"
+            />
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium text-gray-700 text-right">المستندات</label>
+            <label className="block text-sm font-medium text-gray-700 text-right">{t.documents}</label>
             <input
               type="file"
               multiple
@@ -206,7 +232,7 @@ export default function DemandeArretReprisePage() {
               type="submit"
               className="bg-[#004571] text-white px-6 py-2 rounded hover:bg-[#003a5e] transition-colors"
             >
-              إرسال الطلب
+              {t.submit}
             </button>
           </div>
         </form>
