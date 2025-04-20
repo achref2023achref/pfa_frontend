@@ -59,7 +59,7 @@ export default function ListeVoituresPage() {
         body: JSON.stringify({
           query: `
             query {
-              voituresDisponibles {
+              allVoitures {
                 id
                 matricule
                 marque
