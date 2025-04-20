@@ -95,6 +95,10 @@ export default function Layout({ children, title }: LayoutProps) {
       "/liste_demandes_voiture_chef": () => hasModule(2),
       "/liste_users": () => session.user.isSuperAdmin === true,
       "/liste_demandes_voiture_dmb": () => hasModule(4),
+      "/liste_voitures": () => hasModule(4),
+      "/create_voiture": () => hasModule(4),
+      "/update_voiture": () => hasModule(4),
+
 
     };
 
@@ -285,20 +289,38 @@ export default function Layout({ children, title }: LayoutProps) {
               </>
             )}
 
-            {hasModule(4) && (
-              <li>
-                <button
-                  onClick={() => router.push("/liste_demandes_voiture_dmb")}
-                  className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_demandes_voiture_dmb")
-                    ? "bg-[#004571] text-white"
-                    : "text-gray-600 hover:bg-[#004571] hover:text-white"
-                    }`}
-                >
-                  <span className="w-5 h-5 flex items-center justify-center text-sm">🛻</span>
-                  Voiture de service (DMB)
-                </button>
-              </li>
-            )}
+{hasModule(4) && (
+  <>
+    <li>
+      <button
+        onClick={() => router.push("/liste_demandes_voiture_dmb")}
+        className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+          isActive("/liste_demandes_voiture_dmb")
+            ? "bg-[#004571] text-white"
+            : "text-gray-600 hover:bg-[#004571] hover:text-white"
+        }`}
+      >
+        <span className="w-5 h-5 flex items-center justify-center text-sm">🛻</span>
+        Voiture de service (DMB)
+      </button>
+    </li>
+
+    <li>
+      <button
+        onClick={() => router.push("/liste_voitures")}
+        className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+          isActive("/liste_voitures")
+            ? "bg-[#004571] text-white"
+            : "text-gray-600 hover:bg-[#004571] hover:text-white"
+        }`}
+      >
+        <span className="w-5 h-5 flex items-center justify-center text-sm">🚙</span>
+        Liste Voitures
+      </button>
+    </li>
+  </>
+)}
+
 
             {session?.user?.isSuperAdmin && (
               <li>
