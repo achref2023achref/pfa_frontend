@@ -218,32 +218,15 @@ export default function FicheDePaiePage() {
   return (
     <Layout title="Fiche de paie">
       <div className="p-6 pt-20 text-black">
-      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between mb-6">
-            <div className="flex gap-4 w-full sm:w-auto">
-              <select 
-                value={mois} 
-                onChange={(e) => setMois(e.target.value)} 
-                className="border border-gray-300 rounded-lg p-2 text-sm w-full sm:w-auto focus:outline-none focus:ring-2 focus:ring-[#004571]"
-              >
-                {moisOptions.map((m) => <option key={m} value={m}>{m}</option>)}
-              </select>
-              <select 
-                value={annee} 
-                onChange={(e) => setAnnee(e.target.value)} 
-                className="border border-gray-300 rounded-lg p-2 text-sm w-full sm:w-auto focus:outline-none focus:ring-2 focus:ring-[#004571]"
-              >
-                {Array.from({ length: 11 }, (_, i) => (new Date().getFullYear() - i)).map((a) => 
-                  <option key={a} value={a}>{a}</option>
-                )}
-              </select>
-            </div>
-            <button 
-              onClick={handleFetchData} 
-              className="bg-[#004571] text-white px-6 py-2 rounded-lg hover:bg-[#003a5e] transition-colors w-full sm:w-auto"
-            >
-              Afficher
-            </button>
-          </div>
+        <div className="flex gap-4 mb-6">
+          <select value={mois} onChange={(e) => setMois(e.target.value)} className="border p-2 text-black">
+            {moisOptions.map((m) => <option key={m} value={m}>{m}</option>)}
+          </select>
+          <select value={annee} onChange={(e) => setAnnee(e.target.value)} className="border p-2 text-black">
+            {Array.from({ length: 11 }, (_, i) => (new Date().getFullYear() - i)).map((a) => <option key={a} value={a}>{a}</option>)}
+          </select>
+          <button onClick={handleFetchData} className="bg-blue-600 text-white px-6 py-2 rounded">Afficher</button>
+        </div>
 
         {identity && salaire && (
           <div className="bg-white p-6 rounded-lg shadow space-y-6">
