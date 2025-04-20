@@ -63,12 +63,6 @@ export default function DemandeArretReprisePage() {
   
     const formData = new FormData();
   
-    // 🧪 LOGS - Données de base
-    console.log("🧾 Nom complet:", employeeName);
-    console.log("📍 Département:", department, "| ID:", departmentId);
-    console.log("🕒 Date/Heure:", dateTime);
-    console.log("📂 Fichiers sélectionnés:", files);
-  
     const operations = JSON.stringify({
       query: `
         mutation ($documents: [Upload!]) {
@@ -90,8 +84,6 @@ export default function DemandeArretReprisePage() {
       variables: { documents: new Array(files?.length ?? 0).fill(null) },
     });
   
-    console.log("📡 Operation payload:", operations);
-  
     const map: Record<string, string[]> = {};
     if (files) {
       for (let i = 0; i < files.length; i++) {
@@ -99,14 +91,11 @@ export default function DemandeArretReprisePage() {
       }
     }
   
-    console.log("🗺️ Fichier → Variable mapping:", map);
-  
     formData.append("operations", operations);
     formData.append("map", JSON.stringify(map));
     if (files) {
       for (let i = 0; i < files.length; i++) {
         formData.append(i.toString(), files[i]);
-        console.log(`📎 Ajout du fichier ${i}:`, files[i].name);
       }
     }
   
@@ -117,77 +106,109 @@ export default function DemandeArretReprisePage() {
       });
   
       const result = await res.json();
-      console.log("📬 Résultat brut:", result);
   
       if (result.errors) {
-        console.error("❌ Erreur GraphQL:", result.errors);
-        alert("Erreur lors de l'envoi de la demande.");
+        alert("خطأ في إرسال الطلب");
       } else {
-        alert("✅ Demande envoyée avec succès !");
+        alert("تم إرسال الطلب بنجاح");
         router.push("/mes_arrets_reprises");
       }
     } catch (error) {
-      console.error("🌐 Erreur réseau:", error);
+      console.error("خطأ في الشبكة:", error);
     }
   };
-  
 
   return (
-    <Layout title="Demande Arrêt / Reprise">
+    <Layout title="طلب توقف / استئناف">
       <div className="p-6 max-w-2xl mx-auto">
-        <form onSubmit={handleSubmit} className="space-y-4 bg-white shadow-lg rounded-lg p-6">
-          <div>
-            <label className="block font-medium text-gray-700">Raison</label>
+        <form onSubmit={handleSubmit} className="space-y-6 bg-white shadow-lg rounded-lg p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700 text-right">الاسم الكامل</label>
+              <div className="p-2 bg-gray-50 rounded-lg text-right">
+                {employeeName}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700 text-right">القسم</label>
+              <div className="p-2 bg-gray-50 rounded-lg text-right">
+                {department}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700 text-right">المنصب</label>
+              <div className="p-2 bg-gray-50 rounded-lg text-right">
+                {position}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700 text-right">رقم التسجيل</label>
+              <div className="p-2 bg-gray-50 rounded-lg text-right">
+                {departmentId}
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-gray-700 text-right">السبب</label>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               required
-              className="w-full border px-3 py-2 rounded"
+              className="w-full border px-3 py-2 rounded text-right"
+              placeholder="أدخل سبب التوقف أو الاستئناف"
             />
           </div>
 
-          <div>
-            <label className="block font-medium text-gray-700">Date & Heure</label>
-            <input
-              type="datetime-local"
-              value={dateTime}
-              onChange={(e) => setDateTime(e.target.value)}
-              required
-              className="w-full border px-3 py-2 rounded"
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700 text-right">التاريخ والوقت</label>
+              <input
+                type="datetime-local"
+                value={dateTime}
+                onChange={(e) => setDateTime(e.target.value)}
+                required
+                className="w-full border px-3 py-2 rounded text-right"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700 text-right">النوع</label>
+              <select
+                value={typeArret}
+                onChange={(e) => setTypeArret(Number(e.target.value))}
+                className="w-full border px-3 py-2 rounded text-right"
+              >
+                <option value={0}>توقف</option>
+                <option value={1}>استئناف</option>
+                <option value={2}>إذن بالخروج</option>
+              </select>
+            </div>
           </div>
 
-          <div>
-            <label className="block font-medium text-gray-700">Type</label>
-            <select
-              value={typeArret}
-              onChange={(e) => setTypeArret(Number(e.target.value))}
-              className="w-full border px-3 py-2 rounded"
-            >
-              <option value={0}>Arrêt</option>
-              <option value={1}>Reprise</option>
-              <option value={2}>Autorisation de Sortir</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block font-medium text-gray-700">Documents</label>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-gray-700 text-right">المستندات</label>
             <input
               type="file"
               multiple
               onChange={(e) => {
                 if (e.target.files) setFiles(e.target.files);
               }}
-              className="w-full"
+              className="w-full text-right"
             />
           </div>
 
-          <button
-            type="submit"
-            className="bg-[#004571] text-white px-6 py-2 rounded hover:bg-[#003a5e]"
-          >
-            Envoyer la demande
-          </button>
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              className="bg-[#004571] text-white px-6 py-2 rounded hover:bg-[#003a5e] transition-colors"
+            >
+              إرسال الطلب
+            </button>
+          </div>
         </form>
       </div>
     </Layout>
