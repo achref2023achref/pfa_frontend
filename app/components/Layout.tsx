@@ -117,14 +117,17 @@ export default function Layout({ children, title }: LayoutProps) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               query: `query {
-                pendingRequestsForChef(matricule: "${session.user.matricule}") {
-                  count
+                congesByDepartment(departmentId: "${session.user.departmentId}") {
+                  etatchef
                 }
               }`,
             }),
           });
           const resultChef = await resChef.json();
-          setAlerts(prev => ({ ...prev, chef: resultChef?.data?.pendingRequestsForChef?.count > 0 }));
+          const pendingChefRequests = resultChef?.data?.congesByDepartment?.filter(
+            (conge: { etatchef: number }) => conge.etatchef === 0
+          ).length || 0;
+          setAlerts(prev => ({ ...prev, chef: pendingChefRequests > 0 }));
         }
 
         // Vérifier les demandes en attente pour les RH
@@ -134,14 +137,17 @@ export default function Layout({ children, title }: LayoutProps) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               query: `query {
-                pendingRequestsForRH {
-                  count
+                congesByDepartment(departmentId: "${session.user.departmentId}") {
+                  etatrh
                 }
               }`,
             }),
           });
           const resultRH = await resRH.json();
-          setAlerts(prev => ({ ...prev, rh: resultRH?.data?.pendingRequestsForRH?.count > 0 }));
+          const pendingRHRequests = resultRH?.data?.congesByDepartment?.filter(
+            (conge: { etatrh: number }) => conge.etatrh === 0
+          ).length || 0;
+          setAlerts(prev => ({ ...prev, rh: pendingRHRequests > 0 }));
         }
       } catch (error) {
         console.error("Erreur lors de la vérification des demandes:", error);
