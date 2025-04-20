@@ -12,7 +12,7 @@ export default function GATPage() {
     <Layout title="GAT - Assurance">
       <div className="h-[calc(100vh-4rem)]">
         <iframe
-          src={`https://mycover.tn/?email=${encodeURIComponent(email)}`}
+          src={`https://mycover.tn`}
           className="w-full h-full border-0"
           title="GAT Assurance"
         />
