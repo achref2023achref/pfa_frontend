@@ -97,8 +97,8 @@ export default function Layout({ children, title }: LayoutProps) {
                     <button
                       onClick={() => handleNavigation(item)}
                       className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive(path)
-                          ? "bg-[#004571] text-white"
-                          : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                        ? "bg-[#004571] text-white"
+                        : "text-gray-600 hover:bg-[#004571] hover:text-white"
                         }`}
                     >
                       <span className="w-5 h-5 flex items-center justify-center text-sm">
@@ -122,8 +122,8 @@ export default function Layout({ children, title }: LayoutProps) {
                   <button
                     onClick={() => router.push("/listecongerh")}
                     className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/listecongerh")
-                        ? "bg-[#004571] text-white"
-                        : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                      ? "bg-[#004571] text-white"
+                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
                       }`}
                   >
                     <span className="w-5 h-5 flex items-center justify-center text-sm">👥</span>
@@ -134,31 +134,15 @@ export default function Layout({ children, title }: LayoutProps) {
                   <button
                     onClick={() => router.push("/liste_arret_reprise_rh")}
                     className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_arret_reprise_rh")
-                        ? "bg-[#004571] text-white"
-                        : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                      ? "bg-[#004571] text-white"
+                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
                       }`}
                   >
                     <span className="w-5 h-5 flex items-center justify-center text-sm">📋</span>
-                    Liste Arrêts RH
+                    Arrêts/Reprise RH
                   </button>
                 </li>
               </>
-            )}
-
-
-            {session?.user?.isSuperAdmin && (
-              <li>
-                <button
-                  onClick={() => router.push("/liste_users")}
-                  className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_users")
-                      ? "bg-[#004571] text-white"
-                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
-                    }`}
-                >
-                  <span className="w-5 h-5 flex items-center justify-center text-sm">👤</span>
-                  Comptes 
-                </button>
-              </li>
             )}
 
             {hasModule(2) && (
@@ -167,8 +151,8 @@ export default function Layout({ children, title }: LayoutProps) {
                   <button
                     onClick={() => router.push("/listecongechef")}
                     className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/listecongechef")
-                        ? "bg-[#004571] text-white"
-                        : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                      ? "bg-[#004571] text-white"
+                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
                       }`}
                   >
                     <span className="w-5 h-5 flex items-center justify-center text-sm">👨‍💼</span>
@@ -179,8 +163,8 @@ export default function Layout({ children, title }: LayoutProps) {
                   <button
                     onClick={() => router.push("/liste_demandes_voiture_chef")}
                     className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_demandes_voiture_chef")
-                        ? "bg-[#004571] text-white"
-                        : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                      ? "bg-[#004571] text-white"
+                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
                       }`}
                   >
                     <span className="w-5 h-5 flex items-center justify-center text-sm">🚘</span>
@@ -191,8 +175,8 @@ export default function Layout({ children, title }: LayoutProps) {
                   <button
                     onClick={() => router.push("/liste_arret_reprise_chef")}
                     className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_arret_reprise_chef")
-                        ? "bg-[#004571] text-white"
-                        : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                      ? "bg-[#004571] text-white"
+                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
                       }`}
                   >
                     <span className="w-5 h-5 flex items-center justify-center text-sm">🧾</span>
@@ -207,8 +191,8 @@ export default function Layout({ children, title }: LayoutProps) {
                 <button
                   onClick={() => router.push("/liste_demandes_voiture_dmb")}
                   className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_demandes_voiture_dmb")
-                      ? "bg-[#004571] text-white"
-                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                    ? "bg-[#004571] text-white"
+                    : "text-gray-600 hover:bg-[#004571] hover:text-white"
                     }`}
                 >
                   <span className="w-5 h-5 flex items-center justify-center text-sm">🛻</span>
@@ -217,10 +201,25 @@ export default function Layout({ children, title }: LayoutProps) {
               </li>
             )}
 
+            {session?.user?.isSuperAdmin && (
+              <li>
+                <button
+                  onClick={() => router.push("/liste_users")}
+                  className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_users")
+                    ? "bg-[#004571] text-white"
+                    : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                    }`}
+                >
+                  <span className="w-5 h-5 flex items-center justify-center text-sm">👤</span>
+                  Comptes
+                </button>
+              </li>
+            )}
+
           </ul>
         </div>
 
-        
+
       </nav>
 
       {/* Main Content */}
