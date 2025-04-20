@@ -72,7 +72,7 @@ export default function ListeVoituresPage() {
       });
 
       const json = await res.json();
-      setVoitures(json.data.voituresDisponibles || []);
+      setVoitures(json.data.allVoitures || []);
     } catch (err) {
       console.error("Erreur lors du chargement des voitures :", err);
     }
