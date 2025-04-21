@@ -85,7 +85,8 @@ export default function MesDemandesGeneralesPage() {
           <table className="min-w-full table-auto text-sm bg-white shadow-md rounded-lg overflow-hidden">
             <thead className="bg-gray-800 text-white">
               <tr>
-                <th className="px-4 py-2">Date</th>
+                <th className="px-4 py-2">Date de soumission</th>
+                <th className="px-4 py-2">Date de traitement</th>
                 <th className="px-4 py-2">Type</th>
                 <th className="px-4 py-2">Status</th>
               </tr>
@@ -94,6 +95,10 @@ export default function MesDemandesGeneralesPage() {
               {filtered.map((d) => (
                 <tr key={d.id} className="text-black text-center">
                   <td className="border px-2 py-1">{formatDate(d.date_soumission)}</td>
+                  <td className="border px-2 py-1">
+  {d.date_traitement ? formatDate(d.date_traitement) : "Non traité"}
+</td>
+
                   <td className="border px-2 py-1">{d.type}</td>
                   <td className="border px-2 py-1">
                     {d.status === "0" ? "⏳" : d.status === "1" ? "✅" : "❌"}
