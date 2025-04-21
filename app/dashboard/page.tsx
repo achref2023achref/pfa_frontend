@@ -1,255 +1,213 @@
 "use client";
 
-import Layout from "@/components/Layout";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
+import Layout from "@/components/Layout";
+
+// Types
+
+type Child = {
+  ENF_PRN: string;
+  ENF_PRNAR: string;
+  ENF_DATNAIS: string;
+};
+
+type Conjoint = {
+  CON_NOM: string;
+  CON_PRN: string;
+  CON_NOMAR: string;
+  CON_PRNAR: string;
+  CON_DATNAIS: string;
+};
 
 type Identity = {
   IDT_MATAG: string;
   NOM: string;
+  NOMAR: string;
+  PRENOM: string;
+  PRENOMAR: string;
+  CIN: string;
+  ADHERENT: string;
+  ADRESSE: string;
+  DATE_NAISSANCE: string;
+  DATE_RECRUTEMENT: string;
+  DATE_TITULARISATION: string;
+  DATE_FONCTION: string;
+  POSITION: string;
+  DATE_POSITION: string;
+  DATE_SOUS_POSITION: string;
+  SOUS_POSITION: string;
+  BANQUE: string;
+  RIB: string;
+  CATEGORIE: string;
+  ECHELLE: string;
+  ECHELON: string;
+  DATE_ECHELON: string;
+  DATE_CATEGORIE: string;
+  CLASSE: string;
+  DATE_CLASSE: string;
+  SEXE: string;
+  NOMBRE_ENFANTS: number;
+  IDENTIFIANT_UNIQUE: string;
+  EMPLOI: string;
   FONCTION: string;
   AFFECTATION: string;
+  REGIME: string;
+  CONJOINT: Conjoint;
+  ENFANTS_LISTE: Child[];
 };
 
-export default function DemandemissionPage() {
+export default function DashboardPage() {
   const { data: session } = useSession();
+  const [userSolde, setUserSolde] = useState<number | null>(null);
   const [identity, setIdentity] = useState<Identity | null>(null);
 
-  const wilayas: string[] = [
-    "تونس", "أريانة", "بن عروس", "منوبة", "نابل", "زغوان", "بنزرت", "باجة",
-    "جندوبة", "الكاف", "سليانة", "القيروان", "القصرين", "سيدي بوزيد", "سوسة",
-    "المنستير", "المهدية", "صفاقس", "قفصة", "توزر", "قبلي", "قابس", "مدنين", "تطاوين"
-  ];
-
-  const [startDate, setStartDate] = useState<string>("");
-  const [endDate, setEndDate] = useState<string>("");
-  const [from, setFrom] = useState<string>("");
-  const [to, setTo] = useState<string[]>([]);
-  const [missionSubject, setMissionSubject] = useState<string>("");
+  const formatDateFr = (dateStr: string) => {
+    if (!dateStr) return "";
+    const [year, month, day] = dateStr.split(" ")[0].split("-");
+    return `${day}/${month}/${year}`;
+  };
 
   useEffect(() => {
-    const fetchIdentity = async () => {
+    const fetchData = async () => {
       if (!session?.user?.matricule) return;
       try {
         const res = await fetch("http://172.20.200.10/graphql", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            query: `
-              query {
-                ficheIdentite(idt_matag: "${session.user.matricule}") {
-                  IDT_MATAG
-                  NOM
-                  FONCTION
-                  AFFECTATION
-                }
+            query: `query {
+              ficheIdentite(idt_matag: "${session.user.matricule}") {
+                IDT_MATAG NOM NOMAR PRENOM PRENOMAR CIN ADHERENT ADRESSE DATE_NAISSANCE
+                DATE_RECRUTEMENT DATE_TITULARISATION DATE_FONCTION
+                POSITION DATE_POSITION DATE_SOUS_POSITION SOUS_POSITION
+                BANQUE RIB CATEGORIE DATE_CATEGORIE ECHELLE ECHELON DATE_ECHELON
+                CLASSE DATE_CLASSE SEXE NOMBRE_ENFANTS IDENTIFIANT_UNIQUE EMPLOI
+                FONCTION AFFECTATION REGIME
+                CONJOINT { CON_NOM CON_PRN CON_NOMAR CON_PRNAR CON_DATNAIS }
+                ENFANTS_LISTE { ENF_PRN ENF_PRNAR ENF_DATNAIS }
               }
-            `,
+            }`,
           }),
         });
-
         const result = await res.json();
         setIdentity(result.data?.ficheIdentite ?? null);
       } catch (err) {
-        console.error("❌ Erreur de récupération de ficheIdentite:", err);
+        console.error("Erreur de récupération:", err);
       }
     };
 
-    fetchIdentity();
+    const fetchSolde = async () => {
+      if (!session?.user?.matricule) return;
+      try {
+        const res = await fetch("http://172.20.200.10/graphql", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: `query { SoldeConge(idt_matag: "${session.user.matricule}") { solde } }`,
+          }),
+        });
+        const result = await res.json();
+        setUserSolde(result.data?.SoldeConge?.solde ?? null);
+      } catch (err) {
+        console.error("Erreur de récupération du solde:", err);
+      }
+    };
+
+    fetchData();
+    fetchSolde();
   }, [session]);
 
-  const handleWilayasChange = (wilaya: string, target: "from" | "to") => {
-    if (target === "from") {
-      setFrom(wilaya);
-    } else {
-      setTo((prev) =>
-        prev.includes(wilaya)
-          ? prev.filter((item) => item !== wilaya)
-          : [...prev, wilaya]
-      );
-    }
-  };
-
-  const handleSubmit = async () => {
-    if (!identity) return;
-
-    const variables = {
-      datedebut: startDate + " 00:00:00",
-      datefin: endDate + " 00:00:00",
-      fromlocation: from,
-      tolocation: to.join(", "),
-      sujet: missionSubject,
-      nom: identity.NOM,
-      matricule: identity.IDT_MATAG,
-      fonction: identity.FONCTION,
-      department: identity.AFFECTATION,
-    };
-
-    try {
-      const response = await fetch("http://172.20.200.10/graphql", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          query: `
-            mutation CreateMission(
-              $datedebut: DateTime!
-              $datefin: DateTime!
-              $fromlocation: String!
-              $tolocation: String!
-              $sujet: String!
-              $nom: String
-              $matricule: String
-              $fonction: String
-              $department: String
-            ) {
-              createMission(
-                datedebut: $datedebut
-                datefin: $datefin
-                fromlocation: $fromlocation
-                tolocation: $tolocation
-                sujet: $sujet
-                nom: $nom
-                matricule: $matricule
-                fonction: $fonction
-                department: $department
-              ) {
-                id
-                sujet
-              }
-            }
-          `,
-          variables,
-        }),
-      });
-
-      const result = await response.json();
-      if (result.data?.createMission?.id) {
-        alert("✅ تم إرسال المأمورية بنجاح");
-        setStartDate("");
-        setEndDate("");
-        setFrom("");
-        setTo([]);
-        setMissionSubject("");
-      } else {
-        alert("❌ حدث خطأ أثناء إرسال المأمورية");
-      }
-    } catch (error) {
-      console.error("Error submitting mission:", error);
-      alert("❌ حدث خطأ أثناء إرسال المأمورية");
-    }
-  };
-
   return (
-    <Layout title="📝 مطلب إذن بالمأمورية">
-      <div className="p-6 pt-6 max-w-4xl mx-auto">
-        <div className="bg-white rounded-xl shadow-lg p-6 text-right font-[cairo] leading-loose">
-          <h2 className="text-xl font-bold mb-4">📝 مطلب إذن بالمأمورية</h2>
-
-          <div className="grid gap-4 mb-6">
-            <div>
-              <label className="block mb-1">تاريخ الانطلاق</label>
-              <input
-                type="date"
-                className="w-full border p-2 rounded"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="block mb-1">تاريخ الرجوع</label>
-              <input
-                type="date"
-                className="w-full border p-2 rounded"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="block mb-1">الإقامة (يمكن اختيار أكثر من ولاية)</label>
-              <div className="flex flex-wrap gap-4">
-                {wilayas.map((wilaya) => (
-                  <div key={wilaya} className="flex items-center">
-                    <input
-                      type="checkbox"
-                      id={wilaya}
-                      value={wilaya}
-                      checked={to.includes(wilaya)}
-                      onChange={() => handleWilayasChange(wilaya, "to")}
-                      className="ml-2"
-                    />
-                    <label htmlFor={wilaya}>{wilaya}</label>
-                  </div>
-                ))}
+    <Layout title="Tableau de Bord">
+      {identity && (
+        <>
+          <div className="space-y-6 sm:space-y-8">
+            <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
+              <h3 className="text-lg font-bold mb-4 text-[#004571] flex items-center gap-2">
+                <span className="text-xl">👤</span>
+                Informations Générales
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm text-gray-700">
+                <div><strong>Nom :</strong> {identity.NOM} ({identity.NOMAR})</div>
+                <div><strong>Prénom :</strong> {identity.PRENOM} ({identity.PRENOMAR})</div>
+                {/*<div><strong>Sexe :</strong> {identity.SEXE}</div>*/}
+                <div><strong>Date de Naissance :</strong> {formatDateFr(identity.DATE_NAISSANCE)}</div>
+                <div><strong>CIN :</strong> {identity.CIN}</div>
+                <div><strong>Code Social :</strong> {identity.ADHERENT}</div>
+                <div><strong>Adresse :</strong> {identity.ADRESSE}</div>
+                <div><strong>Matricule :</strong> {identity.IDT_MATAG}</div>
+                <div><strong>Banque :</strong> {identity.BANQUE}</div>
+                <div><strong>RIB :</strong> {identity.RIB}</div>
+                <div><strong>Département :</strong> {identity.AFFECTATION}</div>
               </div>
             </div>
 
-            <div>
-              <label className="block mb-1">من</label>
-              <input
-                type="text"
-                className="w-full h-12 text-lg border p-2 rounded"
-                value={from}
-                onChange={(e) => setFrom(e.target.value)}
-                placeholder="مثال: تونس"
-              />
+            <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
+              <h3 className="text-lg font-bold mb-4 text-[#004571] flex items-center gap-2">
+                <span className="text-xl">💼</span>
+                Carrière & Statut
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm text-gray-700">
+                <div><strong>Emploi :</strong> {identity.EMPLOI}</div>
+                <div><strong>Fonction :</strong> {identity.FONCTION} ({formatDateFr(identity.DATE_FONCTION)})</div>
+                <div><strong>Catégorie :</strong> {identity.CATEGORIE} ({formatDateFr(identity.DATE_CATEGORIE)})</div>
+                <div><strong>Échelle :</strong> {identity.ECHELLE}</div>
+                <div><strong>Échelon :</strong> {identity.ECHELON} ({formatDateFr(identity.DATE_ECHELON)})</div>
+                <div><strong>Classe :</strong> {identity.CLASSE} ({formatDateFr(identity.DATE_CLASSE)})</div>
+                <div><strong>Position :</strong> {identity.POSITION} ({formatDateFr(identity.DATE_POSITION)})</div>
+                <div><strong>Sous-Position :</strong> {identity.SOUS_POSITION} {identity.DATE_SOUS_POSITION && `(${formatDateFr(identity.DATE_SOUS_POSITION)})`}</div>
+                <div><strong>Date Recrutement :</strong> {formatDateFr(identity.DATE_RECRUTEMENT)}</div>
+                <div><strong>Date Titularisation :</strong> {formatDateFr(identity.DATE_TITULARISATION)}</div>
+                <div><strong>Régime :</strong> {identity.REGIME}</div>
+                <div><strong>Identifiant Unique :</strong> {identity.IDENTIFIANT_UNIQUE}</div>
+              </div>
             </div>
 
-            <div>
-              <label className="block mb-1">إلى</label>
-              <input
-                type="text"
-                className="w-full border p-2 rounded"
-                value={to.join(", ")}
-                onChange={(e) =>
-                  setTo(e.target.value.split(",").map((item) => item.trim()))
-                }
-                placeholder="مثال: الكاف, تونس"
-              />
+            {identity.CONJOINT && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8">
+                <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
+                  <h3 className="text-lg font-bold mb-4 text-[#004571] flex items-center gap-2">
+                    <span className="text-xl">💑</span>
+                    Conjoint
+                  </h3>
+                  <div className="grid gap-3 sm:gap-4 text-sm text-gray-700">
+                    <div><strong>Nom :</strong> {identity.CONJOINT.CON_NOM} ({identity.CONJOINT.CON_NOMAR})</div>
+                    <div><strong>Prénom :</strong> {identity.CONJOINT.CON_PRN} ({identity.CONJOINT.CON_PRNAR})</div>
+                    <div><strong>Date de Naissance :</strong> {formatDateFr(identity.CONJOINT.CON_DATNAIS)}</div>
+                  </div>
+                </div>
+
+                {identity.ENFANTS_LISTE?.length > 0 && (
+                  <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
+                    <h3 className="text-lg font-bold mb-4 text-[#004571] flex items-center gap-2">
+                      <span className="text-xl">👨‍👩‍👧‍👦</span>
+                      Enfants
+                    </h3>
+                    <ul className="text-sm text-gray-700 space-y-2">
+                      {identity.ENFANTS_LISTE.map((child, idx) => (
+                        <li key={idx}>
+                          {child.ENF_PRN} ({child.ENF_PRNAR}) — Né le {formatDateFr(child.ENF_DATNAIS)}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md text-center">
+              <h3 className="text-lg font-bold text-green-700 mb-2 flex items-center justify-center gap-2">
+                <span className="text-xl">📅</span>
+                Solde de Congés
+              </h3>
+              <p className="text-3xl sm:text-4xl font-bold text-green-700">
+                {userSolde !== null ? `${userSolde} jours` : "Chargement..."}
+              </p>
             </div>
-
-            <div>
-              <label className="block mb-1">موضوع المأمورية</label>
-              <textarea
-                className="w-full border p-2 rounded"
-                rows={3}
-                value={missionSubject}
-                onChange={(e) => setMissionSubject(e.target.value)}
-                placeholder="مثال: متابعة ملفات الموارد البشرية..."
-              />
-            </div>
           </div>
-
-          <div className="bg-gray-50 border rounded-xl p-4">
-            <p className="mb-2 font-semibold">الموضوع: مطلب إذن بالمأمورية</p>
-            <p className="mb-2">
-              ألتمس من سيادتكم الموافقة على منحي إذنًا بمأمورية خلال الفترة الممتدة من:
-              {startDate || "....."} إلى {endDate || "....."}
-            </p>
-            <ul className="mb-4 space-y-1">
-              <li>🔹 مرخّص له أن يتنقل من: {from || "....."}</li>
-              <li>🔹 إلى: {to.length > 0 ? to.join("، ") : "....."}</li>
-              <li>🔹 موضوع المأمورية: {missionSubject || "....."}</li>
-            </ul>
-            <p>وتفضلوا بقبول فائق عبارات الاحترام والتقدير.</p>
-          </div>
-
-          <div className="text-left mt-6">
-            <button
-              onClick={handleSubmit}
-              disabled={!identity}
-              className={`bg-green-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300 ${
-                !identity ? "opacity-50 cursor-not-allowed" : "hover:bg-green-700"
-              }`}
-            >
-              📤 إرسال
-            </button>
-          </div>
-        </div>
-      </div>
+        </>
+      )}
     </Layout>
   );
 }
