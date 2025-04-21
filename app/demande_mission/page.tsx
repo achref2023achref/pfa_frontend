@@ -3,6 +3,8 @@
 import Layout from "@/components/Layout";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+
 
 type Identity = {
   IDT_MATAG: string;
@@ -15,6 +17,7 @@ type Identity = {
 export default function DemandemissionPage() {
   const { data: session } = useSession();
   const [identity, setIdentity] = useState<Identity | null>(null);
+  const router = useRouter();
 
   const wilayas: string[] = [
     "تونس", "أريانة", "بن عروس", "منوبة", "نابل", "زغوان", "بنزرت", "باجة",
@@ -124,12 +127,7 @@ export default function DemandemissionPage() {
 
       if (result.data?.createMission?.id) {
         alert("✅ تم إرسال المأمورية بنجاح");
-        setStartDate("");
-        setEndDate("");
-        setFrom("");
-        setTo([]);
-        setMissionSubject("");
-        setResidence([]);
+        router.push("/mes_demandes_mission");
       } else {
         alert("❌ حدث خطأ أثناء إرسال المأمورية");
       }
