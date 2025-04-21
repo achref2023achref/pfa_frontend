@@ -8,7 +8,8 @@ interface DemandeGenerale {
   nom: string;
   prenom: string;
   matricule: string;
-  type: string;
+  type: number;
+  type_label: string;
   status: string;
   date_soumission: string;
   date_traitement: string | null;
@@ -28,7 +29,22 @@ export default function ListeDemandesGeneralesPage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        query: `query { allDemandesGenerales { id nom prenom matricule type status date_soumission date_traitement document department fonction } }`,
+        query: `query {
+          allDemandesGenerales {
+            id
+            nom
+            prenom
+            matricule
+            type
+            type_label
+            status
+            date_soumission
+            date_traitement
+            document
+            department
+            fonction
+          }
+        }`,
       }),
     })
       .then((res) => res.json())
@@ -37,9 +53,8 @@ export default function ListeDemandesGeneralesPage() {
 
   const handleConfirm = async () => {
     if (!selected || !documentFile) return;
-  
+
     const formData = new FormData();
-  
     const mutation = `
       mutation ($document: Upload!) {
         updateDemandeGenerale(id: ${selected.id}, status: "1", document: $document) {
@@ -49,30 +64,29 @@ export default function ListeDemandesGeneralesPage() {
         }
       }
     `;
-  
+
     const variables = { document: null };
     const operations = JSON.stringify({ query: mutation, variables });
     const map = JSON.stringify({ "0": ["variables.document"] });
-  
+
     formData.append("operations", operations);
     formData.append("map", map);
     formData.append("0", documentFile);
-  
-    // 🪵 Log details
+
     console.log("📤 Mutation sent:", mutation);
     console.log("📦 Variables:", variables);
     console.log("📁 File name:", documentFile.name);
     console.log("📄 Full FormData:", [...formData.entries()]);
-  
+
     try {
       const response = await fetch("http://172.20.200.10/graphql", {
         method: "POST",
         body: formData,
       });
-  
+
       const result = await response.json();
       console.log("✅ Server Response:", result);
-  
+
       if (result.errors) {
         console.error("❌ GraphQL Errors:", result.errors);
       } else {
@@ -93,9 +107,6 @@ export default function ListeDemandesGeneralesPage() {
       console.error("🚨 Network Error:", err);
     }
   };
-  
-
-
 
   return (
     <Layout title="Demandes Générales RH">
@@ -117,7 +128,7 @@ export default function ListeDemandesGeneralesPage() {
               {demandes.map((d) => (
                 <tr key={d.id} className="text-black text-center">
                   <td className="px-4 py-2 border">{d.nom} {d.prenom}</td>
-                  <td className="px-4 py-2 border">{d.type}</td>
+                  <td className="px-4 py-2 border">{d.type_label}</td>
                   <td className="px-4 py-2 border">{d.department}</td>
                   <td className="px-4 py-2 border">{d.fonction}</td>
                   <td className="px-4 py-2 border">
@@ -142,7 +153,7 @@ export default function ListeDemandesGeneralesPage() {
             <div className="bg-white p-6 rounded-lg shadow-lg w-1/2">
               <h3 className="text-xl font-bold mb-4 text-center">Gérer la demande</h3>
               <p><strong>Nom:</strong> {selected.nom} {selected.prenom}</p>
-              <p><strong>Type:</strong> {selected.type}</p>
+              <p><strong>Type:</strong> {selected.type_label}</p>
               <div className="my-4">
                 <label className="block font-medium text-gray-700">Document</label>
                 <input

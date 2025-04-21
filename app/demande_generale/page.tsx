@@ -5,13 +5,47 @@ import { useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
+interface TypeDemande {
+  id: number;
+  name: string;
+}
+
 export default function DemandeGeneralePage() {
   const { data: session } = useSession();
   const router = useRouter();
-  const [type, setType] = useState("");
+
+  const [type, setType] = useState<number | "">("");
+  const [typesOptions, setTypesOptions] = useState<TypeDemande[]>([]);
   const [errorMessage, setErrorMessage] = useState("");
   const [fonction, setFonction] = useState("");
 
+  // 🔎 Récupérer les types de demande
+  useEffect(() => {
+    const fetchTypes = async () => {
+      try {
+        const res = await fetch("http://172.20.200.10/graphql", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: `query {
+              allTypesDemandeGenerale {
+                id
+                name
+              }
+            }`,
+          }),
+        });
+        const json = await res.json();
+        setTypesOptions(json.data.allTypesDemandeGenerale || []);
+      } catch (error) {
+        console.error("❌ Error fetching types:", error);
+      }
+    };
+
+    fetchTypes();
+  }, []);
+
+  // 🔎 Récupérer la fonction de l'utilisateur
   useEffect(() => {
     const fetchFonction = async () => {
       if (!session?.user?.matricule) return;
@@ -39,34 +73,33 @@ export default function DemandeGeneralePage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!session) return;
+    if (!session || type === "") return;
 
     try {
       const mutation = `
-      mutation {
-        createDemandeGenerale(
-          nom: "${session.user.nom}",
-          prenom: "${session.user.prenom}",
-          matricule: "${session.user.matricule}",
-          type: "${type}",
-          department: "${session.user.department}",
-          fonction: "${fonction}"
-        ) {
-          id
+        mutation {
+          createDemandeGenerale(
+            nom: "${session.user.nom}",
+            prenom: "${session.user.prenom}",
+            matricule: "${session.user.matricule}",
+            type: ${type},
+            department: "${session.user.department}",
+            fonction: "${fonction}"
+          ) {
+            id
+          }
         }
-      }
-    `;
-    
-    console.log("📤 Mutation sent:", mutation);
-    
-    const res = await fetch("http://172.20.200.10/graphql", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ query: mutation }),
-    });
-    
+      `;
+
+      console.log("📤 Mutation sent:", mutation);
+
+      const res = await fetch("http://172.20.200.10/graphql", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ query: mutation }),
+      });
 
       const result = await res.json();
       if (result.errors) {
@@ -91,13 +124,19 @@ export default function DemandeGeneralePage() {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label className="block text-sm font-medium mb-1">Type de Demande</label>
-              <input
-                type="text"
+              <select
                 value={type}
-                onChange={(e) => setType(e.target.value)}
+                onChange={(e) => setType(parseInt(e.target.value))}
                 required
-                className="w-full border p-2 rounded"
-              />
+                className="w-full border p-2 rounded bg-white text-black"
+              >
+                <option value="">-- Choisir un type --</option>
+                {typesOptions.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
             {errorMessage && (
