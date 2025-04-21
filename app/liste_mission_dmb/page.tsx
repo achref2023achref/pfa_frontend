@@ -14,6 +14,8 @@ interface Mission {
   statusdmb: string;
   voiture?: string;
   chauffeur?: string;
+  accompagnant?: string;
+
 }
 
 interface Voiture {
@@ -44,7 +46,7 @@ export default function ListeMissionsDMB() {
       const res = await fetch("http://172.20.200.10/graphql", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: `query { missions { id nom fonction department datedebut datefin sujet statusdmb voiture chauffeur } }` }),
+        body: JSON.stringify({ query: `query { missions { id nom fonction department datedebut datefin accompagnant sujet statusdmb voiture chauffeur } }` }),
       });
       const json = await res.json();
       setMissions(json.data?.missions || []);
@@ -109,6 +111,7 @@ export default function ListeMissionsDMB() {
               <th className="px-4 py-2">Nom</th>
               <th className="px-4 py-2">Poste</th>
               <th className="px-4 py-2">Département</th>
+              <th className="px-4 py-2">Accompagnants</th>
               <th className="px-4 py-2">Début</th>
               <th className="px-4 py-2">Fin</th>
               <th className="px-4 py-2">Sujet</th>
@@ -122,6 +125,7 @@ export default function ListeMissionsDMB() {
                 <td className="border px-2 py-1">{m.nom}</td>
                 <td className="border px-2 py-1">{m.fonction}</td>
                 <td className="border px-2 py-1">{m.department}</td>
+                <td className="border px-2 py-1">{m.accompagnant}</td>
                 <td className="border px-2 py-1">{formatDate(m.datedebut)}</td>
                 <td className="border px-2 py-1">{formatDate(m.datefin)}</td>
                 <td className="border px-2 py-1">{m.sujet}</td>

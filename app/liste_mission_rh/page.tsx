@@ -12,6 +12,8 @@ interface Mission {
   datefin: string;
   sujet: string;
   statusrh: string;
+  accompagnant?: string;
+
 }
 
 export default function ListeMissionsRH() {
@@ -33,6 +35,7 @@ export default function ListeMissionsRH() {
               department
               datedebut
               datefin
+              accompagnant
               sujet
               statusrh
             }
@@ -74,6 +77,7 @@ export default function ListeMissionsRH() {
               <th className="px-4 py-2">Nom</th>
               <th className="px-4 py-2">Fonction</th>
               <th className="px-4 py-2">Département</th>
+              <th className="px-4 py-2">Accompagnants</th>
               <th className="px-4 py-2">Du</th>
               <th className="px-4 py-2">À</th>
               <th className="px-4 py-2">Sujet</th>
@@ -87,6 +91,7 @@ export default function ListeMissionsRH() {
                 <td className="border px-2 py-1">{m.nom}</td>
                 <td className="border px-2 py-1">{m.fonction}</td>
                 <td className="border px-2 py-1">{m.department}</td>
+                <td className="border px-2 py-1">{m.accompagnant}</td>
                 <td className="border px-2 py-1">{formatDate(m.datedebut)}</td>
                 <td className="border px-2 py-1">{formatDate(m.datefin)}</td>
                 <td className="border px-2 py-1">{m.sujet}</td>

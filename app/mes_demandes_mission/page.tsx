@@ -12,6 +12,7 @@ interface Mission {
   fromlocation: string;
   tolocation: string;
   sujet: string;
+  accompagnant: string | null;
   chauffeur: string | null;
   voiture: string | null;
   statusrh: string;
@@ -108,6 +109,7 @@ export default function MesDemandesMissionPage() {
                 <th className="px-4 py-2 border">Sujet</th>
                 <th className="px-4 py-2 border">De</th>
                 <th className="px-4 py-2 border">Vers</th>
+                <th className="px-4 py-2 border">Accompagnants</th>
                 <th className="px-4 py-2 border">Chauffeur</th>
                 <th className="px-4 py-2 border">Voiture</th>
                 <th className="px-4 py-2 border">RH</th>
@@ -121,6 +123,7 @@ export default function MesDemandesMissionPage() {
                   <td className="px-4 py-2 border">{m.sujet}</td>
                   <td className="px-4 py-2 border">{m.fromlocation}</td>
                   <td className="px-4 py-2 border">{m.tolocation}</td>
+                  <td className="px-4 py-2 border">{m.accompagnant || "pas des accompagnants"}</td>
                   <td className="px-4 py-2 border">{m.chauffeur || "Non affecté"}</td>
                   <td className="px-4 py-2 border">{m.voiture || "Non affectée"}</td>
                   <td className="px-4 py-2 border">{renderStatus(m.statusrh)}</td>
