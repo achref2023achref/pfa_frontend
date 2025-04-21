@@ -72,7 +72,7 @@ export default function DemandemissionPage() {
 
   const handleSubmit = async () => {
     if (!identity) return;
-
+  
     const variables = {
       datedebut: startDate + " 00:00:00",
       datefin: endDate + " 00:00:00",
@@ -80,12 +80,51 @@ export default function DemandemissionPage() {
       tolocation: to.join(", "),
       sujet: missionSubject,
       nom: `${identity.NOM} ${identity.PRENOM}`,
-      residence: residence.join(", "), // ✅ checked wilayas
+      residence: residence.join(", "), // ✅ residence value
       matricule: identity.IDT_MATAG,
       fonction: identity.FONCTION,
       department: identity.AFFECTATION,
     };
-
+  
+    const query = `
+      mutation CreateMission(
+        $datedebut: DateTime!
+        $datefin: DateTime!
+        $fromlocation: String!
+        $tolocation: String!
+        $sujet: String!
+        $residence: String!
+        $nom: String
+        $matricule: String
+        $fonction: String
+        $department: String
+      ) {
+        createMission(
+          datedebut: $datedebut
+          datefin: $datefin
+          fromlocation: $fromlocation
+          tolocation: $tolocation
+          sujet: $sujet
+          residence: $residence
+          nom: $nom
+          matricule: $matricule
+          fonction: $fonction
+          department: $department
+        ) {
+          id
+          sujet
+          datedebut
+          tolocation
+        }
+      }
+    `;
+  
+    // 🔍 Log mutation + variables
+    console.log("🧾 Sending GraphQL mutation:");
+    console.log(query);
+    console.log("📦 With variables:");
+    console.log(JSON.stringify(variables, null, 2));
+  
     try {
       const response = await fetch("http://172.20.200.10/graphql", {
         method: "POST",
@@ -93,42 +132,14 @@ export default function DemandemissionPage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          query: `
-            mutation CreateMission(
-              $datedebut: DateTime!
-              $datefin: DateTime!
-              $fromlocation: String!
-              $tolocation: String!
-              $sujet: String!
-              $nom: String
-              $residence: String!
-              $matricule: String
-              $fonction: String
-              $department: String
-            ) {
-              createMission(
-                datedebut: $datedebut
-                datefin: $datefin
-                fromlocation: $fromlocation
-                tolocation: $tolocation
-                sujet: $sujet
-                nom: $nom
-                matricule: $matricule
-                fonction: $fonction
-                department: $department
-              ) {
-                id
-                sujet
-                datedebut
-                tolocation
-              }
-            }
-          `,
+          query,
           variables,
         }),
       });
-
+  
       const result = await response.json();
+      console.log("✅ GraphQL response:", result);
+  
       if (result.data?.createMission?.id) {
         alert("✅ تم إرسال المأمورية بنجاح");
         setStartDate("");
@@ -144,6 +155,7 @@ export default function DemandemissionPage() {
       alert("❌ حدث خطأ أثناء إرسال المأمورية");
     }
   };
+  
 
   return (
     <Layout title="📝 مطلب إذن بالمأمورية">
