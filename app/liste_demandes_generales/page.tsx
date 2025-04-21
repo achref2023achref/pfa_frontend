@@ -37,37 +37,63 @@ export default function ListeDemandesGeneralesPage() {
 
   const handleConfirm = async () => {
     if (!selected || !documentFile) return;
-
+  
     const formData = new FormData();
-
-    const operations = JSON.stringify({
-      query: `mutation ($document: Upload!) {
+  
+    const mutation = `
+      mutation ($document: Upload!) {
         updateDemandeGenerale(id: ${selected.id}, status: "1", document: $document) {
           id
           status
           document
         }
-      }`,
-      variables: { document: null },
-    });
-
+      }
+    `;
+  
+    const variables = { document: null };
+    const operations = JSON.stringify({ query: mutation, variables });
     const map = JSON.stringify({ "0": ["variables.document"] });
+  
     formData.append("operations", operations);
     formData.append("map", map);
     formData.append("0", documentFile);
-
-    await fetch("http://172.20.200.10/graphql", {
-      method: "POST",
-      body: formData,
-    });
-
-    setDemandes((prev) =>
-      prev.map((d) =>
-        d.id === selected.id ? { ...d, status: "1", document: `${selected.id}.${documentFile.name.split(".").pop()}` } : d
-      )
-    );
-    setShowModal(false);
+  
+    // 🪵 Log details
+    console.log("📤 Mutation sent:", mutation);
+    console.log("📦 Variables:", variables);
+    console.log("📁 File name:", documentFile.name);
+    console.log("📄 Full FormData:", [...formData.entries()]);
+  
+    try {
+      const response = await fetch("http://172.20.200.10/graphql", {
+        method: "POST",
+        body: formData,
+      });
+  
+      const result = await response.json();
+      console.log("✅ Server Response:", result);
+  
+      if (result.errors) {
+        console.error("❌ GraphQL Errors:", result.errors);
+      } else {
+        setDemandes((prev) =>
+          prev.map((d) =>
+            d.id === selected.id
+              ? {
+                  ...d,
+                  status: "1",
+                  document: `${selected.id}.${documentFile.name.split(".").pop()}`,
+                }
+              : d
+          )
+        );
+        setShowModal(false);
+      }
+    } catch (err) {
+      console.error("🚨 Network Error:", err);
+    }
   };
+  
 
 
 
