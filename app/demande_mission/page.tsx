@@ -225,21 +225,9 @@ export default function DemandemissionPage() {
             </div>
           </div>
 
-          <div className="bg-gray-50 border rounded-xl p-4">
-            <p className="mb-2 font-semibold">الموضوع: مطلب إذن بالمأمورية</p>
-            <p className="mb-2">ألتمس من سيادتكم الموافقة على منحي إذنًا بمأمورية خلال الفترة الممتدة من: {startDate || "....."} إلى {endDate || "....."}</p>
-            <ul className="mb-4 space-y-1">
-              <li>🔹 مرخّص له أن يتنقل من: {from || "....."}</li>
-              <li>🔹 إلى: {to.length > 0 ? to.join("، ") : "....."}</li>
-              <li>🔹 موضوع المأمورية: {missionSubject || "....."}</li>
-            </ul>
-            <p>وتفضلوا بقبول فائق عبارات الاحترام والتقدير.</p>
-          </div>
 
           <div className="text-left mt-6">
-            <button onClick={handleSubmit} disabled={!identity} className={`bg-green-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300 ${!identity ? "opacity-50 cursor-not-allowed" : "hover:bg-green-700"}`}>
-              📤 إرسال
-            </button>
+
           </div>
             <div>
               <label className="block mb-1">الأشخاص المرافقين</label>
