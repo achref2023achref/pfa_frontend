@@ -321,7 +321,7 @@ export default function Layout({ children, title }: LayoutProps) {
             : "text-gray-600 hover:bg-[#004571] hover:text-white"
         }`}
       >
-        <span className="w-5 h-5 flex items-center justify-center text-sm">🛻</span>
+        <span className="w-5 h-5 flex items-center justify-center text-sm">🛬</span>
         Missions DMB
       </button>
     </li>
