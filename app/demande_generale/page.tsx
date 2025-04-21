@@ -42,28 +42,31 @@ export default function DemandeGeneralePage() {
     if (!session) return;
 
     try {
-      const res = await fetch("http://172.20.200.10/graphql", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          query: `
-            mutation {
-              createDemandeGenerale(
-                nom: "${session.user.nom}",
-                prenom: "${session.user.prenom}",
-                matricule: "${session.user.matricule}",
-                type: "${type}",
-                department: "${session.user.department}",
-                fonction: "${fonction}"
-              ) {
-                id
-              }
-            }
-          `,
-        }),
-      });
+      const mutation = `
+      mutation {
+        createDemandeGenerale(
+          nom: "${session.user.nom}",
+          prenom: "${session.user.prenom}",
+          matricule: "${session.user.matricule}",
+          type: "${type}",
+          department: "${session.user.department}",
+          fonction: "${fonction}"
+        ) {
+          id
+        }
+      }
+    `;
+    
+    console.log("📤 Mutation sent:", mutation);
+    
+    const res = await fetch("http://172.20.200.10/graphql", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ query: mutation }),
+    });
+    
 
       const result = await res.json();
       if (result.errors) {
