@@ -5,7 +5,6 @@ import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-
 type Identity = {
   IDT_MATAG: string;
   NOM: string;
@@ -14,9 +13,18 @@ type Identity = {
   AFFECTATION: string;
 };
 
+type UserMinimal = {
+  matricule: string;
+  nom: string;
+  prenom: string;
+};
+
 export default function DemandemissionPage() {
   const { data: session } = useSession();
   const [identity, setIdentity] = useState<Identity | null>(null);
+  const [users, setUsers] = useState<UserMinimal[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedAccompagnants, setSelectedAccompagnants] = useState<string[]>([]);
   const router = useRouter();
 
   const wilayas: string[] = [
@@ -40,17 +48,15 @@ export default function DemandemissionPage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            query: `
-              query {
-                ficheIdentite(idt_matag: "${session.user.matricule}") {
-                  IDT_MATAG
-                  NOM
-                  PRENOM
-                  FONCTION
-                  AFFECTATION
-                }
+            query: `query {
+              ficheIdentite(idt_matag: "${session.user.matricule}") {
+                IDT_MATAG
+                NOM
+                PRENOM
+                FONCTION
+                AFFECTATION
               }
-            `,
+            }`,
           }),
         });
         const result = await res.json();
@@ -60,8 +66,36 @@ export default function DemandemissionPage() {
       }
     };
 
+    const fetchUsers = async () => {
+      const res = await fetch("http://172.20.200.10/graphql", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: `query {
+            activeUsers {
+              matricule
+              nom
+              prenom
+            }
+          }`,
+        }),
+      });
+
+      const result = await res.json();
+      setUsers(result?.data?.activeUsers ?? []);
+    };
+
     fetchIdentity();
+    fetchUsers();
   }, [session]);
+
+  const handleAccompagnantToggle = (fullName: string) => {
+    setSelectedAccompagnants((prev) =>
+      prev.includes(fullName)
+        ? prev.filter((name) => name !== fullName)
+        : [...prev, fullName]
+    );
+  };
 
   const handleSubmit = async () => {
     if (!identity) return;
@@ -77,6 +111,7 @@ export default function DemandemissionPage() {
       matricule: identity.IDT_MATAG,
       fonction: identity.FONCTION,
       department: identity.AFFECTATION,
+      accompagnant: selectedAccompagnants.join(", "),
     };
 
     const query = `
@@ -91,6 +126,7 @@ export default function DemandemissionPage() {
         $matricule: String
         $fonction: String
         $department: String
+        $accompagnant: String
       ) {
         createMission(
           datedebut: $datedebut
@@ -103,17 +139,14 @@ export default function DemandemissionPage() {
           matricule: $matricule
           fonction: $fonction
           department: $department
+          accompagnant: $accompagnant
         ) {
           id
           sujet
           datedebut
-          tolocation
         }
       }
     `;
-
-    console.log("🧾 Sending GraphQL mutation:", query);
-    console.log("📦 With variables:", JSON.stringify(variables, null, 2));
 
     try {
       const response = await fetch("http://172.20.200.10/graphql", {
@@ -121,10 +154,7 @@ export default function DemandemissionPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query, variables }),
       });
-
       const result = await response.json();
-      console.log("✅ GraphQL response:", result);
-
       if (result.data?.createMission?.id) {
         alert("✅ تم إرسال المأمورية بنجاح");
         router.push("/mes_demandes_mission");
@@ -137,6 +167,10 @@ export default function DemandemissionPage() {
     }
   };
 
+  const filteredUsers = users.filter((user) =>
+    `${user.prenom} ${user.nom}`.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <Layout title="📝 مطلب إذن بالمأمورية">
       <div className="p-6 pt-6 max-w-4xl mx-auto">
@@ -144,7 +178,7 @@ export default function DemandemissionPage() {
           <h2 className="text-xl font-bold mb-4">📝 مطلب إذن بالمأمورية</h2>
 
           <div className="grid gap-4 mb-6">
-            <div>
+          <div>
               <label className="block mb-1">تاريخ الانطلاق</label>
               <input type="date" className="w-full border p-2 rounded" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
             </div>
@@ -207,8 +241,40 @@ export default function DemandemissionPage() {
               📤 إرسال
             </button>
           </div>
+            <div>
+              <label className="block mb-1">الأشخاص المرافقين</label>
+              <input
+                type="text"
+                placeholder="🔍 البحث..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full mb-2 border p-2 rounded"
+              />
+              <div className="max-h-40 overflow-y-auto border rounded p-2">
+                {filteredUsers.map((user) => {
+                  const fullName = `${user.prenom} ${user.nom}`;
+                  return (
+                    <label key={user.matricule} className="block cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={selectedAccompagnants.includes(fullName)}
+                        onChange={() => handleAccompagnantToggle(fullName)}
+                        className="mr-2"
+                      />
+                      {fullName}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="text-left mt-6">
+            <button onClick={handleSubmit} disabled={!identity} className={`bg-green-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300 ${!identity ? "opacity-50 cursor-not-allowed" : "hover:bg-green-700"}`}>
+              📤 إرسال
+            </button>
+          </div>
         </div>
-      </div>
     </Layout>
   );
 }

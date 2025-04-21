@@ -43,6 +43,7 @@ export default function MesDemandesMissionPage() {
                 tolocation
                 sujet
                 chauffeur
+                accompagnant
                 voiture
                 statusrh
                 statusdmb
