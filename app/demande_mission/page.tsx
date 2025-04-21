@@ -26,6 +26,7 @@ export default function DemandemissionPage() {
   const [endDate, setEndDate] = useState<string>("");
   const [from, setFrom] = useState<string>("");
   const [to, setTo] = useState<string[]>([]);
+  const [residence, setResidence] = useState<string[]>([]);
   const [missionSubject, setMissionSubject] = useState<string>("");
 
   // 🔁 Load ficheIdentite based on session user
@@ -60,17 +61,14 @@ export default function DemandemissionPage() {
     fetchIdentity();
   }, [session]);
 
-  const handleWilayasChange = (wilaya: string, target: "from" | "to") => {
-    if (target === "from") {
-      setFrom(wilaya);
-    } else {
-      setTo((prev) =>
-        prev.includes(wilaya)
-          ? prev.filter((item) => item !== wilaya)
-          : [...prev, wilaya]
-      );
-    }
+  const handleWilayasChange = (wilaya: string) => {
+    setResidence((prev) =>
+      prev.includes(wilaya)
+        ? prev.filter((item) => item !== wilaya)
+        : [...prev, wilaya]
+    );
   };
+  
 
   const handleSubmit = async () => {
     if (!identity) return;
@@ -82,6 +80,7 @@ export default function DemandemissionPage() {
       tolocation: to.join(", "),
       sujet: missionSubject,
       nom: `${identity.NOM} ${identity.PRENOM}`,
+      residence: residence.join(", "), // ✅ checked wilayas
       matricule: identity.IDT_MATAG,
       fonction: identity.FONCTION,
       department: identity.AFFECTATION,
@@ -102,6 +101,7 @@ export default function DemandemissionPage() {
               $tolocation: String!
               $sujet: String!
               $nom: String
+              residence: $residence
               $matricule: String
               $fonction: String
               $department: String
@@ -175,19 +175,20 @@ export default function DemandemissionPage() {
             <div>
               <label className="block mb-1">الإقامة (يمكن اختيار أكثر من ولاية)</label>
               <div className="flex flex-wrap gap-4">
-                {wilayas.map((wilaya) => (
-                  <div key={wilaya} className="flex items-center">
-                    <input
-                      type="checkbox"
-                      id={wilaya}
-                      value={wilaya}
-                      checked={to.includes(wilaya)}
-                      onChange={() => handleWilayasChange(wilaya, "to")}
-                      className="ml-2"
-                    />
-                    <label htmlFor={wilaya}>{wilaya}</label>
-                  </div>
-                ))}
+              {wilayas.map((wilaya) => (
+  <div key={wilaya} className="flex items-center">
+    <input
+      type="checkbox"
+      id={wilaya}
+      value={wilaya}
+      checked={residence.includes(wilaya)} // ✅ CHECKED from residence
+      onChange={() => handleWilayasChange(wilaya)} // ✅ UPDATE residence
+      className="ml-2"
+    />
+    <label htmlFor={wilaya}>{wilaya}</label>
+  </div>
+))}
+
               </div>
             </div>
 
