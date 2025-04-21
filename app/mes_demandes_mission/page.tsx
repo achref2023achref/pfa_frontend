@@ -73,6 +73,12 @@ export default function MesDemandesMissionPage() {
       const dateB = new Date(b.datedebut).getTime();
       return sortOrder === "desc" ? dateB - dateA : dateA - dateB;
     });
+    const renderStatus = (status: string | null) => {
+      if (status === "1") return "✅ Acceptée";
+      if (status === "2") return "❌ Refusée";
+      return "⏳ En attente";
+    };
+    
 
   return (
     <Layout title="Mes Missions">
@@ -116,8 +122,9 @@ export default function MesDemandesMissionPage() {
                   <td className="px-4 py-2 border">{m.tolocation}</td>
                   <td className="px-4 py-2 border">{m.chauffeur || "Non affecté"}</td>
                   <td className="px-4 py-2 border">{m.voiture || "Non affectée"}</td>
-                  <td className="px-4 py-2 border">{m.statusrh || "-"}</td>
-                  <td className="px-4 py-2 border">{m.statusdmb || "-"}</td>
+                  <td className="px-4 py-2 border">{renderStatus(m.statusrh)}</td>
+                  <td className="px-4 py-2 border">{renderStatus(m.statusdmb)}</td>
+
                 </tr>
               ))}
             </tbody>
