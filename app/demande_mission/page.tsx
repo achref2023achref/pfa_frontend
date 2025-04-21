@@ -101,7 +101,7 @@ export default function DemandemissionPage() {
               $tolocation: String!
               $sujet: String!
               $nom: String
-              residence: $residence
+              $residence: String!
               $matricule: String
               $fonction: String
               $department: String
