@@ -1,101 +1,136 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Layout from "@/components/Layout";
-import { useState } from "react";
 
-// Define the type for a demande
-type Demande = {
+interface Mission {
   id: number;
-  employe: string;
-  dateDebut: string;
-  dateFin: string;
-  from: string;
-  to: string;
-  subject: string;
-  status: "en attente" | "validé" | "مرفوض";
-};
+  nom: string;
+  fonction: string;
+  department: string;
+  datedebut: string;
+  datefin: string;
+  sujet: string;
+  statusrh: string;
+}
 
-const demandesMock: Demande[] = [
-  {
-    id: 1,
-    employe: "أحمد بن صالح",
-    dateDebut: "2025-04-20",
-    dateFin: "2025-04-22",
-    from: "تونس",
-    to: "الكاف",
-    subject: "متابعة ملفات الموارد البشرية",
-    status: "en attente",
-  },
-  {
-    id: 2,
-    employe: "سارة العياري",
-    dateDebut: "2025-04-25",
-    dateFin: "2025-04-26",
-    from: "صفاقس",
-    to: "قابس",
-    subject: "زيارة ميدانية",
-    status: "en attente",
-  },
-];
+export default function ListeMissionsRH() {
+  const [missions, setMissions] = useState<Mission[]>([]);
+  const [selected, setSelected] = useState<Mission | null>(null);
+  const [showModal, setShowModal] = useState(false);
 
-export default function ListedemanderhPage() {
-  const [demandes, setDemandes] = useState<Demande[]>(demandesMock);
+  useEffect(() => {
+    const fetchData = async () => {
+      const res = await fetch("http://172.20.200.10/graphql", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: `query {
+            missions {
+              id
+              nom
+              fonction
+              department
+              datedebut
+              datefin
+              sujet
+              statusrh
+            }
+          }`,
+        }),
+      });
+      const json = await res.json();
+      setMissions(json.data?.missions || []);
+    };
+    fetchData();
+  }, []);
 
-  const handleAction = (id: number, action: "validé" | "مرفوض") => {
-    const updated = demandes.map((d) =>
-      d.id === id ? { ...d, status: action } : d
-    );
-    setDemandes(updated);
+  const formatDate = (str: string) => str?.split("T")[0];
+
+  const handleUpdateStatus = async (statusrh: string) => {
+    if (!selected) return;
+    await fetch("http://172.20.200.10/graphql", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: `mutation {
+          updateStatusRHMission(id: ${selected.id}, statusrh: "${statusrh}") {
+            id
+            statusrh
+          }
+        }`,
+      }),
+    });
+    setMissions(prev => prev.map(m => m.id === selected.id ? { ...m, statusrh } : m));
+    setShowModal(false);
   };
 
   return (
-    <Layout title="📋 قائمة مطالب الإذن بالمأمورية">
-      <div className="p-6 pt-6 max-w-5xl mx-auto font-[cairo] text-right">
-        {demandes.map((demande) => (
-          <div
-            key={demande.id}
-            className="bg-white rounded-xl shadow-md p-4 mb-4 border"
-          >
-            <h2 className="font-bold text-lg text-blue-900 mb-2">
-              👤 {demande.employe}
-            </h2>
-            <ul className="space-y-1 text-sm text-gray-700">
-              <li>📅 من {demande.dateDebut} إلى {demande.dateFin}</li>
-              <li>🚗 من: {demande.from} → إلى: {demande.to}</li>
-              <li>📝 الموضوع: {demande.subject}</li>
-              <li>📌 الحالة:{" "}
-                <span
-                  className={`font-semibold ${
-                    demande.status === "validé"
-                      ? "text-green-600"
-                      : demande.status === "مرفوض"
-                      ? "text-red-600"
-                      : "text-yellow-600"
-                  }`}
-                >
-                  {demande.status}
-                </span>
-              </li>
-            </ul>
+    <Layout title="Liste des Missions RH">
+      <div className="p-6">
+        <table className="min-w-full table-auto text-sm bg-white shadow-md rounded-lg overflow-hidden">
+          <thead className="bg-gray-800 text-white">
+            <tr>
+              <th className="px-4 py-2">Nom</th>
+              <th className="px-4 py-2">Fonction</th>
+              <th className="px-4 py-2">Département</th>
+              <th className="px-4 py-2">Du</th>
+              <th className="px-4 py-2">À</th>
+              <th className="px-4 py-2">Sujet</th>
+              <th className="px-4 py-2">Statut RH</th>
+              <th className="px-4 py-2">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {missions.map(m => (
+              <tr key={m.id} className="text-black text-center">
+                <td className="border px-2 py-1">{m.nom}</td>
+                <td className="border px-2 py-1">{m.fonction}</td>
+                <td className="border px-2 py-1">{m.department}</td>
+                <td className="border px-2 py-1">{formatDate(m.datedebut)}</td>
+                <td className="border px-2 py-1">{formatDate(m.datefin)}</td>
+                <td className="border px-2 py-1">{m.sujet}</td>
+                <td className="border px-2 py-1">
+                  {m.statusrh === "1"
+                    ? "✅ Acceptée"
+                    : m.statusrh === "2"
+                    ? "❌ Refusée"
+                    : "⏳ En attente"}
+                </td>
+                <td className="border px-2 py-1">
+                  {m.statusrh === "0" || !m.statusrh ? (
+                    <button
+                      onClick={() => { setSelected(m); setShowModal(true); }}
+                      className="bg-blue-500 text-white px-3 py-1 rounded"
+                    >
+                      Gérer
+                    </button>
+                  ) : (
+                    <span className="text-gray-500 italic">Traité</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
-            {demande.status === "en attente" && (
-              <div className="mt-3 text-left space-x-2">
-                <button
-                  onClick={() => handleAction(demande.id, "validé")}
-                  className="bg-green-600 text-white px-4 py-1 rounded hover:bg-green-700"
-                >
-                  ✅ موافقة
-                </button>
-                <button
-                  onClick={() => handleAction(demande.id, "مرفوض")}
-                  className="bg-red-600 text-white px-4 py-1 rounded hover:bg-red-700"
-                >
-                  ❌ رفض
-                </button>
+        {showModal && selected && (
+          <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+            <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-lg">
+              <h3 className="text-lg font-bold mb-4 text-center">Valider la mission</h3>
+              <p><strong>Nom:</strong> {selected.nom}</p>
+              <p><strong>Fonction:</strong> {selected.fonction}</p>
+              <p><strong>Du:</strong> {formatDate(selected.datedebut)}</p>
+              <p><strong>À:</strong> {formatDate(selected.datefin)}</p>
+              <p><strong>Sujet:</strong> {selected.sujet}</p>
+              <div className="flex justify-end mt-6 space-x-3">
+                <button onClick={() => handleUpdateStatus("1")} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">Accepter</button>
+                <button onClick={() => handleUpdateStatus("2")} className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded">Refuser</button>
+                <button onClick={() => setShowModal(false)} className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">Fermer</button>
               </div>
-            )}
+            </div>
           </div>
-        ))}
+        )}
       </div>
     </Layout>
   );

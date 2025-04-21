@@ -95,12 +95,15 @@ export default function Layout({ children, title }: LayoutProps) {
       "/conge_maladie": () => hasModule(1),
       "/listecongechef": () => hasModule(2),
       "/listecongerh": () => hasModule(3),
+      "/liste_mission_rh": () => hasModule(3),
       "/liste_demandes_voiture_chef": () => hasModule(2),
       "/liste_users": () => session.user.isSuperAdmin === true,
       "/liste_demandes_voiture_dmb": () => hasModule(4),
       "/liste_voitures": () => hasModule(4),
       "/create_voiture": () => hasModule(4),
       "/update_voiture": () => hasModule(4),
+      "/liste_mission_dmb": () => hasModule(4),
+
 
 
     };
@@ -241,6 +244,18 @@ export default function Layout({ children, title }: LayoutProps) {
                 </li>
                 <li>
                   <button
+                    onClick={() => router.push("/liste_mission_rh")}
+                    className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_mission_rh")
+                      ? "bg-[#004571] text-white"
+                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                      }`}
+                  >
+                    <span className="w-5 h-5 flex items-center justify-center text-sm">🛫</span>
+                    Missions RH
+                  </button>
+                </li>
+                <li>
+                  <button
                     onClick={() => router.push("/liste_arret_reprise_rh")}
                     className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_arret_reprise_rh")
                       ? "bg-[#004571] text-white"
@@ -299,6 +314,20 @@ export default function Layout({ children, title }: LayoutProps) {
   <>
     <li>
       <button
+        onClick={() => router.push("/liste_mission_dmb")}
+        className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
+          isActive("/liste_mission_dmb")
+            ? "bg-[#004571] text-white"
+            : "text-gray-600 hover:bg-[#004571] hover:text-white"
+        }`}
+      >
+        <span className="w-5 h-5 flex items-center justify-center text-sm">🛻</span>
+        Missions DMB
+      </button>
+    </li>
+
+    <li>
+      <button
         onClick={() => router.push("/liste_demandes_voiture_dmb")}
         className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
           isActive("/liste_demandes_voiture_dmb")
@@ -306,7 +335,7 @@ export default function Layout({ children, title }: LayoutProps) {
             : "text-gray-600 hover:bg-[#004571] hover:text-white"
         }`}
       >
-        <span className="w-5 h-5 flex items-center justify-center text-sm">🛻</span>
+        <span className="w-5 h-5 flex items-center justify-center text-sm">🚐</span>
         Voiture de service (DMB)
       </button>
     </li>
