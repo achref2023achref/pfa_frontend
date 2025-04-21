@@ -1,9 +1,20 @@
 "use client";
 
 import Layout from "@/components/Layout";
-import { useState } from "react";
+import { useSession } from "next-auth/react";
+import { useEffect, useState } from "react";
+
+type Identity = {
+  IDT_MATAG: string;
+  NOM: string;
+  PRENOM: string;
+  FONCTION: string;
+  AFFECTATION: string;
+};
 
 export default function DemandemissionPage() {
+  const { data: session } = useSession();
+  const [identity, setIdentity] = useState<Identity | null>(null);
 
   const wilayas: string[] = [
     "تونس", "أريانة", "بن عروس", "منوبة", "نابل", "زغوان", "بنزرت", "باجة",
@@ -16,6 +27,38 @@ export default function DemandemissionPage() {
   const [from, setFrom] = useState<string>("");
   const [to, setTo] = useState<string[]>([]);
   const [missionSubject, setMissionSubject] = useState<string>("");
+
+  // 🔁 Load ficheIdentite based on session user
+  useEffect(() => {
+    const fetchIdentity = async () => {
+      if (!session?.user?.matricule) return;
+      try {
+        const res = await fetch("http://172.20.200.10/graphql", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: `
+              query {
+                ficheIdentite(idt_matag: "${session.user.matricule}") {
+                  IDT_MATAG
+                  NOM
+                  PRENOM
+                  FONCTION
+                  AFFECTATION
+                }
+              }
+            `,
+          }),
+        });
+        const result = await res.json();
+        setIdentity(result.data?.ficheIdentite ?? null);
+      } catch (err) {
+        console.error("❌ Erreur de récupération de ficheIdentite:", err);
+      }
+    };
+
+    fetchIdentity();
+  }, [session]);
 
   const handleWilayasChange = (wilaya: string, target: "from" | "to") => {
     if (target === "from") {
@@ -30,12 +73,18 @@ export default function DemandemissionPage() {
   };
 
   const handleSubmit = async () => {
-    const missionData = {
-      startDate,
-      endDate,
-      from,
-      to,
-      missionSubject,
+    if (!identity) return;
+
+    const variables = {
+      datedebut: startDate + " 00:00:00",
+      datefin: endDate + " 00:00:00",
+      fromlocation: from,
+      tolocation: to.join(", "),
+      sujet: missionSubject,
+      nom: `${identity.NOM} ${identity.PRENOM}`,
+      matricule: identity.IDT_MATAG,
+      fonction: identity.FONCTION,
+      department: identity.AFFECTATION,
     };
 
     try {
@@ -46,25 +95,52 @@ export default function DemandemissionPage() {
         },
         body: JSON.stringify({
           query: `
-            mutation CreateMission($startDate: String!, $endDate: String!, $from: String!, $to: [String!]!, $missionSubject: String!) {
-              createMission(input: { startDate: $startDate, endDate: $endDate, from: $from, to: $to, missionSubject: $missionSubject }) {
-                success
-                message
+            mutation CreateMission(
+              $datedebut: DateTime!
+              $datefin: DateTime!
+              $fromlocation: String!
+              $tolocation: String!
+              $sujet: String!
+              $nom: String
+              $matricule: String
+              $fonction: String
+              $department: String
+            ) {
+              createMission(
+                datedebut: $datedebut
+                datefin: $datefin
+                fromlocation: $fromlocation
+                tolocation: $tolocation
+                sujet: $sujet
+                nom: $nom
+                matricule: $matricule
+                fonction: $fonction
+                department: $department
+              ) {
+                id
+                sujet
+                datedebut
+                tolocation
               }
             }
           `,
-          variables: missionData,
+          variables,
         }),
       });
 
       const result = await response.json();
-      if (result.data.createMission.success) {
+      if (result.data?.createMission?.id) {
         alert("✅ تم إرسال المأمورية بنجاح");
+        setStartDate("");
+        setEndDate("");
+        setFrom("");
+        setTo([]);
+        setMissionSubject("");
       } else {
         alert("❌ حدث خطأ أثناء إرسال المأمورية");
       }
     } catch (error) {
-      console.error("Error submitting mission:", error);
+      console.error("❌ Error submitting mission:", error);
       alert("❌ حدث خطأ أثناء إرسال المأمورية");
     }
   };
@@ -168,7 +244,10 @@ export default function DemandemissionPage() {
           <div className="text-left mt-6">
             <button
               onClick={handleSubmit}
-              className="bg-green-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-green-700 transition duration-300"
+              disabled={!identity}
+              className={`bg-green-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300 ${
+                !identity ? "opacity-50 cursor-not-allowed" : "hover:bg-green-700"
+              }`}
             >
               📤 إرسال
             </button>
