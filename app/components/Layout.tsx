@@ -66,6 +66,7 @@ export default function Layout({ children, title }: LayoutProps) {
       "Congé Maladie": "/conge_maladie",
       "Liste des Arrêts/Reprises": "/mes_arrets_reprises",
       "Mes Demandes Voiture": "/mes_demandes_voiture",
+      "Mes Demandes Mission": "/mes_demandes_mission",
 
     };
 
@@ -86,6 +87,8 @@ export default function Layout({ children, title }: LayoutProps) {
     const accessRules: Record<string, () => boolean> = {
       "/dashboard": () => hasModule(1),
       "/mesconges": () => hasModule(1),
+      "/mes_demandes_voiture": () => hasModule(1),
+      "/mes_demandes_mission": () => hasModule(1),
       "/mes_arrets_reprises": () => hasModule(1),
       "/demande_arret_reprise": () => hasModule(1),
       "/fiche_de_paie": () => hasModule(1),
@@ -186,12 +189,13 @@ export default function Layout({ children, title }: LayoutProps) {
         <div className="p-4">
           <ul className="space-y-1">
             {hasModule(1) &&
-              ["Dashboard", "Liste des Congés", "Fiche de paie", "Liste des Arrêts/Reprises", "Mes Demandes Voiture"].map((item) => {
+              ["Dashboard", "Liste des Congés", "Fiche de paie", "Liste des Arrêts/Reprises", "Mes Demandes Voiture" , "Mes Demandes Mission"].map((item) => {
                 const path =
                   item === "Dashboard" ? "/dashboard" :
                     item === "Liste des Congés" ? "/mesconges" :
                       item === "Fiche de paie" ? "/fiche_de_paie" :
                         item === "Liste des Arrêts/Reprises" ? "/mes_arrets_reprises" :
+                        item === "Mes Demandes Mission" ? "/mes_demandes_mission" :
                           item === "Mes Demandes Voiture" ? "/mes_demandes_voiture" : "";
 
 
@@ -210,6 +214,8 @@ export default function Layout({ children, title }: LayoutProps) {
                         {item === "Fiche de paie" && "💰"}
                         {item === "Liste des Arrêts/Reprises" && "🛑"}
                         {item === "Mes Demandes Voiture" && "🚗"}
+                        {item === "Mes Demandes Mission" && "✈️"}
+
 
                       </span>
 
