@@ -23,9 +23,9 @@ interface Voiture {
 }
 
 interface Chauffeur {
-  matricule: string;
-  nom: string;
-  prenom: string;
+  IDT_MATAG: string;
+  IDT_NOMAG: string;
+  IDT_PRNAG: string;
 }
 
 export default function ListeMissionsDMB() {
@@ -54,7 +54,7 @@ export default function ListeMissionsDMB() {
       const res = await fetch("http://172.20.200.10/graphql", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: `query { chauffeursEnActivite { matricule nom prenom } }` }),
+        body: JSON.stringify({ query: `query { chauffeursEnActivite { IDT_MATAG IDT_NOMAG IDT_PRNAG } }` }),
       });
       const json = await res.json();
       setChauffeurs(json.data?.chauffeursEnActivite || []);
@@ -157,7 +157,7 @@ export default function ListeMissionsDMB() {
                 <select className="w-full border p-2 rounded" value={chauffeur} onChange={(e) => setChauffeur(e.target.value)}>
                   <option value="">-- Choisir --</option>
                   {chauffeurs.map((c) => (
-                    <option key={c.matricule} value={c.nom + " " + c.prenom}>{c.nom} {c.prenom}</option>
+                    <option key={c.IDT_MATAG} value={c.IDT_NOMAG + " " + c.IDT_PRNAG}>{c.IDT_NOMAG} {c.IDT_PRNAG}</option>
                   ))}
                 </select>
               </div>
