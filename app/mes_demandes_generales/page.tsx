@@ -83,29 +83,53 @@ export default function MesDemandesGeneralesPage() {
           </div>
 
           <table className="min-w-full table-auto text-sm bg-white shadow-md rounded-lg overflow-hidden">
-            <thead className="bg-gray-800 text-white">
-              <tr>
-                <th className="px-4 py-2">Date de soumission</th>
-                <th className="px-4 py-2">Date de traitement</th>
-                <th className="px-4 py-2">Type</th>
-                <th className="px-4 py-2">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((d) => (
-                <tr key={d.id} className="text-black text-center">
-                  <td className="border px-2 py-1">{formatDate(d.date_soumission)}</td>
-                  <td className="border px-2 py-1">
-  {d.date_traitement ? formatDate(d.date_traitement) : "Non traité"}
-</td>
+          <thead className="bg-gray-800 text-white">
+  <tr>
+    <th className="px-4 py-2">Date de soumission</th>
+    <th className="px-4 py-2">Date de traitement</th>
+    <th className="px-4 py-2">Type</th>
+    <th className="px-4 py-2">Status</th>
+    <th className="px-4 py-2">Document</th>
+  </tr>
+</thead>
+<tbody>
+  {filtered.map((d) => (
+    <tr key={d.id} className="text-black text-center">
+      <td className="border px-2 py-1">{formatDate(d.date_soumission)}</td>
+      <td className="border px-2 py-1">
+        {d.date_traitement ? formatDate(d.date_traitement) : "Non traité"}
+      </td>
+      <td className="border px-2 py-1">{d.type}</td>
+      <td className="border px-2 py-1">
+        {d.status === "0" ? "⏳" : d.status === "1" ? "✅" : "❌"}
+      </td>
+      <td className="border px-2 py-1">
+        {d.document ? (
+          <div className="space-x-2">
+            <a
+              href={`http://172.20.200.10/storage/demande_generale/${d.document}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline"
+            >
+              Afficher
+            </a>
+            <a
+              href={`http://172.20.200.10/storage/demande_generale/${d.document}`}
+              download
+              className="text-green-600 hover:underline"
+            >
+              Télécharger
+            </a>
+          </div>
+        ) : (
+          <span className="text-gray-500">Aucun document</span>
+        )}
+      </td>
+    </tr>
+  ))}
+</tbody>
 
-                  <td className="border px-2 py-1">{d.type}</td>
-                  <td className="border px-2 py-1">
-                    {d.status === "0" ? "⏳" : d.status === "1" ? "✅" : "❌"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
           </table>
         </div>
       </div>
