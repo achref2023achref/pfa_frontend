@@ -5,24 +5,23 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Layout from "@/components/Layout";
 
-interface DemandeGenerale {
+interface Mission {
   id: number;
-  nom: string;
-  prenom: string;
-  matricule: string;
-  type: string;
-  status: string;
-  date_soumission: string;
-  date_traitement?: string;
-  document?: string;
-  department: string;
-  fonction: string;
+  datedebut: string;
+  datefin: string;
+  fromlocation: string;
+  tolocation: string;
+  sujet: string;
+  chauffeur: string | null;
+  voiture: string | null;
+  statusrh: string;
+  statusdmb: string;
 }
 
-export default function MesDemandesGeneralesPage() {
+export default function MesDemandesMissionPage() {
   const { data: session } = useSession();
   const router = useRouter();
-  const [demandes, setDemandes] = useState<DemandeGenerale[]>([]);
+  const [missions, setMissions] = useState<Mission[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
 
@@ -36,40 +35,59 @@ export default function MesDemandesGeneralesPage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             query: `query {
-              demandesGeneralesByMatricule(matricule: "${session.user.matricule}") {
-                id nom prenom matricule type status date_soumission date_traitement document department fonction
+              missionsByMatricule(matricule: "${session.user.matricule}") {
+                id
+                datedebut
+                datefin
+                fromlocation
+                tolocation
+                sujet
+                chauffeur
+                voiture
+                statusrh
+                statusdmb
               }
             }`,
           }),
         });
+
         const json = await res.json();
-        setDemandes(json.data.demandesGeneralesByMatricule || []);
+        setMissions(json.data.missionsByMatricule || []);
       } catch (error) {
-        console.error("Error fetching demandes:", error);
+        console.error("Error fetching missions:", error);
       }
     };
 
     fetchData();
   }, [session]);
 
-  const formatDate = (str: string) => str?.split("T")[0];
+  const formatDateFr = (dateStr: string) => {
+    const [year, month, day] = dateStr.split(" ")[0].split("-");
+    return `${day}/${month}/${year}`;
+  };
 
-  const filtered = demandes
-    .filter((d) => d.date_soumission.includes(searchTerm))
+  const filtered = missions
+    .filter((m) => m.datedebut.includes(searchTerm))
     .sort((a, b) => {
-      const dateA = new Date(a.date_soumission).getTime();
-      const dateB = new Date(b.date_soumission).getTime();
+      const dateA = new Date(a.datedebut).getTime();
+      const dateB = new Date(b.datedebut).getTime();
       return sortOrder === "desc" ? dateB - dateA : dateA - dateB;
     });
+    const renderStatus = (status: string | null) => {
+      if (status === "1") return "✅ Acceptée";
+      if (status === "2") return "❌ Refusée";
+      return "⏳ En attente";
+    };
+    
 
   return (
-    <Layout title="Mes Demandes Générales">
+    <Layout title="Mes Missions">
       <div className="p-6 pt-6">
         <div className="bg-white rounded-lg shadow-lg p-6">
           <div className="flex justify-between mb-4">
             <input
               type="text"
-              placeholder="Search by date..."
+              placeholder="Rechercher par date..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="p-2 border rounded bg-white text-black shadow-sm"
@@ -83,21 +101,30 @@ export default function MesDemandesGeneralesPage() {
           </div>
 
           <table className="min-w-full table-auto text-sm bg-white shadow-md rounded-lg overflow-hidden">
-            <thead className="bg-gray-800 text-white">
-              <tr>
-                <th className="px-4 py-2">Date</th>
-                <th className="px-4 py-2">Type</th>
-                <th className="px-4 py-2">Status</th>
+            <thead>
+              <tr className="bg-gray-800 text-white">
+                <th className="px-4 py-2 border">Date</th>
+                <th className="px-4 py-2 border">Sujet</th>
+                <th className="px-4 py-2 border">De</th>
+                <th className="px-4 py-2 border">Vers</th>
+                <th className="px-4 py-2 border">Chauffeur</th>
+                <th className="px-4 py-2 border">Voiture</th>
+                <th className="px-4 py-2 border">RH</th>
+                <th className="px-4 py-2 border">DMB</th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map((d) => (
-                <tr key={d.id} className="text-black text-center">
-                  <td className="border px-2 py-1">{formatDate(d.date_soumission)}</td>
-                  <td className="border px-2 py-1">{d.type}</td>
-                  <td className="border px-2 py-1">
-                    {d.status === "0" ? "⏳" : d.status === "1" ? "✅" : "❌"}
-                  </td>
+              {filtered.map((m, i) => (
+                <tr key={i} className="text-center border text-black bg-white hover:bg-gray-50">
+                  <td className="px-4 py-2 border">{formatDateFr(m.datedebut)}</td>
+                  <td className="px-4 py-2 border">{m.sujet}</td>
+                  <td className="px-4 py-2 border">{m.fromlocation}</td>
+                  <td className="px-4 py-2 border">{m.tolocation}</td>
+                  <td className="px-4 py-2 border">{m.chauffeur || "Non affecté"}</td>
+                  <td className="px-4 py-2 border">{m.voiture || "Non affectée"}</td>
+                  <td className="px-4 py-2 border">{renderStatus(m.statusrh)}</td>
+                  <td className="px-4 py-2 border">{renderStatus(m.statusdmb)}</td>
+
                 </tr>
               ))}
             </tbody>
@@ -107,10 +134,10 @@ export default function MesDemandesGeneralesPage() {
 
       <div className="fixed bottom-8 right-8 z-50">
         <button
-          onClick={() => router.push("/demande_generale")}
+          onClick={() => router.push("/demande_mission")}
           className="bg-[#004571] hover:bg-[#005f8f] text-white font-bold py-3 px-6 rounded-full shadow-lg transition transform hover:scale-105"
         >
-          Ajouter une Demande Générale
+          Ajouter une Demande
         </button>
       </div>
     </Layout>
