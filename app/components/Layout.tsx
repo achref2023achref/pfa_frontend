@@ -67,6 +67,7 @@ export default function Layout({ children, title }: LayoutProps) {
       "Liste des Arrêts/Reprises": "/mes_arrets_reprises",
       "Mes Demandes Voiture": "/mes_demandes_voiture",
       "Mes Demandes Mission": "/mes_demandes_mission",
+      "Mes Demandes Generale": "/mes_demandes_generales",
 
     };
 
@@ -87,6 +88,8 @@ export default function Layout({ children, title }: LayoutProps) {
     const accessRules: Record<string, () => boolean> = {
       "/dashboard": () => hasModule(1),
       "/mesconges": () => hasModule(1),
+      "/mes_demandes_generales": () => hasModule(1),
+      "/demande_generale": () => hasModule(1),
       "/mes_demandes_voiture": () => hasModule(1),
       "/mes_demandes_mission": () => hasModule(1),
       "/mes_arrets_reprises": () => hasModule(1),
@@ -103,6 +106,8 @@ export default function Layout({ children, title }: LayoutProps) {
       "/create_voiture": () => hasModule(4),
       "/update_voiture": () => hasModule(4),
       "/liste_mission_dmb": () => hasModule(4),
+      "/liste_demandes_generales": () => hasModule(4),
+
 
 
 
@@ -192,13 +197,14 @@ export default function Layout({ children, title }: LayoutProps) {
         <div className="p-4">
           <ul className="space-y-1">
             {hasModule(1) &&
-              ["Dashboard", "Liste des Congés", "Fiche de paie", "Liste des Arrêts/Reprises", "Mes Demandes Voiture" , "Mes Demandes Mission"].map((item) => {
+              ["Dashboard", "Liste des Congés", "Fiche de paie", "Liste des Arrêts/Reprises", "Mes Demandes Voiture" , "Mes Demandes Mission", "Mes Demandes Generale"].map((item) => {
                 const path =
                   item === "Dashboard" ? "/dashboard" :
                     item === "Liste des Congés" ? "/mesconges" :
                       item === "Fiche de paie" ? "/fiche_de_paie" :
                         item === "Liste des Arrêts/Reprises" ? "/mes_arrets_reprises" :
                         item === "Mes Demandes Mission" ? "/mes_demandes_mission" :
+                        item === "Mes Demandes Generale" ? "/mes_demandes_generales" :
                           item === "Mes Demandes Voiture" ? "/mes_demandes_voiture" : "";
 
 
@@ -218,6 +224,8 @@ export default function Layout({ children, title }: LayoutProps) {
                         {item === "Liste des Arrêts/Reprises" && "🛑"}
                         {item === "Mes Demandes Voiture" && "🚗"}
                         {item === "Mes Demandes Mission" && "✈️"}
+                        {item === "Mes Demandes Generale" && "📝"}
+
 
 
                       </span>
@@ -252,6 +260,18 @@ export default function Layout({ children, title }: LayoutProps) {
                   >
                     <span className="w-5 h-5 flex items-center justify-center text-sm">🛫</span>
                     Missions RH
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => router.push("/liste_demandes_generales")}
+                    className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_demandes_generales")
+                      ? "bg-[#004571] text-white"
+                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
+                      }`}
+                  >
+                    <span className="w-5 h-5 flex items-center justify-center text-sm">🗃️</span>
+                    Demandes Generales RH
                   </button>
                 </li>
                 <li>
