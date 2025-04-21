@@ -39,7 +39,7 @@ export default function DemandemissionPage() {
     };
 
     try {
-      const response = await fetch("/api/mission", {
+      const response = await fetch("http://172.20.200.10/graphql", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
