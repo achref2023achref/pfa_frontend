@@ -13,15 +13,18 @@
     "isolatedModules": true,
     "jsx": "preserve",
     "incremental": true,
-    "baseUrl": ".",                    // ✅ Add this line
+    "baseUrl": ".",
     "paths": {
-      "@/*": ["app/*"]                // ✅ Keep this line
+      "@/*": ["app/*"]
     },
     "plugins": [
       {
         "name": "next"
       }
-    ]
+    ],
+    "types": ["react", "react-dom", "node"],
+    "typeRoots": ["./node_modules/@types"],
+    "jsxImportSource": "react"
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "app/liste_voitures", "app/create_voiture"],
   "exclude": ["node_modules"]
