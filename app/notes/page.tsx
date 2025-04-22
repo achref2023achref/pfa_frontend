@@ -3,7 +3,6 @@
 import Layout from "@/components/Layout";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Combobox } from '@headlessui/react';
 
 interface FormData {
@@ -16,14 +15,6 @@ interface FormData {
   };
   note: string;
 }
-
-type Identity = {
-  IDT_MATAG: string;
-  NOM: string;
-  PRENOM: string;
-  FONCTION: string;
-  AFFECTATION: string;
-};
 
 type UserMinimal = {
   matricule: string;
@@ -44,9 +35,7 @@ type Note = {
 
 export default function NotesPage() {
   const { data: session } = useSession();
-  const [identity, setIdentity] = useState<Identity | null>(null);
   const [users, setUsers] = useState<UserMinimal[]>([]);
-  const [currentNotes, setCurrentNotes] = useState<Note | null>(null);
   const [formData, setFormData] = useState<FormData>({
     year: new Date().getFullYear().toString(),
     notes: {
@@ -63,31 +52,6 @@ export default function NotesPage() {
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
-    const fetchIdentity = async () => {
-      if (!session?.user?.matricule) return;
-      try {
-        const res = await fetch("http://172.20.200.10/graphql", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: `query {
-              ficheIdentite(idt_matag: "${session.user.matricule}") {
-                IDT_MATAG
-                NOM
-                PRENOM
-                FONCTION
-                AFFECTATION
-              }
-            }`,
-          }),
-        });
-        const result = await res.json();
-        setIdentity(result.data?.ficheIdentite ?? null);
-      } catch (err) {
-        console.error("❌ Erreur de récupération de ficheIdentite:", err);
-      }
-    };
-
     const fetchUsers = async () => {
       const res = await fetch("http://172.20.200.10/graphql", {
         method: "POST",
@@ -131,7 +95,6 @@ export default function NotesPage() {
         const result = await res.json();
         const notes = result.data?.notes?.[0];
         if (notes) {
-          setCurrentNotes(notes);
           setFormData({
             year: notes.annee.toString(),
             notes: {
@@ -148,7 +111,6 @@ export default function NotesPage() {
       }
     };
 
-    fetchIdentity();
     fetchUsers();
     fetchCurrentNotes();
   }, [session]);
@@ -207,7 +169,6 @@ export default function NotesPage() {
         throw new Error(result.errors[0].message);
       }
 
-      setCurrentNotes(result.data?.updateNotes);
       setFormData({
         year: result.data?.updateNotes.annee.toString(),
         notes: {
