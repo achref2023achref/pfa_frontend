@@ -3,7 +3,7 @@
 /// <reference types="react" />
 /// <reference types="react-dom" />
 
-import React, { useState, FormEvent, ChangeEvent } from 'react';
+import React, { useState } from 'react';
 
 interface FormData {
   year: string;
@@ -26,7 +26,7 @@ export default function GestionNotesForm() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
@@ -74,7 +74,7 @@ export default function GestionNotesForm() {
     }
   };
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     if (name.startsWith('trimestre')) {
       setFormData((prev: FormData) => ({
