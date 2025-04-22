@@ -4,7 +4,6 @@
 /// <reference types="react-dom" />
 
 import React, { useState, FormEvent, ChangeEvent } from 'react';
-import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
 
 interface FormData {
