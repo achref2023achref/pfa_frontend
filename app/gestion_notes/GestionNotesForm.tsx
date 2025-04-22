@@ -21,11 +21,11 @@ interface FormData {
   };
 }
 
-interface FormEvent {
+interface LocalFormEvent {
   preventDefault(): void;
 }
 
-interface ChangeEvent {
+interface LocalChangeEvent {
   target: {
     name: string;
     value: string;
