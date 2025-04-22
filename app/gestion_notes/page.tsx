@@ -1,17 +1,17 @@
-'use client';
+"use client";
 
-import { Suspense, ReactNode } from 'react';
+import { useSession } from "next-auth/react";
+import { useState } from "react";
 import Layout from "@/components/Layout";
 import GestionNotesForm from './GestionNotesForm';
 
 export default function GestionNotes() {
-  const content: ReactNode = (
-    <Suspense fallback={<div>Chargement...</div>}>
-      <GestionNotesForm />
-    </Suspense>
-  );
+  const { data: session } = useSession();
+  const [loading, setLoading] = useState(false);
 
   return (
-    <Layout title="Gestion des Notes" children={content} />
+    <Layout title="Gestion des Notes">
+      <GestionNotesForm />
+    </Layout>
   );
 } 
