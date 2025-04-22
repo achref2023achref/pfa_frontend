@@ -149,6 +149,13 @@ export default function DemandeVoiturePage() {
                 </option>
               ))}
             </select>
+            {accompagnant && (
+  <div className="mt-4 p-2 border rounded bg-gray-50">
+    <p className="font-semibold mb-1">👤 Accompagnant sélectionné :</p>
+    <p>{accompagnant}</p>
+  </div>
+)}
+
           </div>
 
           <button

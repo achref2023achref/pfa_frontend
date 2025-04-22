@@ -254,6 +254,17 @@ export default function DemandemissionPage() {
                   );
                 })}
               </div>
+              {selectedAccompagnants.length > 0 && (
+  <div className="mt-4 p-2 border rounded bg-gray-50">
+    <p className="font-semibold mb-2">المرافقون المختارون:</p>
+    <ul className="list-disc pl-5">
+      {selectedAccompagnants.map((name, index) => (
+        <li key={index}>{name}</li>
+      ))}
+    </ul>
+  </div>
+)}
+
             </div>
           </div>
 
