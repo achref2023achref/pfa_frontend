@@ -4,13 +4,6 @@
 /// <reference types="react-dom" />
 
 import React, { useState, FormEvent, ChangeEvent } from 'react';
-import 'jspdf-autotable';
-
-interface FormData {
-  nom: string;
-  prenom: string;
-  note: number;
-}
 
 interface FormData {
   year: string;
@@ -18,17 +11,6 @@ interface FormData {
     trimestre1: string;
     trimestre2: string;
     trimestre3: string;
-  };
-}
-
-interface LocalFormEvent {
-  preventDefault(): void;
-}
-
-interface LocalChangeEvent {
-  target: {
-    name: string;
-    value: string;
   };
 }
 
@@ -44,7 +26,7 @@ export default function GestionNotesForm() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
@@ -92,7 +74,7 @@ export default function GestionNotesForm() {
     }
   };
 
-  const handleChange = (e: ChangeEvent) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     if (name.startsWith('trimestre')) {
       setFormData((prev: FormData) => ({
