@@ -40,16 +40,19 @@ declare module 'next-auth' {
 const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
-      name: 'Credentials',
+      name: 'credentials',
       credentials: {
         email: { label: 'Email', type: 'text', placeholder: 'Email' },
         password: { label: 'Password', type: 'password', placeholder: 'Password' },
       },
       async authorize(credentials) {
+       
+        // Check if email and password are provided 
         const { email, password } = credentials as { email: string; password: string };
-      
+        
         try {
-          const res = await fetch("http://172.20.200.10/graphql", {
+          
+          const res = await fetch(process.env.NEXT_PUBLIC_API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -83,7 +86,7 @@ const authOptions: NextAuthOptions = {
           });
       
           const data = await res.json();
-          console.log("🔐 GraphQL login response:", data);
+          
       
           if (data.errors || !data.data?.login?.user) {
             console.error("❌ Login error (GraphQL response has errors):", data.errors);
@@ -111,11 +114,13 @@ const authOptions: NextAuthOptions = {
             departmentId: user.departmentId ?? "",
             isValidator: Boolean(user.isValidator), // ✅ safe boolean
             isSuperAdmin: Boolean(user.isSuperAdmin), // ✅ safe boolean
-            accessToken: token,
+            accessToken: token ,
             modules: user.modules || [],
 
           };
         } catch (err) {
+          console.log("🔐 GraphQL login err:", err);
+
           console.error("❌ Exception in authorize():", err);
           return null;
         }

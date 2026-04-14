@@ -91,7 +91,7 @@ export default function FicheDePaiePage() {
     const monthNum = moisToNumber(mois);
     const yearNum = parseInt(annee);
 
-    const resIdentity = await fetch("http://172.20.200.10/graphql", {
+    const resIdentity = await fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -107,7 +107,7 @@ export default function FicheDePaiePage() {
       }),
     }).then(res => res.json());
 
-    const resSalaire = await fetch("http://172.20.200.10/graphql", {
+    const resSalaire = await fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

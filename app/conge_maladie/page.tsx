@@ -70,7 +70,7 @@ export default function CongeMaladiePage() {
       const uploadData = new FormData();
       uploadData.append('file', file);
   
-      const uploadResponse = await fetch('http://172.20.200.10/api/upload-certificat', {
+      const uploadResponse = await fetch('http://localhost:8000/api/upload-certificat', {
         method: 'POST',
         body: uploadData,
       });
@@ -114,7 +114,7 @@ export default function CongeMaladiePage() {
         },
       };
   
-      const response = await fetch('http://172.20.200.10/graphql', {
+      const response = await fetch('http://localhost:8000/graphql', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(graphqlQuery),

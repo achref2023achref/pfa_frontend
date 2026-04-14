@@ -43,7 +43,7 @@ export default function ListeMissionsDMB() {
 
   useEffect(() => {
     const fetchData = async () => {
-      const res = await fetch("http://172.20.200.10/graphql", {
+      const res = await fetch("http://localhost:8000/graphql", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: `query { missions { id nom fonction department datedebut datefin accompagnant sujet statusdmb voiture chauffeur } }` }),
@@ -53,7 +53,7 @@ export default function ListeMissionsDMB() {
     };
 
     const fetchChauffeurs = async () => {
-      const res = await fetch("http://172.20.200.10/graphql", {
+      const res = await fetch("http://localhost:8000/graphql", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: `query { chauffeursEnActivite { IDT_MATAG IDT_NOMAG IDT_PRNAG } }` }),
@@ -63,7 +63,7 @@ export default function ListeMissionsDMB() {
     };
 
     const fetchVoitures = async () => {
-      const res = await fetch("http://172.20.200.10/graphql", {
+      const res = await fetch("http://localhost:8000/graphql", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: `query { voituresDisponibles { matricule marque modele } }` }),
@@ -79,7 +79,7 @@ export default function ListeMissionsDMB() {
 
   const handleConfirm = async (status: string) => {
     if (!selected) return;
-    await fetch("http://172.20.200.10/graphql", {
+    await fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

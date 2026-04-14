@@ -66,7 +66,7 @@ export default function CombinedCongesPage() {
   };
 
   const normalize = (str: string) =>
-    str
+    (str || "")
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/[’‘`´]/g, "'")
@@ -95,7 +95,7 @@ export default function CombinedCongesPage() {
 
       try {
         const [res1, res2] = await Promise.all([
-          fetch("http://172.20.200.10/graphql", {
+          fetch("http://localhost:8000/graphql", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -106,7 +106,7 @@ export default function CombinedCongesPage() {
               }`,
             }),
           }),
-          fetch("http://172.20.200.10/graphql", {
+          fetch("http://localhost:8000/graphql", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({

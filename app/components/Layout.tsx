@@ -129,7 +129,7 @@ export default function Layout({ children, title }: LayoutProps) {
       try {
         // Vérifier les demandes en attente pour le chef
         if (hasModule(2)) {
-          const resChef = await fetch("http://172.20.200.10/graphql", {
+          const resChef = await fetch("http://localhost:8000/graphql", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -149,7 +149,7 @@ export default function Layout({ children, title }: LayoutProps) {
 
         // Vérifier les demandes en attente pour les RH
         if (hasModule(3)) {
-          const resRH = await fetch("http://172.20.200.10/graphql", {
+          const resRH = await fetch("http://localhost:8000/graphql", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({

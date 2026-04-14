@@ -53,7 +53,7 @@ export default function NotesPage() {
 
   useEffect(() => {
     const fetchUsers = async () => {
-      const res = await fetch("http://172.20.200.10/graphql", {
+      const res = await fetch("http://localhost:8000/graphql", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -74,7 +74,7 @@ export default function NotesPage() {
     const fetchCurrentNotes = async () => {
       if (!session?.user?.matricule) return;
       try {
-        const res = await fetch("http://172.20.200.10/graphql", {
+        const res = await fetch("http://localhost:8000/graphql", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -129,7 +129,7 @@ export default function NotesPage() {
     setError(null);
 
     try {
-      const response = await fetch('http://172.20.200.10/graphql', {
+      const response = await fetch('http://localhost:8000/graphql', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

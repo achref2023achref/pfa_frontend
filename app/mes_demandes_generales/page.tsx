@@ -32,7 +32,7 @@ export default function MesDemandesGeneralesPage() {
       if (!session?.user?.matricule) return;
 
       try {
-        const res = await fetch("http://172.20.200.10/graphql", {
+        const res = await fetch("http://localhost:8000/graphql", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -119,7 +119,7 @@ export default function MesDemandesGeneralesPage() {
                     {d.document ? (
                       <div className="space-x-2">
                         <a
-                          href={`http://172.20.200.10/storage/demande_generale/${d.document}`}
+                          href={`http://localhost:8000/storage/demande_generale/${d.document}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-600 hover:underline"
@@ -127,7 +127,7 @@ export default function MesDemandesGeneralesPage() {
                           Afficher
                         </a>
                         <a
-                          href={`http://172.20.200.10/storage/demande_generale/${d.document}`}
+                          href={`http://localhost:8000/storage/demande_generale/${d.document}`}
                           download
                           className="text-green-600 hover:underline"
                         >

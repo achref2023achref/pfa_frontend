@@ -52,7 +52,7 @@ export default function ListecongechefPage() {
     setUserName(`${session.user?.prenom || ''} ${session.user?.nom || ''}`);
 
     const fetchConges = async () => {
-      const response = await fetch("http://172.20.200.10/graphql", {
+      const response = await fetch("http://localhost:8000/graphql", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -91,7 +91,7 @@ const query = `
   
     console.log("🧠 Query sent to server:\n", query);
   
-    const response = await fetch("http://172.20.200.10/graphql", {
+    const response = await fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query }),
@@ -159,7 +159,7 @@ const query = `
       `;
     }
 
-    const response = await fetch("http://172.20.200.10/graphql", {
+    const response = await fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: mutation }),

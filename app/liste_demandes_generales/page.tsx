@@ -25,7 +25,7 @@ export default function ListeDemandesGeneralesPage() {
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
-    fetch("http://172.20.200.10/graphql", {
+    fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -79,7 +79,7 @@ export default function ListeDemandesGeneralesPage() {
     console.log("📄 Full FormData:", [...formData.entries()]);
 
     try {
-      const response = await fetch("http://172.20.200.10/graphql", {
+      const response = await fetch("http://localhost:8000/graphql", {
         method: "POST",
         body: formData,
       });

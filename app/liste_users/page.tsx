@@ -30,7 +30,7 @@ export default function ListeUsersPage() {
   const itemsPerPage = 5;
 
   const fetchUsers = async () => {
-    const res = await fetch("http://172.20.200.10/graphql", {
+    const res = await fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -62,7 +62,7 @@ export default function ListeUsersPage() {
       ? `mutation { assignModuleToUser(user_id: ${selectedUser.id}, module_id: ${moduleId}) { success } }`
       : `mutation { removeModuleFromUser(user_id: ${selectedUser.id}, module_id: ${moduleId}) { success } }`;
 
-    await fetch("http://172.20.200.10/graphql", {
+    await fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: mutation }),
@@ -151,7 +151,7 @@ export default function ListeUsersPage() {
             </h3>
             <div className="space-y-4">
               {allModules.map((mod) => (
-                <label key={mod.id} className="flex items-center">
+                <label key={mod.id} className="flex text-gray-500 items-center">
                   <input
                     type="checkbox"
                     checked={selectedModules.includes(mod.id)}

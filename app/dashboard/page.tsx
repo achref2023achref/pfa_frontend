@@ -67,12 +67,16 @@ export default function DashboardPage() {
     const [year, month, day] = dateStr.split(" ")[0].split("-");
     return `${day}/${month}/${year}`;
   };
-
+ // const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/graphql";
+console.log("Using API session:", session);
   useEffect(() => {
+   
+
     const fetchData = async () => {
+      
       if (!session?.user?.matricule) return;
       try {
-        const res = await fetch(process.env.NEXT_PUBLIC_API_URL , {
+        const res = await fetch("http://localhost:8000/graphql" , {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -100,7 +104,7 @@ export default function DashboardPage() {
     const fetchSolde = async () => {
       if (!session?.user?.matricule) return;
       try {
-        const res = await fetch("http://172.20.200.10/graphql", {
+        const res = await fetch("http://localhost:8000/graphql", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

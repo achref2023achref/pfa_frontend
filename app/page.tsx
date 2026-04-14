@@ -10,10 +10,11 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
-
+  
+  
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
+    console.log("🔐 GraphQL login password:", password);
     const result = await signIn('credentials', {
       redirect: false,
       email,
@@ -27,7 +28,9 @@ export default function LoginPage() {
     } else {
       window.location.href = '/dashboard';
     }
+    
   };
+  
 
   return (
     <div className="min-h-screen relative">
@@ -35,7 +38,7 @@ export default function LoginPage() {
       <div 
         className="absolute inset-0 bg-cover bg-center"
         style={{ 
-          backgroundImage: "url('/images/bg.jpg')",
+          backgroundImage: "url('/images/oct_logo1.png')",
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat"
@@ -78,7 +81,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors text-sm bg-white/80"
+                  className="w-full px-3 py-2 border text-gray-500 border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors text-sm bg-white/80"
                   placeholder="Email"
                 />
               </div>
@@ -89,7 +92,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors text-sm bg-white/80"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 text-gray-500 focus:ring-[#004571] focus:border-transparent transition-colors text-sm bg-white/80"
                   placeholder="Mot de passe"
                 />
               </div>

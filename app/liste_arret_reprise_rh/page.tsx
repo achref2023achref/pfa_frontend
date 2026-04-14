@@ -25,7 +25,7 @@ export default function ListeArretRepriseRH() {
 
   useEffect(() => {
     const fetchData = async () => {
-      const res = await fetch("http://172.20.200.10/graphql", {
+      const res = await fetch("http://localhost:8000/graphql", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -54,7 +54,7 @@ export default function ListeArretRepriseRH() {
 
   const handleConfirm = async () => {
     if (!selected) return;
-    await fetch("http://172.20.200.10/graphql", {
+    await fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -104,13 +104,13 @@ export default function ListeArretRepriseRH() {
           <button
             className="text-blue-600 underline hover:text-blue-800"
             onClick={() =>
-              window.open(`http://172.20.200.10/storage/arret_reprise/${doc}`, "_blank")
+              window.open(`http://localhost:8000/storage/arret_reprise/${doc}`, "_blank")
             }
           >
             Afficher {idx + 1}
           </button>
           <a
-            href={`http://172.20.200.10/storage/arret_reprise/${doc}`}
+            href={`http://localhost:8000/storage/arret_reprise/${doc}`}
             download
             className="text-green-600 underline hover:text-green-800"
           >

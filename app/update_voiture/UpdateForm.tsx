@@ -49,7 +49,7 @@ export default function UpdateForm() {
       if (!id) return;
 
       try {
-        const res = await fetch("http://172.20.200.10/graphql", {
+        const res = await fetch("http://localhost:8000/graphql", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -91,7 +91,7 @@ export default function UpdateForm() {
     if (!id) return;
 
     try {
-      const res = await fetch("http://172.20.200.10/graphql", {
+      const res = await fetch("http://localhost:8000/graphql", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

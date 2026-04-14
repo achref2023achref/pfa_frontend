@@ -29,7 +29,7 @@ export default function ListeDemandesVoitureChefPage() {
   const fetchDemandes = async () => {
     if (!session?.user?.departmentId) return;
 
-    const res = await fetch("http://172.20.200.10/graphql", {
+    const res = await fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -56,7 +56,7 @@ export default function ListeDemandesVoitureChefPage() {
   const handleConfirm = async (status: number) => {
     if (!selectedDemande) return;
 
-    await fetch("http://172.20.200.10/graphql", {
+    await fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

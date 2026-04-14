@@ -35,7 +35,7 @@ export default function ListeDemandesVoitureDmbPage() {
   const [voitures, setVoitures] = useState<{ id: number, matricule: string, marque: string, modele: string }[]>([]);
 
   useEffect(() => {
-    fetch("http://172.20.200.10/graphql", {
+    fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -56,7 +56,7 @@ export default function ListeDemandesVoitureDmbPage() {
       .then(data => setVoitures(data.data.voituresDisponibles));
     
 
-    fetch("http://172.20.200.10/graphql", {
+    fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: `query { allDemandesVoiture { id nom matricule date_debut date_fin accompagnant status_chef status_dmb chauffeur voiture_matricule departmentId created_at updated_at }}` }),
@@ -64,7 +64,7 @@ export default function ListeDemandesVoitureDmbPage() {
       .then(res => res.json())
       .then(data => setDemandes(data.data.allDemandesVoiture));
 
-    fetch("http://172.20.200.10/graphql", {
+    fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: `query { chauffeursEnActivite { IDT_MATAG IDT_NOMAG IDT_PRNAG }}` }),
@@ -81,7 +81,7 @@ export default function ListeDemandesVoitureDmbPage() {
 
   const handleConfirm = async () => {
     if (!selectedDemande) return;
-    await fetch("http://172.20.200.10/graphql", {
+    await fetch("http://localhost:8000/graphql", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

@@ -13,7 +13,7 @@ interface Translation {
   duration: string;
   leaveType: string;
   dayType: string;
-  fullDay: string;
+  fullDay: string; 
   halfDay: string;
   halfDayChoice: string;
   morning: string;
@@ -125,7 +125,7 @@ export default function DemandecongePage() {
     if (session?.user?.matricule) {
       const fetchSolde = async () => {
         try {
-          const response = await fetch("http://172.20.200.10/graphql", {
+          const response = await fetch("http://localhost:8000/graphql", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -222,7 +222,7 @@ export default function DemandecongePage() {
     if (certificatFile) formData.append("0", certificatFile);
 
     try {
-      const res = await fetch("http://172.20.200.10/graphql", {
+      const res = await fetch("http://localhost:8000/graphql", {
         method: "POST",
         body: formData,
       });
@@ -264,7 +264,7 @@ export default function DemandecongePage() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-black">
               <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
                 <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
                   {translations[language].startDate}
@@ -315,7 +315,7 @@ export default function DemandecongePage() {
                 <select
                   value={typeCongeId}
                   onChange={(e) => setTypeCongeId(Number(e.target.value))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
+                  className="w-full px-3 text-black py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
                   dir={language === "ar" ? "rtl" : "ltr"}
                 >
                   {typeConges.map((type) => (
@@ -335,7 +335,7 @@ export default function DemandecongePage() {
                 <select
                   value={leaveType}
                   onChange={(e) => setLeaveType(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
+                  className="w-full px-3 py-2 border border-gray-300 text-black rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
                   dir={language === "ar" ? "rtl" : "ltr"}
                 >
                   <option value="full day">{translations[language].fullDay}</option>
