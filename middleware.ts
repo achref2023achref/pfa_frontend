@@ -1,28 +1,30 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 
-
-
 export async function middleware(req: NextRequest) {
-  // Retrieve the token
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET  });
-  console.log('req:', req.cookies); // Log the token for debugging
-  console.log('Token:', token); // Log the token for debugging
-  // If no token exists, redirect to the login page
-  if (!token) {
-    console.log(token);
-    console.log('Token is null or undefined. Redirecting to login.');
-    const loginUrl = req.nextUrl.clone();
-    loginUrl.pathname = '/'; // Redirect to login
-    //return NextResponse.redirect(loginUrl);
-  }
-  console.log('Token exists. Proceeding to route:', req.nextUrl.pathname);
+  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
 
-  // Token exists, allow the request
+  // If no token, redirect to login
+  if (!token) {
+    const loginUrl = req.nextUrl.clone();
+    loginUrl.pathname = '/';
+    return NextResponse.redirect(loginUrl);
+  }
+
   return NextResponse.next();
 }
 
-// Apply middleware only to the /dashboard route
+// Protect all routes except login, signup, and API
 export const config = {
-  matcher: ['/dashboard/:path*'],
+  matcher: [
+    '/dashboard/:path*',
+    '/mesconges/:path*',
+    '/demande_conge/:path*',
+    '/demande_generale/:path*',
+    '/mes_demandes_generales/:path*',
+    '/liste_demandes_generales/:path*',
+    '/listecongechef/:path*',
+    '/listecongerh/:path*',
+    '/liste_users/:path*',
+  ],
 };

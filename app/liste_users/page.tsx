@@ -7,6 +7,7 @@ interface User {
   id: number;
   nom: string;
   prenom: string;
+  matricule: string;
   email: string;
   modules: { id: number; name: string }[];
 }
@@ -34,7 +35,7 @@ export default function ListeUsersPage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        query: `query { allUsers { id nom prenom email modules { id name } } }`
+        query: `query { allUsers { id nom prenom matricule email modules { id name } } }`
       }),
     });
     const result = await res.json();
@@ -45,9 +46,15 @@ export default function ListeUsersPage() {
     fetchUsers();
   }, []);
 
-  const filteredUsers = users.filter(user =>
-    user.nom.toLowerCase().includes(searchName.toLowerCase())
-  );
+  const filteredUsers = users.filter((user) => {
+    const q = searchName.toLowerCase();
+    return (
+      user.nom.toLowerCase().includes(q) ||
+      user.prenom.toLowerCase().includes(q) ||
+      user.matricule.toLowerCase().includes(q) ||
+      user.email.toLowerCase().includes(q)
+    );
+  });
 
   const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
   const displayedUsers = filteredUsers.slice(
@@ -88,11 +95,11 @@ export default function ListeUsersPage() {
 
           <input
             type="text"
-            placeholder="Rechercher par nom..."
+            placeholder="Rechercher (nom, prÈnom, matricule, email)..."
             value={searchName}
             onChange={(e) => {
               setSearchName(e.target.value);
-              setCurrentPage(1); // reset to page 1 when search changes
+              setCurrentPage(1);
             }}
             className="mb-4 p-2 border rounded w-full text-black"
           />
@@ -102,6 +109,7 @@ export default function ListeUsersPage() {
               <tr className="bg-gray-800 text-white">
                 <th className="px-4 py-2 border">Nom</th>
                 <th className="px-4 py-2 border">Pr√©nom</th>
+                <th className="px-4 py-2 border">Matricule</th>
                 <th className="px-4 py-2 border">Email</th>
                 <th className="px-4 py-2 border text-center">Actions</th>
               </tr>
@@ -114,6 +122,7 @@ export default function ListeUsersPage() {
                 >
                   <td className="px-4 py-2 border">{user.nom}</td>
                   <td className="px-4 py-2 border">{user.prenom}</td>
+                  <td className="px-4 py-2 border">{user.matricule}</td>
                   <td className="px-4 py-2 border">{user.email}</td>
                   <td className="px-4 py-2 border text-center">
                     <button
@@ -128,7 +137,6 @@ export default function ListeUsersPage() {
             </tbody>
           </table>
 
-          {/* Pagination */}
           <div className="flex justify-center mt-4 space-x-1">
             {Array.from({ length: totalPages }, (_, i) => (
               <button

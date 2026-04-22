@@ -1,8 +1,10 @@
 "use client";
 
-import { useSession,  } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import Layout from "@/components/Layout";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/graphql";
 
 type Conge = {
   id: number;
@@ -12,275 +14,179 @@ type Conge = {
   datedebut: string;
   datefin: string;
   duree: number;
-  etatchef: number;
+  type_label: string;
+  status_chef: string;
   certificat_url?: string;
-  replacementName?: string;
-  replacementMatricule?: number;
-  datedebutchef?: string;
-  datefinchef?: string;
-  chefID?: string;
-  chefName?: string;
 };
 
-export default function ListecongechefPage() {
+export default function ListeCongeChefPage() {
   const { data: session } = useSession();
-
-  const [, setUserName] = useState('');
-  const [congeData, setCongeData] = useState<Conge[]>([]);
+  const [conges, setConges] = useState<Conge[]>([]);
   const [selectedConge, setSelectedConge] = useState<Conge | null>(null);
-  const [newStartDate, setNewStartDate] = useState('');
-  const [newEndDate, setNewEndDate] = useState('');
   const [showModal, setShowModal] = useState(false);
-  const [replacements, setReplacements] = useState<{ nom: string; prenom: string; matricule: number }[]>([]);
-  const [selectedReplacement, setSelectedReplacement] = useState<{ nom: string; prenom: string; matricule: number } | null>(null);
+  const [processing, setProcessing] = useState(false);
 
-  const formatDateFr = (dateStr: string) => {
+  const formatDate = (dateStr: string) => {
     if (!dateStr) return "";
-    const [year, month, day] = dateStr.split(" ")[0].split("-");
-    return `${day}/${month}/${year}`;
-  };
-
-  const calculateDuration = (startDate: string, endDate: string): number => {
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-    return Math.ceil(Math.abs(end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+    const d = new Date(dateStr);
+    return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
   };
 
   useEffect(() => {
-    if (!session) return;
+    if (!session?.user?.departmentId) return;
 
-    setUserName(`${session.user?.prenom || ''} ${session.user?.nom || ''}`);
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: `query { congesByDepartment(departmentId: "${session.user.departmentId}") {
+          id nom prenom matricule datedebut datefin duree type_label status_chef certificat_url
+        }}`,
+      }),
+    })
+      .then(r => r.json())
+      .then(d => setConges((d.data?.congesByDepartment ?? []).filter((c: Conge) => c !== null)))
+      .catch(console.error);
+  }, [session]);
 
-    const fetchConges = async () => {
-      const response = await fetch("http://localhost:8000/graphql", {
+  const handleDecision = async (status: "approved" | "rejected") => {
+    if (!selectedConge || !session?.user) return;
+    setProcessing(true);
+
+    try {
+      const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          query: `
-            query {
-              congesByDepartment(departmentId: "${session.user.departmentId}") {
-                id nom prenom matricule datedebut datefin duree etatchef
-                datedebutchef datefinchef certificat_url
-              }
-            }
-          `,
+          query: `mutation {
+            updateCongeByChef(
+              id: ${selectedConge.id},
+              status_chef: "${status}",
+              chef_name: "${session.user.prenom} ${session.user.nom}",
+              chef_id: "${session.user.matricule}"
+            ) { id status_chef }
+          }`,
         }),
       });
-      const result = await response.json();
-      setCongeData(result.data?.congesByDepartment || []);
-    };
 
-    fetchConges();
-  }, [session]);
-  
-
-  const fetchReplacements = async () => {
-    if (!session?.user.departmentId || !selectedConge?.matricule) return;
-  
-    const departmentId = String(session.user.departmentId).padStart(6, "0");
-const query = `
-  query {
-    usersByDepartment(departmentId: "${departmentId}", matricule: "${selectedConge.matricule}") {
-      matricule
-      nom
-      prenom
+      const result = await res.json();
+      if (result.data?.updateCongeByChef) {
+        setConges(prev => prev.filter(c => c.id !== selectedConge.id));
+      }
+    } catch (err) {
+      console.error("Erreur:", err);
+    } finally {
+      setProcessing(false);
+      setShowModal(false);
+      setSelectedConge(null);
     }
-  }
-`;
-
-  
-    console.log("🧠 Query sent to server:\n", query);
-  
-    const response = await fetch("http://localhost:8000/graphql", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query }),
-    });
-  
-    const result = await response.json();
-    console.log("✅ Remplaçants récupérés:", result.data?.usersByDepartment);
-  
-    setReplacements(result.data?.usersByDepartment || []);
-  };
-  
-
-  useEffect(() => {
-    if (selectedConge) fetchReplacements();
-  }, [selectedConge, fetchReplacements]);
-
-  const openModal = (conge: Conge) => {
-    setSelectedConge(conge);
-    const formatDateOnly = (fullDate: string) => fullDate.split(" ")[0];
-    setNewStartDate(formatDateOnly(conge.datedebut));
-    setNewEndDate(formatDateOnly(conge.datefin));
-    setSelectedReplacement(null);
-    setShowModal(true);
-  };
-
-  const handleUpdateConge = async (etatchef: 1 | 2) => {
-    if (!selectedConge || !session?.user) return;
-
-    let mutation = "";
-    if (etatchef === 2) {
-      mutation = `
-        mutation {
-          updateCongeByChef(
-            id: ${selectedConge.id},
-            etatchef: 2,
-            chefID: ${session.user.matricule},
-            chefName: "${session.user.nom} ${session.user.prenom}"
-          ) {
-            id etatchef
-          }
-        }
-      `;
-    } else {
-      const replacementName = selectedReplacement
-        ? `${selectedReplacement.nom} ${selectedReplacement.prenom}`
-        : "";
-      const replacementMatricule = selectedReplacement?.matricule || 0;
-
-      mutation = `
-        mutation {
-          updateCongeByChef(
-            id: ${selectedConge.id},
-            datedebutchef: "${newStartDate} 00:00:00",
-            datefinchef: "${newEndDate} 00:00:00",
-            duree: ${calculateDuration(newStartDate, newEndDate)},
-            etatchef: 1,
-            replacementName: "${replacementName}",
-            replacementMatricule: ${replacementMatricule},
-            chefID: ${session.user.matricule},
-            chefName: "${session.user.nom} ${session.user.prenom}"
-          ) {
-            id datedebutchef datefinchef duree etatchef replacementName replacementMatricule
-          }
-        }
-      `;
-    }
-
-    const response = await fetch("http://localhost:8000/graphql", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: mutation }),
-    });
-
-    const result = await response.json();
-    const updated = result.data?.updateCongeByChef;
-    if (updated) {
-      setCongeData(prev =>
-        prev.map(c => c.id === updated.id ? { ...c, ...updated } : c)
-      );
-    }
-
-    setShowModal(false);
   };
 
   return (
-    <Layout title="Liste des Congés Chef">
-      <div className="p-6 pt-6 text-black">
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          <h2 className="text-2xl font-bold mb-6 text-gray-800">Demandes de votre département</h2>
-
-          <table className="min-w-full table-auto text-sm bg-white shadow-md rounded-lg overflow-hidden">
-            <thead>
-              <tr className="bg-gray-800 text-white">
-                <th className="px-4 py-2 border">Nom</th>
-                <th className="px-4 py-2 border">Prénom</th>
-                <th className="px-4 py-2 border">Date début</th>
-                <th className="px-4 py-2 border">Date fin</th>
-                <th className="px-4 py-2 border">Durée</th>
-                <th className="px-4 py-2 border">Certificat</th>
-                <th className="px-4 py-2 border">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {congeData.map((row) => (
-                <tr key={row.id} className="hover:bg-gray-50 transition text-black">
-                  <td className="px-4 py-2 border">{row.nom}</td>
-                  <td className="px-4 py-2 border">{row.prenom}</td>
-                  <td className="px-4 py-2 border">{formatDateFr(row.datedebut)}</td>
-                  <td className="px-4 py-2 border">{formatDateFr(row.datefin)}</td>
-                  <td className="px-4 py-2 border">{row.duree} jours</td>
-                  <td className="px-4 py-2 border text-center">
-                    {row.certificat_url ? (
-                      <div className="flex flex-col items-center space-y-1">
-                        <button
-                          className="text-blue-600 underline hover:text-blue-800"
-                          onClick={() => window.open(row.certificat_url, '_blank')}
-                        >
-                          Afficher
-                        </button>
-                        <a href={row.certificat_url} download className="text-green-600 underline hover:text-green-800">
-                          Télécharger
-                        </a>
+    <Layout title="Congés à Valider" subtitle="Demandes de congé en attente de votre validation">
+      <div className="space-y-5">
+        {conges.length === 0 ? (
+          <div className="card card-body text-center py-16">
+            <div className="w-16 h-16 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <p className="text-lg font-semibold text-slate-700">Aucune demande en attente</p>
+            <p className="text-sm text-slate-400 mt-1">Toutes les demandes ont été traitées</p>
+          </div>
+        ) : (
+          <div className="grid gap-4">
+            {conges.map((c) => (
+              <div key={c.id} className="card card-body animate-fade-in">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-start gap-4">
+                    <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center text-sm font-bold text-blue-700">
+                      {c.prenom[0]}{c.nom[0]}
+                    </div>
+                    <div>
+                      <p className="font-semibold text-slate-800">{c.prenom} {c.nom}</p>
+                      <p className="text-xs text-slate-400">Matricule: {c.matricule}</p>
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-slate-600">
+                        <span>📅 {formatDate(c.datedebut)} → {formatDate(c.datefin)}</span>
+                        <span>⏱ {c.duree} jour{c.duree > 1 ? 's' : ''}</span>
+                        <span className="font-medium text-blue-700">{c.type_label}</span>
                       </div>
-                    ) : (
-                      <span className="text-gray-500 italic">Aucun certificat</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-2 border text-center">
-                    {row.etatchef === 0 ? (
-                      <button
-                        onClick={() => openModal(row)}
-                        className="bg-green-500 hover:bg-green-600 text-white py-1 px-3 rounded"
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 sm:flex-shrink-0">
+                    {c.certificat_url && (
+                      <a
+                        href={c.certificat_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-ghost text-xs"
                       >
-                        Gérer
-                      </button>
-                    ) : (
-                      <span>{row.etatchef === 1 ? "✅" : "❌"}</span>
+                        📎 Certificat
+                      </a>
                     )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {showModal && selectedConge && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-20">
-            <div className="bg-white p-8 rounded-lg w-96">
-              <h3 className="text-xl font-bold mb-6 text-center text-gray-800">Gérer la demande</h3>
-              <div className="space-y-4">
-                <div>
-                  <label className="block mb-1 text-gray-700">Date début</label>
-                  <input type="date" value={newStartDate} onChange={(e) => setNewStartDate(e.target.value)} className="border w-full p-2 rounded" />
-                </div>
-                <div>
-                  <label className="block mb-1 text-gray-700">Date fin</label>
-                  <input type="date" value={newEndDate} onChange={(e) => setNewEndDate(e.target.value)} className="border w-full p-2 rounded" />
-                </div>
-                <div>
-                  <label className="block mb-1 text-gray-700">Remplaçant</label>
-                  <select
-                    className="border w-full p-2 rounded"
-                    onChange={(e) => {
-                      const selected = replacements.find(r => r.matricule.toString() === e.target.value);
-                      setSelectedReplacement(selected || null);
-                    }}
-                    defaultValue=""
-                  >
-                    <option value="">-- Choisir un remplaçant --</option>
-                    {replacements.map(rep => (
-                      <option key={rep.matricule} value={rep.matricule}>
-                        {rep.nom} {rep.prenom}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="flex justify-between mt-6">
-                  <button onClick={() => handleUpdateConge(1)} className="bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded">
-                    Accepter
-                  </button>
-                  <button onClick={() => handleUpdateConge(2)} className="bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded">
-                    Refuser
-                  </button>
-                  <button onClick={() => setShowModal(false)} className="bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 rounded">
-                    Fermer
-                  </button>
+                    <button
+                      onClick={() => { setSelectedConge(c); setShowModal(true); }}
+                      className="btn btn-primary text-sm"
+                    >
+                      Gérer
+                    </button>
+                  </div>
                 </div>
               </div>
+            ))}
+          </div>
+        )}
+
+        {/* Decision Modal */}
+        {showModal && selectedConge && (
+          <div className="modal-overlay" onClick={() => setShowModal(false)}>
+            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+              <h3 className="text-lg font-bold text-slate-900 mb-4">Valider la demande</h3>
+
+              <div className="bg-slate-50 rounded-xl p-4 mb-6 space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Employé</span>
+                  <span className="font-semibold text-slate-800">{selectedConge.prenom} {selectedConge.nom}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Période</span>
+                  <span className="font-medium">{formatDate(selectedConge.datedebut)} → {formatDate(selectedConge.datefin)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Durée</span>
+                  <span className="font-medium">{selectedConge.duree} jour{selectedConge.duree > 1 ? 's' : ''}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Type</span>
+                  <span className="font-medium text-blue-700">{selectedConge.type_label}</span>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => handleDecision("approved")}
+                  disabled={processing}
+                  className="btn btn-success flex-1 disabled:opacity-50"
+                >
+                  ✓ Approuver
+                </button>
+                <button
+                  onClick={() => handleDecision("rejected")}
+                  disabled={processing}
+                  className="btn btn-danger flex-1 disabled:opacity-50"
+                >
+                  ✕ Refuser
+                </button>
+              </div>
+
+              <button
+                onClick={() => setShowModal(false)}
+                className="btn btn-ghost w-full mt-3"
+              >
+                Annuler
+              </button>
             </div>
           </div>
         )}

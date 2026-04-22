@@ -1,184 +1,213 @@
 "use client";
 
+import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import Layout from "@/components/Layout";
 
-interface DemandeGenerale {
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/graphql";
+
+type DemandeGenerale = {
   id: number;
   nom: string;
   prenom: string;
   matricule: string;
-  type: number;
   type_label: string;
   status: string;
   date_soumission: string;
-  date_traitement: string | null;
-  document: string | null;
+  date_traitement?: string;
+  document_url?: string;
   department: string;
   fonction: string;
-}
+};
 
 export default function ListeDemandesGeneralesPage() {
+  const { data: session } = useSession();
   const [demandes, setDemandes] = useState<DemandeGenerale[]>([]);
-  const [selected, setSelected] = useState<DemandeGenerale | null>(null);
-  const [documentFile, setDocumentFile] = useState<File | null>(null);
-  const [showModal, setShowModal] = useState(false);
+  const [processing, setProcessing] = useState<number | null>(null);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  useEffect(() => {
-    fetch("http://localhost:8000/graphql", {
+  const formatDate = (dateStr: string) => {
+    if (!dateStr) return "—";
+    const d = new Date(dateStr);
+    return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
+  };
+
+  const statusBadge = (status: string) => {
+    const map: Record<string, { class: string; label: string }> = {
+      "0":       { class: "badge-pending",  label: "En attente" },
+      pending:   { class: "badge-pending",  label: "En attente" },
+      "1":       { class: "badge-approved", label: "Approuvé" },
+      approved:  { class: "badge-approved", label: "Approuvé" },
+      "2":       { class: "badge-rejected", label: "Refusé" },
+      rejected:  { class: "badge-rejected", label: "Refusé" },
+    };
+    const s = map[status] || map.pending;
+    return <span className={`badge ${s.class}`}>{s.label}</span>;
+  };
+
+  const fetchDemandes = () => {
+    fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        query: `query {
-          allDemandesGenerales {
-            id
-            nom
-            prenom
-            matricule
-            type
-            type_label
-            status
-            date_soumission
-            date_traitement
-            document
-            department
-            fonction
-          }
-        }`,
+        query: `query { allDemandesGenerales {
+          id nom prenom matricule type_label status date_soumission date_traitement document_url department fonction
+        }}`,
       }),
     })
-      .then((res) => res.json())
-      .then((data) => setDemandes(data.data.allDemandesGenerales));
-  }, []);
+      .then(r => r.json())
+      .then(d => setDemandes((d.data?.allDemandesGenerales ?? []).filter((d: DemandeGenerale) => d !== null)))
+      .catch(console.error);
+  };
 
-  const handleConfirm = async () => {
-    if (!selected || !documentFile) return;
+  useEffect(() => { fetchDemandes(); }, [session]);
+
+  const handleDecision = async (id: number, status: string) => {
+    setProcessing(id);
 
     const formData = new FormData();
-    const mutation = `
-      mutation ($document: Upload!) {
-        updateDemandeGenerale(id: ${selected.id}, status: "1", document: $document) {
-          id
-          status
-          document
-        }
-      }
-    `;
-
-    const variables = { document: null };
-    const operations = JSON.stringify({ query: mutation, variables });
-    const map = JSON.stringify({ "0": ["variables.document"] });
+    const operations = JSON.stringify({
+      query: `mutation($document: Upload) {
+        updateDemandeGenerale(id: ${id}, status: "${status}", document: $document) { id status }
+      }`,
+      variables: { document: null },
+    });
 
     formData.append("operations", operations);
-    formData.append("map", map);
-    formData.append("0", documentFile);
-
-    console.log("📤 Mutation sent:", mutation);
-    console.log("📦 Variables:", variables);
-    console.log("📁 File name:", documentFile.name);
-    console.log("📄 Full FormData:", [...formData.entries()]);
+    formData.append("map", JSON.stringify({ "0": ["variables.document"] }));
+    if (uploadFile && selectedId === id) {
+      formData.append("0", uploadFile);
+    }
 
     try {
-      const response = await fetch("http://localhost:8000/graphql", {
-        method: "POST",
-        body: formData,
-      });
-
-      const result = await response.json();
-      console.log("✅ Server Response:", result);
-
-      if (result.errors) {
-        console.error("❌ GraphQL Errors:", result.errors);
-      } else {
-        setDemandes((prev) =>
-          prev.map((d) =>
-            d.id === selected.id
-              ? {
-                  ...d,
-                  status: "1",
-                  document: `${selected.id}.${documentFile.name.split(".").pop()}`,
-                }
-              : d
-          )
-        );
-        setShowModal(false);
+      const res = await fetch(API_URL, { method: "POST", body: formData });
+      const result = await res.json();
+      if (result.data?.updateDemandeGenerale) {
+        fetchDemandes();
+        setUploadFile(null);
+        setSelectedId(null);
       }
     } catch (err) {
-      console.error("🚨 Network Error:", err);
+      console.error("Erreur:", err);
+    } finally {
+      setProcessing(null);
     }
   };
 
+  const isPending = (s: string) => s === "0" || s === "pending";
+  const pending = demandes.filter(d => isPending(d.status));
+  const processed = demandes.filter(d => !isPending(d.status));
+
   return (
-    <Layout title="Demandes Générales RH">
-      <div className="p-6 text-black">
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          <h2 className="text-xl font-bold mb-6 text-gray-800">Liste des demandes générales</h2>
-          <table className="min-w-full table-auto text-sm shadow-md rounded-lg overflow-hidden">
-            <thead className="bg-gray-800 text-white">
-              <tr>
-                <th className="px-4 py-2 border">Nom</th>
-                <th className="px-4 py-2 border">Type</th>
-                <th className="px-4 py-2 border">Département</th>
-                <th className="px-4 py-2 border">Fonction</th>
-                <th className="px-4 py-2 border">Statut</th>
-                <th className="px-4 py-2 border">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {demandes.map((d) => (
-                <tr key={d.id} className="text-black text-center">
-                  <td className="px-4 py-2 border">{d.nom} {d.prenom}</td>
-                  <td className="px-4 py-2 border">{d.type_label}</td>
-                  <td className="px-4 py-2 border">{d.department}</td>
-                  <td className="px-4 py-2 border">{d.fonction}</td>
-                  <td className="px-4 py-2 border">
-                    {d.status === "0" ? "⏳ En attente" : d.status === "1" ? "✅ Acceptée" : "❌ Refusée"}
-                  </td>
-                  <td className="px-4 py-2 border space-x-2">
-                    <button
-                      onClick={() => { setSelected(d); setShowModal(true); }}
-                      className="bg-green-600 hover:bg-green-700 text-white py-1 px-3 rounded"
-                    >
-                      Gérer
-                    </button>
-                  </td>
-                </tr>
+    <Layout title="Demandes Générales — RH" subtitle="Gestion des demandes d'attestations et avances sur salaire">
+      <div className="space-y-6">
+        {/* Pending */}
+        <div>
+          <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">
+            En attente ({pending.length})
+          </h3>
+          {pending.length === 0 ? (
+            <div className="card card-body text-center py-12">
+              <p className="text-slate-400">Aucune demande en attente</p>
+            </div>
+          ) : (
+            <div className="grid gap-4">
+              {pending.map((d) => (
+                <div key={d.id} className="card card-body animate-fade-in">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-start gap-4">
+                      <div className="w-11 h-11 rounded-xl bg-indigo-50 flex items-center justify-center text-sm font-bold text-indigo-700">
+                        {d.prenom?.[0]}{d.nom?.[0]}
+                      </div>
+                      <div>
+                        <p className="font-semibold text-slate-800">{d.prenom} {d.nom}</p>
+                        <p className="text-xs text-slate-400">{d.matricule} • {d.department}</p>
+                        <div className="flex flex-wrap gap-3 mt-2 text-sm">
+                          <span className="font-medium text-indigo-700">{d.type_label}</span>
+                          <span className="text-slate-400">Soumis le {formatDate(d.date_soumission)}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                      {/* File upload for document */}
+                      <input
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        onChange={(e) => {
+                          if (e.target.files?.[0]) {
+                            setUploadFile(e.target.files[0]);
+                            setSelectedId(d.id);
+                          }
+                        }}
+                        className="text-xs file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer"
+                      />
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleDecision(d.id, "approved")}
+                          disabled={processing === d.id}
+                          className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors disabled:opacity-50"
+                        >
+                          ✓ Approuver
+                        </button>
+                        <button
+                          onClick={() => handleDecision(d.id, "rejected")}
+                          disabled={processing === d.id}
+                          className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors disabled:opacity-50"
+                        >
+                          ✕ Refuser
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+          )}
         </div>
 
-        {showModal && selected && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded-lg shadow-lg w-1/2">
-              <h3 className="text-xl font-bold mb-4 text-center">Gérer la demande</h3>
-              <p><strong>Nom:</strong> {selected.nom} {selected.prenom}</p>
-              <p><strong>Type:</strong> {selected.type_label}</p>
-              <div className="my-4">
-                <label className="block font-medium text-gray-700">Document</label>
-                <input
-                  type="file"
-                  accept=".pdf,.jpg,.jpeg,.png"
-                  onChange={(e) => {
-                    if (e.target.files?.[0]) setDocumentFile(e.target.files[0]);
-                  }}
-                  className="w-full border px-3 py-2 rounded"
-                />
-              </div>
-              <div className="flex justify-end mt-6 space-x-4">
-                <button
-                  onClick={handleConfirm}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-                >
-                  Valider
-                </button>
-                <button
-                  onClick={() => setShowModal(false)}
-                  className="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded"
-                >
-                  Fermer
-                </button>
-              </div>
+        {/* Processed */}
+        {processed.length > 0 && (
+          <div>
+            <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">
+              Traité ({processed.length})
+            </h3>
+            <div className="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Employé</th>
+                    <th>Type</th>
+                    <th>Soumis le</th>
+                    <th>Traité le</th>
+                    <th>Statut</th>
+                    <th>Document</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {processed.map((d) => (
+                    <tr key={d.id}>
+                      <td>
+                        <p className="font-medium">{d.prenom} {d.nom}</p>
+                        <p className="text-xs text-slate-400">{d.matricule}</p>
+                      </td>
+                      <td>{d.type_label}</td>
+                      <td>{formatDate(d.date_soumission)}</td>
+                      <td>{formatDate(d.date_traitement ?? "")}</td>
+                      <td>{statusBadge(d.status)}</td>
+                      <td>
+                        {d.document_url ? (
+                          <a href={d.document_url} target="_blank" rel="noopener noreferrer"
+                            className="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                            📎 Voir
+                          </a>
+                        ) : <span className="text-slate-300">—</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}

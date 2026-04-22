@@ -46,63 +46,116 @@ const authOptions: NextAuthOptions = {
         password: { label: 'Password', type: 'password', placeholder: 'Password' },
       },
       async authorize(credentials) {
-       
         // Check if email and password are provided 
+        console.log("🚀 AUTHORIZE FUNCTION CALLED WITH:", typeof credentials);
         const { email, password } = credentials as { email: string; password: string };
         
-        try {
-          
-          const res = await fetch(process.env.NEXT_PUBLIC_API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              query: `
-                mutation {
-                  login(email: "${email}", password: "${password}") {
-                    access_token
-                    token_type
-                    expires_in
-                    user {
-                          id
-                          nom
-                          prenom
-                        
-                          email
-                          matricule
-                          department
-                          departmentId
-                          isValidator
-                          isSuperAdmin
-                          modules {
-                            id
-                            name
-                              }
-                          }
+        console.log("📧 Email:", email);
+        console.log("🔑 Password:", password ? "***" : "undefined");
+        
+        if (!email || !password) {
+          console.error("❌ Missing email or password");
+          return null;
+        }
 
+        try {
+          // For server-side fetch, we must use an absolute URL.
+          // Since NEXT_PUBLIC_API_URL might be a relative proxy path (like /graphql),
+          // we use the actual backend URL here.
+          const apiUrl = process.env.INTERNAL_API_URL || "http://127.0.0.1:8000/graphql";
+          console.log("🌐 Server-side API URL:", apiUrl);
+
+          console.log("🔐 Attempting login to:", apiUrl);
+          
+          // Use GraphQL variables to prevent injection issues
+          const body = JSON.stringify({
+            query: `
+              mutation Login($email: String!, $password: String!) {
+                login(email: $email, password: $password) {
+                  access_token
+                  token_type
+                  expires_in
+                  user {
+                    id
+                    nom
+                    prenom
+                    email
+                    matricule
+                    department
+                    departmentId
+                    isValidator
+                    isSuperAdmin
+                    role
+                    modules {
+                      id
+                      name
+                    }
                   }
                 }
-              `,
-            }),
+              }
+            `,
+            variables: {
+              email,
+              password,
+            },
           });
-      
-          const data = await res.json();
+
+          console.log("📤 Sending request to GraphQL...");
           
-      
-          if (data.errors || !data.data?.login?.user) {
-            console.error("❌ Login error (GraphQL response has errors):", data.errors);
+          let res;
+          try {
+            res = await fetch(apiUrl, {
+              method: "POST",
+              headers: { 
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+              },
+              body,
+            });
+            console.log("✅ Fetch succeeded");
+          } catch (fetchErr) {
+            console.error("❌ FETCH ERROR:", fetchErr);
+            throw fetchErr;
+          }
+
+          console.log("📥 Response status:", res.status);
+          
+          let responseText;
+          try {
+            responseText = await res.text();
+            console.log("📋 Raw response text length:", responseText.length);
+            console.log("📋 Raw response:", responseText.substring(0, 500));
+          } catch (textErr) {
+            console.error("❌ Failed to read response text:", textErr);
+            throw textErr;
+          }
+          
+          let data;
+          try {
+            data = JSON.parse(responseText);
+            console.log("✅ JSON parsed successfully");
+          } catch (e) {
+            console.error("❌ Failed to parse JSON:", e);
+            console.error("Response text was:", responseText);
             return null;
           }
-      
-          const user = data.data.login.user;
-          const token = data.data.login.access_token;
-      
-          if (!user || !user.email || !token) {
-            console.error("❌ Missing user or token in GraphQL login");
+          
+          if (data.errors) {
+            console.error("❌ GraphQL errors:", JSON.stringify(data.errors, null, 2));
             return null;
           }
-      
-          console.log("✅ Authenticated user:", user);
-      
+
+          const user = data.data?.login?.user;
+          const token = data.data?.login?.access_token;
+
+          if (!user || !token) {
+            console.error("❌ Missing user or token in response:", { user, token: !!token });
+            console.error("📋 Full response:", JSON.stringify(data, null, 2));
+            return null;
+          }
+
+          console.log("✅ Authenticated user:", user.email);
+
           return {
             id: String(user.id),
             nom: user.nom || "",
@@ -112,16 +165,17 @@ const authOptions: NextAuthOptions = {
             role: user.role || "employe",
             department: user.department || "",
             departmentId: user.departmentId ?? "",
-            isValidator: Boolean(user.isValidator), // ✅ safe boolean
-            isSuperAdmin: Boolean(user.isSuperAdmin), // ✅ safe boolean
-            accessToken: token ,
+            isValidator: Boolean(user.isValidator),
+            isSuperAdmin: Boolean(user.isSuperAdmin),
+            accessToken: token,
             modules: user.modules || [],
-
           };
         } catch (err) {
-          console.log("🔐 GraphQL login err:", err);
-
-          console.error("❌ Exception in authorize():", err);
+          console.error("❌ EXCEPTION in authorize():", err);
+          if (err instanceof Error) {
+            console.error("   Error message:", err.message);
+            console.error("   Stack:", err.stack);
+          }
           return null;
         }
       }

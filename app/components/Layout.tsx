@@ -1,570 +1,217 @@
 "use client";
 
-import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
-import { ReactNode, useEffect, useState, useCallback } from "react";
+import { ReactNode, useCallback, useState } from "react";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/graphql";
 
 interface LayoutProps {
   children: ReactNode;
   title?: string;
+  subtitle?: string;
 }
 
-const translations = {
-  ar: {
-    alerts: {
-      chef: {
-        title: "تنبيه للمدير",
-        message: "لديك طلبات تحتاج إلى مراجعة",
-        button: "عرض الطلبات"
-      },
-      rh: {
-        title: "تنبيه لموارد بشرية",
-        message: "لديك طلبات تحتاج إلى معالجة",
-        button: "عرض الطلبات"
-      }
-    }
-  },
-  fr: {
-    alerts: {
-      chef: {
-        title: "Alerte Chef",
-        message: "Vous avez des demandes à examiner",
-        button: "Voir les demandes"
-      },
-      rh: {
-        title: "Alerte RH",
-        message: "Vous avez des demandes à traiter",
-        button: "Voir les demandes"
-      }
-    }
-  }
+// SVG Icons as components
+const icons = {
+  dashboard: (
+    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 13a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1v-6z" />
+    </svg>
+  ),
+  calendar: (
+    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+    </svg>
+  ),
+  document: (
+    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+    </svg>
+  ),
+  checkCircle: (
+    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+  ),
+  shield: (
+    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+    </svg>
+  ),
+  users: (
+    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+    </svg>
+  ),
+  logout: (
+    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+    </svg>
+  ),
 };
 
-export default function Layout({ children, title }: LayoutProps) {
+export default function Layout({ children, title, subtitle }: LayoutProps) {
   const { data: session } = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  const [lang] = useState<'ar' | 'fr'>('ar');
-  const t = translations[lang];
-  const [alerts, setAlerts] = useState<{
-    chef: boolean;
-    rh: boolean;
-  }>({ chef: false, rh: false });
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [notificationCount, setNotificationCount] = useState(0);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const hasModule = useCallback((moduleId: number): boolean => {
-    return session?.user?.modules?.some((m) => m.id === moduleId) ?? false;
+    return session?.user?.modules?.some((m: { id: number }) => m.id === moduleId) ?? false;
   }, [session?.user?.modules]);
 
-  const handleNavigation = (item: string) => {
-    const paths: Record<string, string> = {
-      "Dashboard": "/dashboard",
-      "Liste des Congés": "/mesconges",
-      "Fiche de paie": "/fiche_de_paie",
-      "Congé Maladie": "/conge_maladie",
-      "Liste des Arrêts/Reprises": "/mes_arrets_reprises",
-      "Mes Demandes Voiture": "/mes_demandes_voiture",
-      "Mes Demandes Mission": "/mes_demandes_mission",
-      "Mes Demandes Generale": "/mes_demandes_generales",
+  const isActive = (path: string) => pathname === path;
 
-    };
-
-    router.push(paths[item] || "/");
-  };
-
-  const handleDisconnect = () => {
+  const handleLogout = () => {
     localStorage.clear();
     signOut({ callbackUrl: "/" });
   };
 
-  // 🔐 Access Control
-  useEffect(() => {
-    if (!session?.user) return;
-
-    const path = window.location.pathname;
-
-    const accessRules: Record<string, () => boolean> = {
-      "/dashboard": () => hasModule(1),
-      "/mesconges": () => hasModule(1),
-      "/mes_demandes_generales": () => hasModule(1),
-      "/demande_generale": () => hasModule(1),
-      "/mes_demandes_voiture": () => hasModule(1),
-      "/mes_demandes_mission": () => hasModule(1),
-      "/mes_arrets_reprises": () => hasModule(1),
-      "/demande_arret_reprise": () => hasModule(1),
-      "/fiche_de_paie": () => hasModule(1),
-      "/conge_maladie": () => hasModule(1),
-      "/listecongechef": () => hasModule(2),
-      "/listecongerh": () => hasModule(3),
-      "/liste_mission_rh": () => hasModule(3),
-      "/liste_demandes_voiture_chef": () => hasModule(2),
-      "/liste_users": () => session.user.isSuperAdmin === true,
-      "/liste_demandes_voiture_dmb": () => hasModule(4),
-      "/liste_voitures": () => hasModule(4),
-      "/create_voiture": () => hasModule(4),
-      "/update_voiture": () => hasModule(4),
-      "/liste_mission_dmb": () => hasModule(4),
-      "/liste_demandes_generales": () => hasModule(4),
-
-
-
-
-    };
-
-    const hasAccess = accessRules[path];
-
-    if (hasAccess && !hasAccess()) {
-      alert("⛔ Accès refusé.");
-      localStorage.clear();
-      router.push("/");
-    }
-  }, [session, router, hasModule]);
-
-  useEffect(() => {
-    const checkPendingRequests = async () => {
-      if (!session?.user?.matricule) return;
-
-      try {
-        // Vérifier les demandes en attente pour le chef
-        if (hasModule(2)) {
-          const resChef = await fetch("http://localhost:8000/graphql", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              query: `query {
-                congesByDepartment(departmentId: "${session.user.departmentId}") {
-                  etatchef
-                }
-              }`,
-            }),
-          });
-          const resultChef = await resChef.json();
-          const pendingChefRequests = resultChef?.data?.congesByDepartment?.filter(
-            (conge: { etatchef: number }) => conge.etatchef === 0
-          ).length || 0;
-          setAlerts(prev => ({ ...prev, chef: pendingChefRequests > 0 }));
-        }
-
-        // Vérifier les demandes en attente pour les RH
-        if (hasModule(3)) {
-          const resRH = await fetch("http://localhost:8000/graphql", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              query: `query {
-                congesByDepartment(departmentId: "${session.user.departmentId}") {
-                  etatrh
-                }
-              }`,
-            }),
-          });
-          const resultRH = await resRH.json();
-          const pendingRHRequests = resultRH?.data?.congesByDepartment?.filter(
-            (conge: { etatrh: number }) => conge.etatrh === 0
-          ).length || 0;
-          setAlerts(prev => ({ ...prev, rh: pendingRHRequests > 0 }));
-        }
-      } catch (error) {
-        console.error("Erreur lors de la vérification des demandes:", error);
-      }
-    };
-
-    checkPendingRequests();
-    // Vérifier toutes les 5 minutes
-    const interval = setInterval(checkPendingRequests, 300000);
-    return () => clearInterval(interval);
-  }, [session, hasModule]);
-
-  useEffect(() => {
-    const count = (alerts.chef ? 1 : 0) + (alerts.rh ? 1 : 0);
-    setNotificationCount(count);
-  }, [alerts.chef, alerts.rh]);
-
-  const isActive = (path: string) => {
-    return pathname === path;
-  };
+  // Navigation items grouped by role
+  const navSections = [
+    {
+      label: "Mon Espace",
+      show: hasModule(1),
+      items: [
+        { label: "Tableau de Bord", path: "/dashboard",              icon: icons.dashboard },
+        { label: "Mes Congés",      path: "/mesconges",              icon: icons.calendar },
+        { label: "Mes Demandes",    path: "/mes_demandes_generales", icon: icons.document },
+      ],
+    },
+    {
+      label: "Validation Chef",
+      show: hasModule(2),
+      items: [
+        { label: "Congés à Valider", path: "/listecongechef", icon: icons.checkCircle },
+      ],
+    },
+    {
+      label: "Administration RH",
+      show: hasModule(3),
+      items: [
+        { label: "Congés RH",        path: "/listecongerh",             icon: icons.shield },
+        { label: "Demandes Générales", path: "/liste_demandes_generales", icon: icons.document },
+      ],
+    },
+    {
+      label: "Système",
+      show: session?.user?.isSuperAdmin,
+      items: [
+        { label: "Gestion Comptes", path: "/liste_users", icon: icons.users },
+      ],
+    },
+  ];
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-[#f0f4f8] to-[#e6edf2]">
+    <div className="flex min-h-screen bg-slate-50">
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/30 backdrop-blur-sm z-20 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <nav className="w-56 bg-[#f8fafc] border-r border-gray-200 min-h-screen fixed left-0 top-0 z-20 overflow-y-auto max-h-screen">
-        <div className="p-4 border-b border-gray-200">
-          <Image src="/images/oct_logo1.png" alt="Logo OCT" width={140} height={30} priority />
+      <nav className={`sidebar transform transition-transform duration-300 lg:translate-x-0 ${
+        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+      }`}>
+        {/* Logo */}
+        <div className="px-6 py-5 border-b border-slate-100">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-sm">
+              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900 tracking-tight">HR Platform</h2>
+              <p className="text-[10px] text-slate-400 font-medium">Ressources Humaines</p>
+            </div>
+          </div>
         </div>
 
-        <div className="p-4">
-          <ul className="space-y-1">
-            {hasModule(1) &&
-              ["Dashboard", "Liste des Congés", "Fiche de paie", "Liste des Arrêts/Reprises", "Mes Demandes Voiture" , "Mes Demandes Mission", "Mes Demandes Generale"].map((item) => {
-                const path =
-                  item === "Dashboard" ? "/dashboard" :
-                    item === "Liste des Congés" ? "/mesconges" :
-                      item === "Fiche de paie" ? "/fiche_de_paie" :
-                        item === "Liste des Arrêts/Reprises" ? "/mes_arrets_reprises" :
-                        item === "Mes Demandes Mission" ? "/mes_demandes_mission" :
-                        item === "Mes Demandes Generale" ? "/mes_demandes_generales" :
-                          item === "Mes Demandes Voiture" ? "/mes_demandes_voiture" : "";
-
-
-                return (
-                  <li key={item}>
+        {/* Navigation */}
+        <div className="flex-1 overflow-y-auto py-4 px-2 space-y-6">
+          {navSections.filter(s => s.show).map((section) => (
+            <div key={section.label}>
+              <p className="px-4 mb-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                {section.label}
+              </p>
+              <ul className="space-y-0.5">
+                {section.items.map((item) => (
+                  <li key={item.path}>
                     <button
-                      onClick={() => handleNavigation(item)}
-                      className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive(path)
-                        ? "bg-[#004571] text-white"
-                        : "text-gray-600 hover:bg-[#004571] hover:text-white"
-                        }`}
+                      onClick={() => { router.push(item.path); setSidebarOpen(false); }}
+                      className={`sidebar-link w-full ${isActive(item.path) ? 'active' : ''}`}
                     >
-                      <span className="w-5 h-5 flex items-center justify-center text-sm">
-                        {item === "Dashboard" && "📊"}
-                        {item === "Liste des Congés" && "📅"}
-                        {item === "Fiche de paie" && "💰"}
-                        {item === "Liste des Arrêts/Reprises" && "🛑"}
-                        {item === "Mes Demandes Voiture" && "🚗"}
-                        {item === "Mes Demandes Mission" && "✈️"}
-                        {item === "Mes Demandes Generale" && "📝"}
-
-
-
-                      </span>
-
-                      {item}
+                      {item.icon}
+                      <span>{item.label}</span>
                     </button>
                   </li>
-                );
-              })}
-
-            {hasModule(3) && (
-              <>
-                <li>
-                  <button
-                    onClick={() => router.push("/listecongerh")}
-                    className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/listecongerh")
-                      ? "bg-[#004571] text-white"
-                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
-                      }`}
-                  >
-                    <span className="w-5 h-5 flex items-center justify-center text-sm">👥</span>
-                    Congés RH
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => router.push("/liste_mission_rh")}
-                    className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_mission_rh")
-                      ? "bg-[#004571] text-white"
-                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
-                      }`}
-                  >
-                    <span className="w-5 h-5 flex items-center justify-center text-sm">🛫</span>
-                    Missions RH
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => router.push("/liste_demandes_generales")}
-                    className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_demandes_generales")
-                      ? "bg-[#004571] text-white"
-                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
-                      }`}
-                  >
-                    <span className="w-5 h-5 flex items-center justify-center text-sm">🗃️</span>
-                    Demandes Generales RH
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => router.push("/liste_arret_reprise_rh")}
-                    className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_arret_reprise_rh")
-                      ? "bg-[#004571] text-white"
-                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
-                      }`}
-                  >
-                    <span className="w-5 h-5 flex items-center justify-center text-sm">📋</span>
-                    Arrêts/Reprise RH
-                  </button>
-                </li>
-              </>
-            )}
-
-            {hasModule(2) && (
-              <>
-                <li>
-                  <button
-                    onClick={() => router.push("/listecongechef")}
-                    className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/listecongechef")
-                      ? "bg-[#004571] text-white"
-                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
-                      }`}
-                  >
-                    <span className="w-5 h-5 flex items-center justify-center text-sm">👨‍💼</span>
-                    Congés Chef
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => router.push("/liste_demandes_voiture_chef")}
-                    className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_demandes_voiture_chef")
-                      ? "bg-[#004571] text-white"
-                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
-                      }`}
-                  >
-                    <span className="w-5 h-5 flex items-center justify-center text-sm">🚘</span>
-                    Voiture service (Chef)
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => router.push("/liste_arret_reprise_chef")}
-                    className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_arret_reprise_chef")
-                      ? "bg-[#004571] text-white"
-                      : "text-gray-600 hover:bg-[#004571] hover:text-white"
-                      }`}
-                  >
-                    <span className="w-5 h-5 flex items-center justify-center text-sm">🧾</span>
-                    Arrêts/Reprise Chef
-                  </button>
-                </li>
-              </>
-            )}
-
-{hasModule(4) && (
-  <>
-    <li>
-      <button
-        onClick={() => router.push("/liste_mission_dmb")}
-        className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
-          isActive("/liste_mission_dmb")
-            ? "bg-[#004571] text-white"
-            : "text-gray-600 hover:bg-[#004571] hover:text-white"
-        }`}
-      >
-        <span className="w-5 h-5 flex items-center justify-center text-sm">🛬</span>
-        Missions DMB
-      </button>
-    </li>
-
-    <li>
-      <button
-        onClick={() => router.push("/liste_demandes_voiture_dmb")}
-        className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
-          isActive("/liste_demandes_voiture_dmb")
-            ? "bg-[#004571] text-white"
-            : "text-gray-600 hover:bg-[#004571] hover:text-white"
-        }`}
-      >
-        <span className="w-5 h-5 flex items-center justify-center text-sm">🚐</span>
-        Voiture de service (DMB)
-      </button>
-    </li>
-
-    <li>
-      <button
-        onClick={() => router.push("/liste_voitures")}
-        className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
-          isActive("/liste_voitures")
-            ? "bg-[#004571] text-white"
-            : "text-gray-600 hover:bg-[#004571] hover:text-white"
-        }`}
-      >
-        <span className="w-5 h-5 flex items-center justify-center text-sm">🚙</span>
-        Liste Voitures
-      </button>
-    </li>
-  </>
-)}
-
-
-            {session?.user?.isSuperAdmin && (
-              <li>
-                <button
-                  onClick={() => router.push("/liste_users")}
-                  className={`w-full text-left p-2.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${isActive("/liste_users")
-                    ? "bg-[#004571] text-white"
-                    : "text-gray-600 hover:bg-[#004571] hover:text-white"
-                    }`}
-                >
-                  <span className="w-5 h-5 flex items-center justify-center text-sm">👤</span>
-                  Comptes
-                </button>
-              </li>
-            )}
-
-          </ul>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
 
-
+        {/* User info at bottom */}
+        <div className="p-4 border-t border-slate-100">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-200 to-slate-300 flex items-center justify-center text-sm font-bold text-slate-600">
+              {session?.user?.prenom?.[0]}{session?.user?.nom?.[0]}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-slate-800 truncate">
+                {session?.user?.prenom} {session?.user?.nom}
+              </p>
+              <p className="text-xs text-slate-400 truncate">{session?.user?.role}</p>
+            </div>
+            <button
+              onClick={handleLogout}
+              className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all"
+              title="Déconnexion"
+            >
+              {icons.logout}
+            </button>
+          </div>
+        </div>
       </nav>
 
       {/* Main Content */}
-      <main className="flex-1 ml-56">
-        <header className="bg-[#f8fafc] p-4 shadow-sm sticky top-0 z-10">
-          <div className="flex justify-between items-center">
-            <h1 className="text-xl font-bold text-[#004571]">{title ?? "OCT Intranet"}</h1>
-            <div className="flex items-center gap-3">
-              {/* Bouton de notification */}
+      <main className="flex-1 lg:ml-64">
+        {/* Top header */}
+        <header className="sticky top-0 z-10 bg-white/80 backdrop-blur-lg border-b border-slate-100 px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              {/* Mobile hamburger */}
               <button
-                onClick={() => setShowNotifications(!showNotifications)}
-                className="relative p-2 text-gray-600 hover:text-[#004571] transition-colors"
+                onClick={() => setSidebarOpen(true)}
+                className="lg:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-xl"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
-                {notificationCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                    {notificationCount}
-                  </span>
-                )}
               </button>
+              <div>
+                <h1 className="page-title">{title ?? "HR Platform"}</h1>
+                {subtitle && <p className="page-subtitle">{subtitle}</p>}
+              </div>
+            </div>
 
-              <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg shadow-sm">
-                <Image
-                  src="/images/default_user.png"
-                  alt="Profil"
-                  width={28}
-                  height={28}
-                  className="rounded-full"
-                />
-                <div className="text-right">
-                  <p className="text-sm font-medium text-[#004571]">
-                    {session?.user?.prenom} {session?.user?.nom}
-                  </p>
-                  <p className="text-xs text-gray-500">{session?.user?.matricule}</p>
-                </div>
-                <button
-                  onClick={handleDisconnect}
-                  className="ml-2 p-2 text-gray-500 hover:text-red-600 transition-colors rounded-full hover:bg-red-50"
-                  title="Déconnexion"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clipRule="evenodd" />
-                  </svg>
-                </button>
+            <div className="flex items-center gap-3">
+              <div className="hidden sm:flex items-center gap-2 text-sm text-slate-500">
+                <span className="font-medium text-slate-700">{session?.user?.department}</span>
+                <span>•</span>
+                <span>{session?.user?.matricule}</span>
               </div>
             </div>
           </div>
-
-          {/* Alertes */}
-          <div className="flex gap-2">
-            {alerts.chef && hasModule(2) && (
-              <div className="animate-pulse bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded-r-lg flex-1">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-sm text-yellow-700">
-                      {t.alerts.chef.message}
-                    </p>
-                    <button
-                      onClick={() => router.push("/listecongechef")}
-                      className="mt-1 text-sm font-medium text-yellow-700 hover:text-yellow-600"
-                    >
-                      {t.alerts.chef.button} →
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {alerts.rh && hasModule(3) && (
-              <div className="animate-pulse bg-blue-50 border-l-4 border-blue-400 p-3 rounded-r-lg flex-1">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-sm text-blue-700">
-                      {t.alerts.rh.message}
-                    </p>
-                    <button
-                      onClick={() => router.push("/listecongerh")}
-                      className="mt-1 text-sm font-medium text-blue-700 hover:text-blue-600"
-                    >
-                      {t.alerts.rh.button} →
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
         </header>
 
-        {/* Panneau de notifications */}
-        <div className={`fixed top-0 right-0 w-80 h-full bg-white shadow-lg transform transition-transform duration-300 ease-in-out z-50 ${showNotifications ? 'translate-x-0' : 'translate-x-full'}`}>
-          <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-            <h2 className="text-lg font-semibold text-[#004571]">Notifications</h2>
-            <button
-              onClick={() => setShowNotifications(false)}
-              className="text-gray-500 hover:text-gray-700"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-          <div className="p-4 space-y-4">
-            {alerts.chef && hasModule(2) && (
-              <div className="bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded-r-lg">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-sm text-yellow-700">
-                      {t.alerts.chef.message}
-                    </p>
-                    <button
-                      onClick={() => {
-                        router.push("/listecongechef");
-                        setShowNotifications(false);
-                      }}
-                      className="mt-1 text-sm font-medium text-yellow-700 hover:text-yellow-600"
-                    >
-                      {t.alerts.chef.button} →
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {alerts.rh && hasModule(3) && (
-              <div className="bg-blue-50 border-l-4 border-blue-400 p-3 rounded-r-lg">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <svg className="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                    </svg>
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-sm text-blue-700">
-                      {t.alerts.rh.message}
-                    </p>
-                    <button
-                      onClick={() => {
-                        router.push("/listecongerh");
-                        setShowNotifications(false);
-                      }}
-                      className="mt-1 text-sm font-medium text-blue-700 hover:text-blue-600"
-                    >
-                      {t.alerts.rh.button} →
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="p-6">
+        {/* Page content */}
+        <div className="p-6 animate-fade-in">
           {children}
         </div>
       </main>

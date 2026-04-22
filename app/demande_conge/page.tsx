@@ -2,423 +2,235 @@
 
 import Layout from "@/components/Layout";
 import { useSession } from "next-auth/react";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-interface Translation {
-  title: string;
-  description: string;
-  startDate: string;
-  endDate: string;
-  duration: string;
-  leaveType: string;
-  dayType: string;
-  fullDay: string; 
-  halfDay: string;
-  halfDayChoice: string;
-  morning: string;
-  afternoon: string;
-  certificate: string;
-  save: string;
-  error: string;
-}
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/graphql";
 
-interface Translations {
-  fr: Translation;
-  ar: Translation;
-}
+type LeaveType = { id: number; code: string; label: string };
 
-export default function DemandecongePage() {
+export default function DemandeConge() {
   const { data: session } = useSession();
   const router = useRouter();
-  const [language, setLanguage] = useState<"fr" | "ar">("fr");
 
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [duration, setDuration] = useState(0);
-  const [leaveType, setLeaveType] = useState("full day");
-  const [halfDayChoice, setHalfDayChoice] = useState("day");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [userSolde, setUserSolde] = useState<number | null>(null);
-  const [errorDetails, setErrorDetails] = useState<string | null>(null);
-  const [typeCongeId, setTypeCongeId] = useState<number>(30);
-  const [certificatFile, setCertificatFile] = useState<File | null>(null);
+  const [typeCongeId, setTypeCongeId] = useState<number>(1);
+  const [leaveTypes, setLeaveTypes] = useState<LeaveType[]>([]);
+  const [certificat, setCertificat] = useState<File | null>(null);
+  const [solde, setSolde] = useState<number | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const typeConges = [
-    { id: 1, fr: "conge except", ar: "عطلة إستثنائية" },
-    { id: 3, fr: "AT", ar: "حادث شغل" },
-    { id: 4, fr: "PRENATALE", ar: "عطلة ولادة" },
-    { id: 5, fr: "CM", ar: "عطلة مرضية" },
-    { id: 6, fr: "CPN", ar: "عطلة مراقبة" },
-    { id: 7, fr: "ALLAITEMENT", ar: "عطلة رضاعة" },
-    { id: 8, fr: "MARIAGE", ar: "عطلة زواج" },
-    { id: 9, fr: "DECES FAMILLE", ar: "وفاة قريب" },
-    { id: 10, fr: "PELERINAGE", ar: "حج" },
-    { id: 11, fr: "U.G.T.T.", ar: "رخصة نقابية" },
-    { id: 12, fr: "SPORT", ar: "رخصة رياضية" },
-    { id: 13, fr: "CAS DE FORCE MAJEURE", ar: "حالة طارئة" },
-    { id: 14, fr: "NAISSANCE", ar: "عطلة مولود جديد" },
-    { id: 15, fr: "permission culturel", ar: "رخصة ثقافية" },
-    { id: 18, fr: "CMLD", ar: "مرض مزمن طويل الأمد" },
-    { id: 20, fr: "MI-TEMPS 2/3 SALAIRE", ar: "نظام نصف الوقت مع الإنتفاع بنصف الأجر" },
-    { id: 30, fr: "Congé Annuel", ar: "عطلة سنوية" },
-    { id: 51, fr: "DS", ar: "عطلة مرخصة مع الإنتفاع بنصف الأجر" },
-    { id: 52, fr: "CMLD demi solde", ar: "مرض مزمن طويل الأمد بنصف الأجر" },
-    { id: 62, fr: "CMO", ar: "عطلة مرض عادي" },
-    { id: 70, fr: "Absence irreg", ar: "غياب غير شرعي" },
-    { id: 72, fr: "Congé demi solde", ar: "عطلة بنصف الأجر" },
-    { id: 73, fr: "Congé sans solde", ar: "عطلة بدون أجر" },
-    { id: 74, fr: "CMLD sans solde", ar: "مرض طويل الأمد بدون أجر" },
-    { id: 78, fr: "LD SS", ar: "LD SS" },
-    { id: 79, fr: "Mise a Pied", ar: "Mise a Pied" },
-    { id: 80, fr: "Congé de maladie refusé", ar: "عطلة مرض مرفوضة" },
-    { id: 90, fr: "HSP", ar: "إستشفاء بالمستشفى" },
-    { id: 95, fr: "PRORATA", ar: "PRORATA" },
-    { id: 96, fr: "Régul, absence", ar: "تسوية غياب" },
-  ];
-
-  const translations: Translations = {
-    fr: {
-      title: "Demande de Congé",
-      description: "Veuillez remplir les informations ci-dessous pour votre demande de congé",
-      startDate: "Date de début",
-      endDate: "Date de fin",
-      duration: "Durée (jours)",
-      leaveType: "Type de congé",
-      dayType: "Type de jour",
-      fullDay: "Journée complète",
-      halfDay: "Demi-journée",
-      halfDayChoice: "Choix demi-journée",
-      morning: "Matin",
-      afternoon: "Après-midi",
-      certificate: "Certificat (si nécessaire)",
-      save: "Enregistrer",
-      error: "Erreur",
-    },
-    ar: {
-      title: "طلب إجازة",
-      description: "يرجى ملء المعلومات أدناه لطلب الإجازة",
-      startDate: "تاريخ البداية",
-      endDate: "تاريخ النهاية",
-      duration: "المدة (أيام)",
-      leaveType: "نوع الإجازة",
-      dayType: "نوع اليوم",
-      fullDay: "يوم كامل",
-      halfDay: "نصف يوم",
-      halfDayChoice: "اختيار نصف اليوم",
-      morning: "صباحاً",
-      afternoon: "بعد الظهر",
-      certificate: "شهادة (إذا لزم الأمر)",
-      save: "حفظ",
-      error: "خطأ",
-    }
-  };
-
-  const solde = userSolde ?? 0;
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0") } 00:00:00`;
-  };
-
+  // Fetch leave types
   useEffect(() => {
-    if (session?.user?.matricule) {
-      const fetchSolde = async () => {
-        try {
-          const response = await fetch("http://localhost:8000/graphql", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              query: `query {
-                SoldeConge(idt_matag: "${session.user.matricule}") {
-                  solde
-                }
-              }`
-            }),
-          });
-          const result = await response.json();
-          setUserSolde(result.data?.SoldeConge?.solde ?? 0);
-        } catch (error) {
-          console.error("Failed to fetch solde:", error);
-          setUserSolde(null);
-        }
-      };
-      fetchSolde();
-    }
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: `query { leaveTypes { id code label } }` }),
+    })
+      .then(r => r.json())
+      .then(d => {
+        const types = d.data?.leaveTypes ?? [];
+        setLeaveTypes(types);
+        if (types.length > 0) setTypeCongeId(types[0].id);
+      })
+      .catch(console.error);
+  }, []);
+
+  // Fetch leave balance
+  useEffect(() => {
+    if (!session?.user?.matricule) return;
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: `query { soldeConge(matricule: "${session.user.matricule}") { solde } }`,
+      }),
+    })
+      .then(r => r.json())
+      .then(d => setSolde(d.data?.soldeConge?.solde ?? 0))
+      .catch(console.error);
   }, [session]);
 
-  const calculateDuration = useCallback(() => {
-    if (startDate && endDate) {
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-      let difference = (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24) + 1;
-      difference = difference >= 0 ? difference : 0;
-      if (leaveType === "half day") difference = difference / 2;
-      setDuration(difference);
-    } else {
-      setDuration(0);
-    }
-  }, [startDate, endDate, leaveType]);
-
-  useEffect(() => {
-    calculateDuration();
-  }, [startDate, endDate, leaveType, calculateDuration]);
-
+  // Calculate duration
   useEffect(() => {
     if (startDate && endDate) {
       const start = new Date(startDate);
       const end = new Date(endDate);
+      const diff = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+      setDuration(Math.max(diff, 0));
+
       if (start > end) {
-        setErrorMessage("Start date cannot be after end date.");
-      } else if (duration > solde) {
-        setErrorMessage("Duration exceeds your available solde.");
+        setError("La date de début doit être avant la date de fin.");
+      } else if (solde !== null && diff > solde && typeCongeId === 1) {
+        setError("La durée dépasse votre solde de congé disponible.");
       } else {
-        setErrorMessage("");
+        setError("");
       }
     } else {
-      setErrorMessage("");
+      setDuration(0);
+      setError("");
     }
-  }, [startDate, endDate, duration, solde]);
+  }, [startDate, endDate, solde, typeCongeId]);
+
+  const formatDateTime = (d: string) => `${d} 00:00:00`;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!session) return;
+    if (!session || error) return;
+    setLoading(true);
 
     const formData = new FormData();
-
     const operations = JSON.stringify({
-      query: `
-        mutation ($certificat: Upload) {
-          createConge(
-            nom: "${session.user.nom}",
-            prenom: "${session.user.prenom}",
-            matricule: "${session.user.matricule}",
-            datedebut: "${formatDate(startDate)}",
-            datefin: "${formatDate(endDate)}",
-            datedebutchef: "${formatDate(startDate)}",
-            datefinchef: "${formatDate(endDate)}",
-            duree: ${duration.toFixed(1)},
-            etatchef: 0,
-            etatrh: 0,
-            typeconge: ${typeCongeId},
-            typecongear: ${typeCongeId},
-            certificat: $certificat
-          ) {
-            id
-            nom
-            prenom
-            matricule
-            certificat
-          }
-        }
-      `,
-      variables: { certificat: null }
+      query: `mutation ($certificat: Upload) {
+        createConge(
+          nom: "${session.user.nom}",
+          prenom: "${session.user.prenom}",
+          matricule: "${session.user.matricule}",
+          datedebut: "${formatDateTime(startDate)}",
+          datefin: "${formatDateTime(endDate)}",
+          duree: ${duration},
+          typeconge: ${typeCongeId},
+          certificat: $certificat
+        ) { id }
+      }`,
+      variables: { certificat: null },
     });
 
-    const map = JSON.stringify({ "0": ["variables.certificat"] });
-
     formData.append("operations", operations);
-    formData.append("map", map);
-    if (certificatFile) formData.append("0", certificatFile);
+    formData.append("map", JSON.stringify({ "0": ["variables.certificat"] }));
+    if (certificat) formData.append("0", certificat);
 
     try {
-      const res = await fetch("http://localhost:8000/graphql", {
-        method: "POST",
-        body: formData,
-      });
-
+      const res = await fetch(API_URL, { method: "POST", body: formData });
       const result = await res.json();
 
       if (result.errors) {
-        setErrorDetails(`Error: ${JSON.stringify(result.errors)}`);
+        setError("Erreur lors de l'envoi de la demande.");
       } else {
-        setErrorDetails(null);
-        alert("Demande de congé envoyée avec succès !");
         router.push("/mesconges");
       }
-    } catch (error) {
-      setErrorDetails(`Erreur: ${String(error)}`);
+    } catch {
+      setError("Erreur de connexion au serveur.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <Layout title={translations[language].title}>
-      <div className="p-6">
-        <div className="bg-white rounded-xl shadow-lg p-6 max-w-2xl mx-auto">
-          <div className="flex justify-end mb-4">
-            <button
-              onClick={() => setLanguage(language === "fr" ? "ar" : "fr")}
-              className="px-4 py-2 text-sm font-medium text-[#004571] hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              {language === "fr" ? "العربية" : "Français"}
-            </button>
-          </div>
-
-          <div className={`mb-6 ${language === "ar" ? "text-right" : ""}`}>
-            <h2 className={`text-2xl font-bold text-[#004571] mb-2 ${language === "ar" ? "font-arabic" : ""}`}>
-              {translations[language].title}
-            </h2>
-            <p className={`text-sm text-gray-600 ${language === "ar" ? "font-arabic" : ""}`}>
-              {translations[language].description}
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-black">
-              <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
-                <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
-                  {translations[language].startDate}
-                </label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
-                  required
-                  dir={language === "ar" ? "rtl" : "ltr"}
-                />
+    <Layout title="Demande de Congé" subtitle="Soumettre une nouvelle demande de congé">
+      <div className="max-w-2xl mx-auto">
+        <div className="card">
+          <div className="card-body space-y-6">
+            {/* Leave balance banner */}
+            {solde !== null && (
+              <div className="flex items-center gap-3 p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
+                  <svg className="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-emerald-800">Solde de Congé</p>
+                  <p className="text-2xl font-bold text-emerald-700">{solde} <span className="text-sm font-normal">jours disponibles</span></p>
+                </div>
               </div>
+            )}
 
-              <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
-                <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
-                  {translations[language].endDate}
-                </label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
-                  required
-                  dir={language === "ar" ? "rtl" : "ltr"}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
-                <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
-                  {translations[language].duration}
-                </label>
-                <input
-                  type="text"
-                  value={duration}
-                  readOnly
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700"
-                  dir={language === "ar" ? "rtl" : "ltr"}
-                />
-              </div>
-
-              <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
-                <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
-                  {translations[language].leaveType}
-                </label>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Type */}
+              <div>
+                <label className="form-label">Type de Congé</label>
                 <select
                   value={typeCongeId}
                   onChange={(e) => setTypeCongeId(Number(e.target.value))}
-                  className="w-full px-3 text-black py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
-                  dir={language === "ar" ? "rtl" : "ltr"}
+                  className="form-select"
+                  id="leave-type"
                 >
-                  {typeConges.map((type) => (
-                    <option key={type.id} value={type.id}>
-                      {language === "ar" ? type.ar : type.fr}
-                    </option>
+                  {leaveTypes.map((t) => (
+                    <option key={t.id} value={t.id}>{t.label}</option>
                   ))}
                 </select>
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
-                <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
-                  {translations[language].dayType}
-                </label>
-                <select
-                  value={leaveType}
-                  onChange={(e) => setLeaveType(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 text-black rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors"
-                  dir={language === "ar" ? "rtl" : "ltr"}
-                >
-                  <option value="full day">{translations[language].fullDay}</option>
-                  <option value="half day">{translations[language].halfDay}</option>
-                </select>
+              {/* Dates */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="form-label">Date de Début</label>
+                  <input
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="form-input"
+                    required
+                    id="leave-start"
+                  />
+                </div>
+                <div>
+                  <label className="form-label">Date de Fin</label>
+                  <input
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className="form-input"
+                    required
+                    id="leave-end"
+                  />
+                </div>
               </div>
 
-              {leaveType === "half day" && (
-                <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
-                  <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
-                    {translations[language].halfDayChoice}
-                  </label>
-                  <div className="flex gap-4">
-                    <label className={`flex items-center space-x-2 ${language === "ar" ? "flex-row-reverse" : ""}`}>
-                      <input
-                        type="radio"
-                        value="day"
-                        checked={halfDayChoice === "day"}
-                        onChange={(e) => setHalfDayChoice(e.target.value)}
-                        className="text-[#004571] focus:ring-[#004571]"
-                      />
-                      <span className={`text-sm ${language === "ar" ? "font-arabic" : ""}`}>
-                        {translations[language].morning}
-                      </span>
-                    </label>
-                    <label className={`flex items-center space-x-2 ${language === "ar" ? "flex-row-reverse" : ""}`}>
-                      <input
-                        type="radio"
-                        value="night"
-                        checked={halfDayChoice === "night"}
-                        onChange={(e) => setHalfDayChoice(e.target.value)}
-                        className="text-[#004571] focus:ring-[#004571]"
-                      />
-                      <span className={`text-sm ${language === "ar" ? "font-arabic" : ""}`}>
-                        {translations[language].afternoon}
-                      </span>
-                    </label>
-                  </div>
+              {/* Duration display */}
+              {duration > 0 && (
+                <div className="flex items-center gap-2 p-3 bg-blue-50 rounded-xl">
+                  <svg className="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span className="text-sm text-blue-700">
+                    Durée : <strong>{duration} jour{duration > 1 ? 's' : ''}</strong>
+                  </span>
                 </div>
               )}
-            </div>
 
-            <div className={`space-y-2 ${language === "ar" ? "text-right" : ""}`}>
-              <label className={`block text-sm font-medium text-gray-700 ${language === "ar" ? "font-arabic" : ""}`}>
-                {translations[language].certificate}
-              </label>
-              <input
-                type="file"
-                accept=".pdf,.jpg,.jpeg,.png"
-                onChange={(e) => {
-                  if (e.target.files?.[0]) setCertificatFile(e.target.files[0]);
-                }}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004571] focus:border-transparent transition-colors file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-[#004571] file:text-white hover:file:bg-[#003a5e]"
-                dir={language === "ar" ? "rtl" : "ltr"}
-              />
-            </div>
-
-            {errorMessage && (
-              <div className={`bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm ${language === "ar" ? "text-right font-arabic" : ""}`}>
-                {errorMessage}
+              {/* Certificate */}
+              <div>
+                <label className="form-label">Certificat (optionnel)</label>
+                <input
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  onChange={(e) => e.target.files?.[0] && setCertificat(e.target.files[0])}
+                  className="form-input file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 file:cursor-pointer"
+                  id="leave-certificate"
+                />
               </div>
-            )}
 
-            {errorDetails && (
-              <div className={`bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm ${language === "ar" ? "text-right font-arabic" : ""}`}>
-                {errorDetails}
+              {/* Error */}
+              {error && (
+                <div className="flex items-center gap-2 p-3 bg-rose-50 border border-rose-200 rounded-xl text-sm text-rose-700">
+                  <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {error}
+                </div>
+              )}
+
+              {/* Submit */}
+              <div className="flex justify-end gap-3 pt-2">
+                <button type="button" onClick={() => router.back()} className="btn btn-ghost">
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  disabled={!!error || loading || !startDate || !endDate}
+                  className="btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                  id="leave-submit"
+                >
+                  {loading ? "Envoi en cours..." : "Soumettre la Demande"}
+                </button>
               </div>
-            )}
-
-            <div className="flex justify-end">
-              <button
-                type="submit"
-                disabled={!!errorMessage}
-                className={`px-6 py-2 rounded-lg font-medium text-white transition-colors ${
-                  errorMessage 
-                    ? "bg-gray-400 cursor-not-allowed" 
-                    : "bg-[#004571] hover:bg-[#003a5e]"
-                } ${language === "ar" ? "font-arabic" : ""}`}
-              >
-                {translations[language].save}
-              </button>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
       </div>
     </Layout>

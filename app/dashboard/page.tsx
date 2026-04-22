@@ -2,216 +2,230 @@
 
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Layout from "@/components/Layout";
 
-// Types
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/graphql";
 
-type Child = {
-  ENF_PRN: string;
-  ENF_PRNAR: string;
-  ENF_DATNAIS: string;
+type EmployeeProfile = {
+  matricule: string;
+  nom: string;
+  prenom: string;
+  fonction: string;
+  department: string;
+  email: string;
+  telephone: string;
+  date_embauche: string;
+  status: string;
 };
 
-type Conjoint = {
-  CON_NOM: string;
-  CON_PRN: string;
-  CON_NOMAR: string;
-  CON_PRNAR: string;
-  CON_DATNAIS: string;
-};
-
-type Identity = {
-  IDT_MATAG: string;
-  NOM: string;
-  NOMAR: string;
-  PRENOM: string;
-  PRENOMAR: string;
-  CIN: string;
-  ADHERENT: string;
-  ADRESSE: string;
-  DATE_NAISSANCE: string;
-  DATE_RECRUTEMENT: string;
-  DATE_TITULARISATION: string;
-  DATE_FONCTION: string;
-  POSITION: string;
-  DATE_POSITION: string;
-  DATE_SOUS_POSITION: string;
-  SOUS_POSITION: string;
-  BANQUE: string;
-  RIB: string;
-  CATEGORIE: string;
-  ECHELLE: string;
-  ECHELON: string;
-  DATE_ECHELON: string;
-  DATE_CATEGORIE: string;
-  CLASSE: string;
-  DATE_CLASSE: string;
-  SEXE: string;
-  NOMBRE_ENFANTS: number;
-  IDENTIFIANT_UNIQUE: string;
-  EMPLOI: string;
-  FONCTION: string;
-  AFFECTATION: string;
-  REGIME: string;
-  CONJOINT: Conjoint;
-  ENFANTS_LISTE: Child[];
+type RecentConge = {
+  id: number;
+  datedebut: string;
+  datefin: string;
+  duree: number;
+  type_label: string;
+  status_chef: string;
+  status_rh: string;
 };
 
 export default function DashboardPage() {
   const { data: session } = useSession();
-  const [userSolde, setUserSolde] = useState<number | null>(null);
-  const [identity, setIdentity] = useState<Identity | null>(null);
+  const router = useRouter();
+  const [profile, setProfile] = useState<EmployeeProfile | null>(null);
+  const [solde, setSolde] = useState<number | null>(null);
+  const [recentLeaves, setRecentLeaves] = useState<RecentConge[]>([]);
 
-  const formatDateFr = (dateStr: string) => {
+  const formatDate = (dateStr: string) => {
     if (!dateStr) return "";
-    const [year, month, day] = dateStr.split(" ")[0].split("-");
-    return `${day}/${month}/${year}`;
+    const d = new Date(dateStr);
+    return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
   };
- // const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/graphql";
-console.log("Using API session:", session);
+
+  const statusBadge = (status: string) => {
+    const map: Record<string, { class: string; label: string }> = {
+      pending:  { class: "badge-pending",  label: "En attente" },
+      approved: { class: "badge-approved", label: "Approuvé" },
+      rejected: { class: "badge-rejected", label: "Refusé" },
+    };
+    const s = map[status] || map.pending;
+    return <span className={`badge ${s.class}`}>{s.label}</span>;
+  };
+
   useEffect(() => {
-   
+    if (!session?.user?.matricule) return;
+    const mat = session.user.matricule;
 
-    const fetchData = async () => {
-      
-      if (!session?.user?.matricule) return;
-      try {
-        const res = await fetch("http://localhost:8000/graphql" , {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: `query {
-              ficheIdentite(idt_matag: "${session.user.matricule}") {
-                IDT_MATAG NOM NOMAR PRENOM PRENOMAR CIN ADHERENT ADRESSE DATE_NAISSANCE
-                DATE_RECRUTEMENT DATE_TITULARISATION DATE_FONCTION
-                POSITION DATE_POSITION DATE_SOUS_POSITION SOUS_POSITION
-                BANQUE RIB CATEGORIE DATE_CATEGORIE ECHELLE ECHELON DATE_ECHELON
-                CLASSE DATE_CLASSE SEXE NOMBRE_ENFANTS IDENTIFIANT_UNIQUE EMPLOI
-                FONCTION AFFECTATION REGIME
-                CONJOINT { CON_NOM CON_PRN CON_NOMAR CON_PRNAR CON_DATNAIS }
-                ENFANTS_LISTE { ENF_PRN ENF_PRNAR ENF_DATNAIS }
-              }
-            }`,
-          }),
-        });
-        const result = await res.json();
-        setIdentity(result.data?.ficheIdentite ?? null);
-      } catch (err) {
-        console.error("Erreur de récupération:", err);
-      }
-    };
+    // Fetch profile
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: `query { employeeProfile(matricule: "${mat}") {
+          matricule nom prenom fonction department email telephone date_embauche status
+        }}`,
+      }),
+    })
+      .then(r => r.json())
+      .then(d => setProfile(d.data?.employeeProfile ?? null))
+      .catch(console.error);
 
-    const fetchSolde = async () => {
-      if (!session?.user?.matricule) return;
-      try {
-        const res = await fetch("http://localhost:8000/graphql", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: `query { SoldeConge(idt_matag: "${session.user.matricule}") { solde } }`,
-          }),
-        });
-        const result = await res.json();
-        setUserSolde(result.data?.SoldeConge?.solde ?? null);
-      } catch (err) {
-        console.error("Erreur de récupération du solde:", err);
-      }
-    };
+    // Fetch solde
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: `query { soldeConge(matricule: "${mat}") { solde } }`,
+      }),
+    })
+      .then(r => r.json())
+      .then(d => setSolde(d.data?.soldeConge?.solde ?? null))
+      .catch(console.error);
 
-    fetchData();
-    fetchSolde();
+    // Fetch recent leaves
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: `query { congesByMatricule(matricule: "${mat}") {
+          id datedebut datefin duree type_label status_chef status_rh
+        }}`,
+      }),
+    })
+      .then(r => r.json())
+      .then(d => setRecentLeaves((d.data?.congesByMatricule ?? []).filter((c: RecentConge) => c !== null).slice(0, 5)))
+      .catch(console.error);
   }, [session]);
 
+  const soldePercent = solde !== null ? Math.round(((30 - solde) / 30) * 100) : 0;
+
   return (
-    <Layout title="Tableau de Bord">
-      {identity && (
-        <>
-          <div className="space-y-6 sm:space-y-8">
-            <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
-              <h3 className="text-lg font-bold mb-4 text-[#004571] flex items-center gap-2">
-                <span className="text-xl">👤</span>
-                Informations Générales
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm text-gray-700">
-                <div><strong>Nom :</strong> {identity.NOM} ({identity.NOMAR})</div>
-                <div><strong>Prénom :</strong> {identity.PRENOM} ({identity.PRENOMAR})</div>
-                {/*<div><strong>Sexe :</strong> {identity.SEXE}</div>*/}
-                <div><strong>Date de Naissance :</strong> {formatDateFr(identity.DATE_NAISSANCE)}</div>
-                <div><strong>CIN :</strong> {identity.CIN}</div>
-                <div><strong>Code Social :</strong> {identity.ADHERENT}</div>
-                <div><strong>Adresse :</strong> {identity.ADRESSE}</div>
-                <div><strong>Matricule :</strong> {identity.IDT_MATAG}</div>
-                <div><strong>Banque :</strong> {identity.BANQUE}</div>
-                <div><strong>RIB :</strong> {identity.RIB}</div>
-                <div><strong>Département :</strong> {identity.AFFECTATION}</div>
+    <Layout title="Tableau de Bord" subtitle="Vue d'ensemble de votre espace personnel">
+      <div className="space-y-6">
+        {/* Top stats row */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {/* Profile card */}
+          <div className="stat-card col-span-1 md:col-span-2">
+            <div className="flex items-start gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center text-xl font-bold text-blue-700">
+                {profile?.prenom?.[0]}{profile?.nom?.[0]}
               </div>
-            </div>
-
-            <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
-              <h3 className="text-lg font-bold mb-4 text-[#004571] flex items-center gap-2">
-                <span className="text-xl">💼</span>
-                Carrière & Statut
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm text-gray-700">
-                <div><strong>Emploi :</strong> {identity.EMPLOI}</div>
-                <div><strong>Fonction :</strong> {identity.FONCTION} ({formatDateFr(identity.DATE_FONCTION)})</div>
-                <div><strong>Catégorie :</strong> {identity.CATEGORIE} ({formatDateFr(identity.DATE_CATEGORIE)})</div>
-                <div><strong>Échelle :</strong> {identity.ECHELLE}</div>
-                <div><strong>Échelon :</strong> {identity.ECHELON} ({formatDateFr(identity.DATE_ECHELON)})</div>
-                <div><strong>Classe :</strong> {identity.CLASSE} ({formatDateFr(identity.DATE_CLASSE)})</div>
-                <div><strong>Position :</strong> {identity.POSITION} ({formatDateFr(identity.DATE_POSITION)})</div>
-                <div><strong>Sous-Position :</strong> {identity.SOUS_POSITION} {identity.DATE_SOUS_POSITION && `(${formatDateFr(identity.DATE_SOUS_POSITION)})`}</div>
-                <div><strong>Date Recrutement :</strong> {formatDateFr(identity.DATE_RECRUTEMENT)}</div>
-                <div><strong>Date Titularisation :</strong> {formatDateFr(identity.DATE_TITULARISATION)}</div>
-                <div><strong>Régime :</strong> {identity.REGIME}</div>
-                <div><strong>Identifiant Unique :</strong> {identity.IDENTIFIANT_UNIQUE}</div>
-              </div>
-            </div>
-
-            {identity.CONJOINT && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8">
-                <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
-                  <h3 className="text-lg font-bold mb-4 text-[#004571] flex items-center gap-2">
-                    <span className="text-xl">💑</span>
-                    Conjoint
-                  </h3>
-                  <div className="grid gap-3 sm:gap-4 text-sm text-gray-700">
-                    <div><strong>Nom :</strong> {identity.CONJOINT.CON_NOM} ({identity.CONJOINT.CON_NOMAR})</div>
-                    <div><strong>Prénom :</strong> {identity.CONJOINT.CON_PRN} ({identity.CONJOINT.CON_PRNAR})</div>
-                    <div><strong>Date de Naissance :</strong> {formatDateFr(identity.CONJOINT.CON_DATNAIS)}</div>
-                  </div>
+              <div className="flex-1">
+                <h3 className="text-lg font-bold text-slate-900">
+                  {profile?.prenom} {profile?.nom}
+                </h3>
+                <p className="text-sm text-slate-500">{profile?.fonction}</p>
+                <div className="grid grid-cols-2 gap-x-8 gap-y-2 mt-4 text-sm">
+                  <div><span className="text-slate-400">Matricule :</span> <span className="font-medium text-slate-700">{profile?.matricule}</span></div>
+                  <div><span className="text-slate-400">Département :</span> <span className="font-medium text-slate-700">{profile?.department}</span></div>
+                  <div><span className="text-slate-400">Email :</span> <span className="font-medium text-slate-700">{profile?.email}</span></div>
+                  <div><span className="text-slate-400">Téléphone :</span> <span className="font-medium text-slate-700">{profile?.telephone}</span></div>
+                  <div><span className="text-slate-400">Embauche :</span> <span className="font-medium text-slate-700">{formatDate(profile?.date_embauche ?? "")}</span></div>
+                  <div><span className="text-slate-400">Statut :</span> <span className="badge badge-approved">{profile?.status === 'actif' ? 'Actif' : 'Inactif'}</span></div>
                 </div>
-
-                {identity.ENFANTS_LISTE?.length > 0 && (
-                  <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
-                    <h3 className="text-lg font-bold mb-4 text-[#004571] flex items-center gap-2">
-                      <span className="text-xl">👨‍👩‍👧‍👦</span>
-                      Enfants
-                    </h3>
-                    <ul className="text-sm text-gray-700 space-y-2">
-                      {identity.ENFANTS_LISTE.map((child, idx) => (
-                        <li key={idx}>
-                          {child.ENF_PRN} ({child.ENF_PRNAR}) — Né le {formatDateFr(child.ENF_DATNAIS)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
               </div>
-            )}
-
-            <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md text-center">
-              <h3 className="text-lg font-bold text-green-700 mb-2 flex items-center justify-center gap-2">
-                <span className="text-xl">📅</span>
-                Solde de Congés
-              </h3>
-              <p className="text-3xl sm:text-4xl font-bold text-green-700">
-                {userSolde !== null ? `${userSolde} jours` : "Chargement..."}
-              </p>
             </div>
           </div>
-        </>
-      )}
+
+          {/* Leave balance */}
+          <div className="stat-card flex flex-col items-center justify-center text-center">
+            <div className="relative w-28 h-28 mb-3">
+              <svg className="w-28 h-28 transform -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" stroke="#e2e8f0" strokeWidth="8" fill="none" />
+                <circle
+                  cx="50" cy="50" r="42"
+                  stroke="url(#gradient)" strokeWidth="8" fill="none"
+                  strokeLinecap="round"
+                  strokeDasharray={`${(1 - soldePercent / 100) * 264} 264`}
+                  className="transition-all duration-1000 ease-out"
+                />
+                <defs>
+                  <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#10b981" />
+                    <stop offset="100%" stopColor="#059669" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="text-2xl font-bold text-emerald-600">{solde ?? "—"}</span>
+              </div>
+            </div>
+            <p className="text-sm font-semibold text-slate-700">Jours de Congé</p>
+            <p className="text-xs text-slate-400">Solde disponible</p>
+          </div>
+        </div>
+
+        {/* Quick actions */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button
+            onClick={() => router.push("/demande_conge")}
+            className="card card-body flex items-center gap-4 hover:border-blue-200 transition-all group cursor-pointer"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
+              <svg className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+            </div>
+            <div className="text-left">
+              <p className="font-semibold text-slate-800">Demander un Congé</p>
+              <p className="text-xs text-slate-400">Soumettre une nouvelle demande</p>
+            </div>
+          </button>
+
+          <button
+            onClick={() => router.push("/demande_generale")}
+            className="card card-body flex items-center gap-4 hover:border-indigo-200 transition-all group cursor-pointer"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center group-hover:bg-indigo-100 transition-colors">
+              <svg className="w-6 h-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div className="text-left">
+              <p className="font-semibold text-slate-800">Demander une Attestation</p>
+              <p className="text-xs text-slate-400">Certificat, attestation de salaire, avance</p>
+            </div>
+          </button>
+        </div>
+
+        {/* Recent leaves */}
+        {recentLeaves.length > 0 && (
+          <div className="card">
+            <div className="card-header flex items-center justify-between">
+              <h3 className="font-semibold text-slate-800">Derniers Congés</h3>
+              <button onClick={() => router.push("/mesconges")} className="text-sm text-blue-600 hover:text-blue-700 font-medium">
+                Voir tout →
+              </button>
+            </div>
+            <div className="table-container border-0 rounded-none">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Début</th>
+                    <th>Fin</th>
+                    <th>Durée</th>
+                    <th>Type</th>
+                    <th>Chef</th>
+                    <th>RH</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentLeaves.map((c) => (
+                    <tr key={c.id}>
+                      <td>{formatDate(c.datedebut)}</td>
+                      <td>{formatDate(c.datefin)}</td>
+                      <td>{c.duree} j</td>
+                      <td className="font-medium">{c.type_label}</td>
+                      <td>{statusBadge(c.status_chef)}</td>
+                      <td>{statusBadge(c.status_rh)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </div>
     </Layout>
   );
 }

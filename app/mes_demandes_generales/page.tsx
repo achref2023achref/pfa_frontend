@@ -5,153 +5,126 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Layout from "@/components/Layout";
 
-interface DemandeGenerale {
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/graphql";
+
+type DemandeGenerale = {
   id: number;
-  nom: string;
-  prenom: string;
-  matricule: string;
-  type: number;
   type_label: string;
   status: string;
   date_soumission: string;
   date_traitement?: string;
   document?: string;
-  department: string;
-  fonction: string;
-}
+  document_url?: string;
+};
 
 export default function MesDemandesGeneralesPage() {
   const { data: session } = useSession();
   const router = useRouter();
   const [demandes, setDemandes] = useState<DemandeGenerale[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+
+  const formatDate = (dateStr: string) => {
+    if (!dateStr) return "—";
+    const d = new Date(dateStr);
+    return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
+  };
+
+  const statusBadge = (status: string) => {
+    const map: Record<string, { class: string; label: string }> = {
+      "0":       { class: "badge-pending",  label: "En attente" },
+      pending:   { class: "badge-pending",  label: "En attente" },
+      "1":       { class: "badge-approved", label: "Approuvé" },
+      approved:  { class: "badge-approved", label: "Approuvé" },
+      "2":       { class: "badge-rejected", label: "Refusé" },
+      rejected:  { class: "badge-rejected", label: "Refusé" },
+    };
+    const s = map[status] || map.pending;
+    return <span className={`badge ${s.class}`}>{s.label}</span>;
+  };
 
   useEffect(() => {
-    const fetchData = async () => {
-      if (!session?.user?.matricule) return;
+    if (!session?.user?.matricule) return;
 
-      try {
-        const res = await fetch("http://localhost:8000/graphql", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: `query {
-              demandesGeneralesByMatricule(matricule: "${session.user.matricule}") {
-                id
-                nom
-                prenom
-                matricule
-                type
-                type_label
-                status
-                date_soumission
-                date_traitement
-                document
-                department
-                fonction
-              }
-            }`,
-          }),
-        });
-        const json = await res.json();
-        setDemandes(json.data.demandesGeneralesByMatricule || []);
-      } catch (error) {
-        console.error("Error fetching demandes:", error);
-      }
-    };
-
-    fetchData();
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: `query { demandesGeneralesByMatricule(matricule: "${session.user.matricule}") {
+          id type_label status date_soumission date_traitement document document_url
+        }}`,
+      }),
+    })
+      .then(r => r.json())
+      .then(d => setDemandes((d.data?.demandesGeneralesByMatricule ?? []).filter((d: DemandeGenerale) => d !== null)))
+      .catch(console.error);
   }, [session]);
 
-  const formatDate = (str: string) => str?.split("T")[0];
-
-  const filtered = demandes
-    .filter((d) => d.date_soumission.includes(searchTerm))
-    .sort((a, b) => {
-      const dateA = new Date(a.date_soumission).getTime();
-      const dateB = new Date(b.date_soumission).getTime();
-      return sortOrder === "desc" ? dateB - dateA : dateA - dateB;
-    });
-
   return (
-    <Layout title="Mes Demandes Générales">
-      <div className="p-6 pt-6">
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          <div className="flex justify-between mb-4">
-            <input
-              type="text"
-              placeholder="Search by date..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="p-2 border rounded bg-white text-black shadow-sm"
-            />
+    <Layout title="Mes Demandes" subtitle="Suivi de vos demandes d'attestations et avances">
+      <div className="space-y-5">
+        {/* Action bar */}
+        <div className="flex justify-end">
+          <button
+            onClick={() => router.push("/demande_generale")}
+            className="btn btn-primary"
+            id="new-request-btn"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+            Nouvelle Demande
+          </button>
+        </div>
+
+        {/* Table */}
+        {demandes.length === 0 ? (
+          <div className="card card-body text-center py-16">
+            <p className="text-slate-400">Aucune demande pour le moment</p>
             <button
-              onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
-              className="p-2 border rounded bg-white hover:bg-blue-100 text-black shadow-sm"
+              onClick={() => router.push("/demande_generale")}
+              className="btn btn-primary mt-4 mx-auto"
             >
-              Trier {sortOrder === "asc" ? "↓" : "↑"}
+              Faire ma première demande
             </button>
           </div>
-
-          <table className="min-w-full table-auto text-sm bg-white shadow-md rounded-lg overflow-hidden">
-            <thead className="bg-gray-800 text-white">
-              <tr>
-                <th className="px-4 py-2">Date de soumission</th>
-                <th className="px-4 py-2">Date de traitement</th>
-                <th className="px-4 py-2">Type</th>
-                <th className="px-4 py-2">Statut</th>
-                <th className="px-4 py-2">Document</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((d) => (
-                <tr key={d.id} className="text-black text-center">
-                  <td className="border px-2 py-1">{formatDate(d.date_soumission)}</td>
-                  <td className="border px-2 py-1">
-                    {d.date_traitement ? formatDate(d.date_traitement) : "Non traité"}
-                  </td>
-                  <td className="border px-2 py-1">{d.type_label}</td>
-                  <td className="border px-2 py-1">
-                    {d.status === "0" ? "⏳" : d.status === "1" ? "✅" : "❌"}
-                  </td>
-                  <td className="border px-2 py-1">
-                    {d.document ? (
-                      <div className="space-x-2">
+        ) : (
+          <div className="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date de Soumission</th>
+                  <th>Type</th>
+                  <th>Statut</th>
+                  <th>Date de Traitement</th>
+                  <th>Document</th>
+                </tr>
+              </thead>
+              <tbody>
+                {demandes.map((d) => (
+                  <tr key={d.id}>
+                    <td>{formatDate(d.date_soumission)}</td>
+                    <td className="font-medium">{d.type_label}</td>
+                    <td>{statusBadge(d.status)}</td>
+                    <td>{d.date_traitement ? formatDate(d.date_traitement) : <span className="text-slate-300">—</span>}</td>
+                    <td>
+                      {d.document_url ? (
                         <a
-                          href={`http://localhost:8000/storage/demande_generale/${d.document}`}
+                          href={d.document_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-600 hover:underline"
+                          className="text-blue-600 hover:text-blue-800 text-sm font-medium"
                         >
-                          Afficher
+                          📎 Télécharger
                         </a>
-                        <a
-                          href={`http://localhost:8000/storage/demande_generale/${d.document}`}
-                          download
-                          className="text-green-600 hover:underline"
-                        >
-                          Télécharger
-                        </a>
-                      </div>
-                    ) : (
-                      <span className="text-gray-500">Aucun document</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="fixed bottom-8 right-8 z-50">
-        <button
-          onClick={() => router.push("/demande_generale")}
-          className="bg-[#004571] hover:bg-[#005f8f] text-white font-bold py-3 px-6 rounded-full shadow-lg transition transform hover:scale-105"
-        >
-          Ajouter une Demande Générale
-        </button>
+                      ) : (
+                        <span className="text-slate-300 text-sm">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </Layout>
   );

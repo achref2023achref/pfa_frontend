@@ -1,240 +1,180 @@
 "use client";
 
-import { useSession,  } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import Layout from "@/components/Layout";
-import jsPDF from "jspdf";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/graphql";
 
 type Conge = {
   id: number;
   nom: string;
   prenom: string;
+  matricule: string;
   datedebut: string;
   datefin: string;
-  datedebutchef: string;
-  datefinchef: string;
   duree: number;
-  etatrh: number;
-  certificat_url?: string;
-  replacementName: string;
+  type_label: string;
+  status_chef: string;
+  status_rh: string;
+  chef_name: string;
 };
 
-export default function ListecongerhPage() {
+export default function ListeCongeRHPage() {
   const { data: session } = useSession();
-  const [congeData, setCongeData] = useState<Conge[]>([]);
-  const [selectedConge, setSelectedConge] = useState<Conge | null>(null);
-  const [showModal, setShowModal] = useState(false);
+  const [conges, setConges] = useState<Conge[]>([]);
+  const [processing, setProcessing] = useState<number | null>(null);
 
-  const formatDateFr = (dateStr: string) => {
+  const formatDate = (dateStr: string) => {
     if (!dateStr) return "";
-    const [year, month, day] = dateStr.split(" ")[0].split("-");
-    return `${day}/${month}/${year}`;
+    const d = new Date(dateStr);
+    return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
   };
 
-  const calculateDuration = (start: string, end: string): number => {
-    const s = new Date(start);
-    const e = new Date(end);
-    return Math.ceil((e.getTime() - s.getTime()) / (1000 * 3600 * 24)) + 1;
-  };
-
-  const generatePDF = (conge: Conge) => {
-    if (conge.etatrh === 0) {
-      alert("Le congé n'a pas encore été accepté !");
-      return;
-    }
-    const doc = new jsPDF();
-    doc.setFontSize(18);
-    doc.setTextColor(0, 69, 113);
-    doc.text("Demande de Congé", 105, 20, { align: "center" });
-
-    doc.setFontSize(12);
-    let y = 40;
-    const info = [
-      ["Nom", conge.nom],
-      ["Prénom", conge.prenom],
-      ["Date début", conge.datedebut],
-      ["Date fin", conge.datefin],
-      ["Date début par chef", conge.datedebutchef],
-      ["Date fin par chef", conge.datefinchef],
-      ["Remplaçant", conge.replacementName],
-      ["Durée", `${calculateDuration(conge.datedebutchef, conge.datefinchef)} jours`],
-    ];
-
-    info.forEach(([label, value]) => {
-      doc.text(`${label}: ${value}`, 20, y);
-      y += 10;
-    });
-
-    doc.save(`Demande_Conge_${conge.nom}_${conge.prenom}.pdf`);
-  };
-
-  const handleConfirm = async (etat: 1 | 2) => {
-    if (!selectedConge) return;
-
-    try {
-      await fetch("http://localhost:8000/graphql", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query: `
-            mutation {
-              updateCongeByRH(id: ${selectedConge.id}, etatrh: ${etat}) {
-                id etatrh
-              }
-            }
-          `,
-        }),
-      });
-
-      setCongeData(prev =>
-        prev.map(conge =>
-          conge.id === selectedConge.id ? { ...conge, etatrh: etat } : conge
-        )
-      );
-      setShowModal(false);
-    } catch (error) {
-      console.error("Erreur lors de la mise à jour :", error);
-    }
-  };
-
-  const openModal = (conge: Conge) => {
-    setSelectedConge(conge);
-    setShowModal(true);
+  const statusBadge = (status: string) => {
+    const map: Record<string, { class: string; label: string }> = {
+      pending:  { class: "badge-pending",  label: "En attente" },
+      approved: { class: "badge-approved", label: "Approuvé" },
+      rejected: { class: "badge-rejected", label: "Refusé" },
+    };
+    const s = map[status] || map.pending;
+    return <span className={`badge ${s.class}`}>{s.label}</span>;
   };
 
   useEffect(() => {
-    if (!session) return;
-
-    const fetchConges = async () => {
-      try {
-        const response = await fetch("http://localhost:8000/graphql", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: `
-              query {
-                allConges {
-                  id nom prenom datedebut datefin datedebutchef datefinchef
-                  duree etatrh certificat_url replacementName
-                }
-              }
-            `,
-          }),
-        });
-        const result = await response.json();
-        setCongeData(result.data?.allConges || []);
-      } catch (error) {
-        console.error("Erreur fetch RH:", error);
-      }
-    };
-
-    fetchConges();
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: `query { congesForRH {
+          id nom prenom matricule datedebut datefin duree type_label status_chef status_rh chef_name
+        }}`,
+      }),
+    })
+      .then(r => r.json())
+      .then(d => setConges((d.data?.congesForRH ?? []).filter((c: Conge) => c !== null)))
+      .catch(console.error);
   }, [session]);
 
+  const handleDecision = async (id: number, status: "approved" | "rejected") => {
+    setProcessing(id);
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: `mutation { updateCongeByRH(id: ${id}, status_rh: "${status}") { id status_rh } }`,
+        }),
+      });
+      const result = await res.json();
+      if (result.data?.updateCongeByRH) {
+        setConges(prev => prev.map(c =>
+          c.id === id ? { ...c, status_rh: status } : c
+        ));
+      }
+    } catch (err) {
+      console.error("Erreur:", err);
+    } finally {
+      setProcessing(null);
+    }
+  };
+
+  const pending = conges.filter(c => c.status_rh === "pending");
+  const processed = conges.filter(c => c.status_rh !== "pending");
+
   return (
-    <Layout title="Liste des Congés RH">
-      <div className="p-6 pt-6 text-black">
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          <h2 className="text-xl font-bold mb-6 text-gray-800">Demandes de Congés - RH</h2>
-          <table className="min-w-full table-auto text-sm shadow-md rounded-lg overflow-hidden">
-            <thead className="bg-gray-800 text-white">
-              <tr>
-                <th className="px-4 py-2 border">Nom</th>
-                <th className="px-4 py-2 border">Prénom</th>
-                <th className="px-4 py-2 border">Début</th>
-                <th className="px-4 py-2 border">Fin</th>
-                <th className="px-4 py-2 border">Début Chef</th>
-                <th className="px-4 py-2 border">Fin Chef</th>
-                <th className="px-4 py-2 border">Durée</th>
-                <th className="px-4 py-2 border">Remplaçant</th>
-                <th className="px-4 py-2 border">Certificat</th>
-                <th className="px-4 py-2 border">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {congeData.map((conge) => (
-                <tr key={conge.id} className="text-black">
-                  <td className="px-4 py-2 border">{conge.nom}</td>
-                  <td className="px-4 py-2 border">{conge.prenom}</td>
-                  <td className="px-4 py-2 border">{formatDateFr(conge.datedebut)}</td>
-                  <td className="px-4 py-2 border">{formatDateFr(conge.datefin)}</td>
-                  <td className="px-4 py-2 border">{formatDateFr(conge.datedebutchef)}</td>
-                  <td className="px-4 py-2 border">{formatDateFr(conge.datefinchef)}</td>
-                  <td className="px-4 py-2 border">{calculateDuration(conge.datedebutchef, conge.datefinchef)} jrs</td>
-                  <td className="px-4 py-2 border">{conge.replacementName}</td>
-                  <td className="px-4 py-2 border text-center">
-                    {conge.certificat_url ? (
-                      <div className="flex flex-col items-center space-y-1">
-                        <button
-                          className="text-blue-600 underline hover:text-blue-800"
-                          onClick={() => window.open(conge.certificat_url, '_blank')}
-                        >
-                          Afficher
-                        </button>
-                        <a
-                          href={conge.certificat_url}
-                          download
-                          className="text-green-600 underline hover:text-green-800"
-                        >
-                          Télécharger
-                        </a>
-                      </div>
-                    ) : (
-                      <span className="text-gray-500 italic">Aucun certificat</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-2 border space-x-2">
-                    <button
-                      onClick={() => openModal(conge)}
-                      className="bg-green-500 hover:bg-green-600 text-white py-1 px-3 rounded"
-                    >
-                      Gérer
-                    </button>
-                    <button
-                      onClick={() => generatePDF(conge)}
-                      className="bg-blue-500 hover:bg-blue-600 text-white py-1 px-3 rounded"
-                    >
-                      PDF
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <Layout title="Validation RH" subtitle="Demandes approuvées par le chef, en attente de validation RH">
+      <div className="space-y-6">
+        {/* Pending */}
+        <div>
+          <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">
+            En attente ({pending.length})
+          </h3>
+          {pending.length === 0 ? (
+            <div className="card card-body text-center py-12">
+              <p className="text-slate-400">Aucune demande en attente de validation RH</p>
+            </div>
+          ) : (
+            <div className="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Employé</th>
+                    <th>Période</th>
+                    <th>Durée</th>
+                    <th>Type</th>
+                    <th>Validé par</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pending.map((c) => (
+                    <tr key={c.id}>
+                      <td>
+                        <div>
+                          <p className="font-semibold text-slate-800">{c.prenom} {c.nom}</p>
+                          <p className="text-xs text-slate-400">{c.matricule}</p>
+                        </div>
+                      </td>
+                      <td>{formatDate(c.datedebut)} → {formatDate(c.datefin)}</td>
+                      <td className="font-medium">{c.duree} j</td>
+                      <td>{c.type_label}</td>
+                      <td className="text-xs text-slate-500">{c.chef_name || "—"}</td>
+                      <td>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => handleDecision(c.id, "approved")}
+                            disabled={processing === c.id}
+                            className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors disabled:opacity-50"
+                          >
+                            ✓ Approuver
+                          </button>
+                          <button
+                            onClick={() => handleDecision(c.id, "rejected")}
+                            disabled={processing === c.id}
+                            className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors disabled:opacity-50"
+                          >
+                            ✕ Refuser
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
-        {/* ✅ Modal RH */}
-        {showModal && selectedConge && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded-lg shadow-lg w-1/2">
-              <h3 className="text-xl font-bold mb-4 text-center">Gérer la demande</h3>
-              <p><strong>Nom:</strong> {selectedConge.nom}</p>
-              <p><strong>Prénom:</strong> {selectedConge.prenom}</p>
-              <p><strong>Début:</strong> {selectedConge.datedebutchef.split("T")[0]}</p>
-              <p><strong>Fin:</strong> {selectedConge.datefinchef.split("T")[0]}</p>
-              <p><strong>Durée:</strong> {calculateDuration(selectedConge.datedebutchef, selectedConge.datefinchef)} jours</p>
-              <p><strong>Remplaçant:</strong> {selectedConge.replacementName}</p>
-
-              <div className="flex justify-end mt-6 space-x-4">
-                <button
-                  onClick={() => handleConfirm(1)}
-                  className="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded"
-                >
-                  Accepter
-                </button>
-                <button
-                  onClick={() => handleConfirm(2)}
-                  className="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded"
-                >
-                  Refuser
-                </button>
-                <button
-                  onClick={() => setShowModal(false)}
-                  className="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded"
-                >
-                  Fermer
-                </button>
-              </div>
+        {/* Processed */}
+        {processed.length > 0 && (
+          <div>
+            <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">
+              Déjà traité ({processed.length})
+            </h3>
+            <div className="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Employé</th>
+                    <th>Période</th>
+                    <th>Durée</th>
+                    <th>Type</th>
+                    <th>Statut RH</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {processed.map((c) => (
+                    <tr key={c.id}>
+                      <td className="font-medium">{c.prenom} {c.nom}</td>
+                      <td>{formatDate(c.datedebut)} → {formatDate(c.datefin)}</td>
+                      <td>{c.duree} j</td>
+                      <td>{c.type_label}</td>
+                      <td>{statusBadge(c.status_rh)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
